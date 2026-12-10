@@ -1,15 +1,38 @@
-  // Estado do personagem salvo no navegador, e a faixa de nível e Doutorado acima das abas
-  var ESTADO = (function () {
-    try { return carregarEstado(JSON.parse(localStorage.getItem(ESTADO_KEY) || 'null')); } catch (e) { return estadoPadrao(); }
+  // Personagens salvos no navegador e a faixa acima das abas (personagem, nível, Doutorado, Carteira).
+  // ESTADO é sempre o estado do personagem ativo; trocar de personagem troca a referência.
+  var PERFIS = (function () {
+    var raw = null;
+    var legado = null;
+    try { raw = JSON.parse(localStorage.getItem(PERFIS_KEY) || 'null'); } catch (e) {}
+    if (!raw) { try { legado = JSON.parse(localStorage.getItem(ESTADO_KEY) || 'null'); } catch (e) {} }
+    return carregarPerfis(raw, legado);
   })();
+  var ESTADO = perfilAtivo().estado;
   var ouvintesEstado = [];
 
+  function perfilAtivo() {
+    return PERFIS.perfis.filter(function (p) { return p.id === PERFIS.ativo; })[0];
+  }
+
   function salvarEstado() {
-    safeStorageSet(ESTADO_KEY, JSON.stringify(ESTADO));
+    safeStorageSet(PERFIS_KEY, JSON.stringify(PERFIS));
     ouvintesEstado.forEach(function (fn) { fn(); });
   }
 
   function aoMudarEstado(fn) { ouvintesEstado.push(fn); }
+
+  function trocarPerfil(id) {
+    PERFIS.ativo = id;
+    ESTADO = perfilAtivo().estado;
+    salvarEstado();
+  }
+
+  // Troca a lista inteira (importar backup); o ativo continua o mesmo
+  function substituirPerfis(dados) {
+    PERFIS = dados;
+    ESTADO = perfilAtivo().estado;
+    salvarEstado();
+  }
 
   // Para tudo o que a pessoa digita (nomes de paciente, alunos) antes de ir para o HTML
   function esc(s) {
@@ -17,22 +40,55 @@
   }
 
   (function () {
+    var selPerfil = document.getElementById('f-perfil');
+    var inpNome = document.getElementById('f-nome');
     var selNivel = document.getElementById('f-nivel');
     var selArq = document.getElementById('f-arquetipo');
     var elBp = document.getElementById('f-bp');
+    var elCarteira = document.getElementById('f-carteira');
 
     CURANDEIRO_PROGRESSAO.forEach(function (p) { selNivel.add(new Option(p.nivel + 'º nível', p.nivel)); });
     selArq.add(new Option('Ainda sem doutorado', ''));
     CURANDEIRO_ARQUETIPOS.forEach(function (a) { selArq.add(new Option(a.nome, a.id)); });
 
     function sync() {
+      selPerfil.innerHTML = PERFIS.perfis.map(function (p, i) {
+        return '<option value="' + p.id + '"' + (p.id === PERFIS.ativo ? ' selected' : '') + '>' + esc(nomePerfil(p, i)) + '</option>';
+      }).join('');
+      // Não atropela quem está digitando, a não ser que o personagem tenha mudado
+      if (document.activeElement !== inpNome || inpNome.getAttribute('data-perfil') !== PERFIS.ativo) {
+        inpNome.value = ESTADO.nomePersonagem;
+        inpNome.setAttribute('data-perfil', PERFIS.ativo);
+      }
       selNivel.value = ESTADO.nivelCurandeiro;
       selArq.value = ESTADO.arquetipoCurandeiro;
       selArq.disabled = ESTADO.nivelCurandeiro < DOUTORADO_NIVEIS[0];
+      document.getElementById('f-excluir').disabled = PERFIS.perfis.length < 2;
       elBp.textContent = 'Proficiência +' + bpCurandeiro(ESTADO.nivelCurandeiro) +
         (selArq.disabled ? ' · o Doutorado chega no 3º nível' : '');
+      elCarteira.innerHTML = 'Carteira: ' + (totalPcCarteira(ESTADO.carteira) ? htmlMoeda(totalPcCarteira(ESTADO.carteira) / 100) : '0 PO');
     }
 
+    selPerfil.addEventListener('change', function () { trocarPerfil(selPerfil.value); });
+    inpNome.addEventListener('change', function () {
+      ESTADO.nomePersonagem = inpNome.value.trim().slice(0, 40);
+      salvarEstado();
+    });
+    document.getElementById('f-novo').addEventListener('click', function () {
+      if (PERFIS.perfis.length >= MAX_PERFIS) return;
+      var p = { id: novoIdPerfil(), estado: estadoPadrao() };
+      PERFIS.perfis.push(p);
+      trocarPerfil(p.id);
+      inpNome.focus();
+    });
+    document.getElementById('f-excluir').addEventListener('click', function () {
+      if (PERFIS.perfis.length < 2) return;
+      var i = PERFIS.perfis.indexOf(perfilAtivo());
+      if (!window.confirm('Excluir ' + nomePerfil(perfilAtivo(), i) + ' de vez? Carteira, estoque e listas dele somem deste navegador.')) return;
+      PERFIS.perfis.splice(i, 1);
+      trocarPerfil(PERFIS.perfis[0].id);
+    });
+    elCarteira.addEventListener('click', function () { document.getElementById('dados').open = true; });
     selNivel.addEventListener('change', function () {
       ESTADO.nivelCurandeiro = nivelCurandeiro(selNivel.value);
       salvarEstado();

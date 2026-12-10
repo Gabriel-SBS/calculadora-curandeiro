@@ -190,6 +190,18 @@ body {
 .contador { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .contador .botoes { margin-left: auto; }
 
+/* Personagens, Carteira, Backup e Ponte */
+.ficha-botoes { align-self: flex-end; margin-bottom: 3px; }
+.ficha-carteira { margin: 0 0 10px auto; color: var(--accent); font-weight: 600; text-decoration: none; }
+.ficha-carteira:hover { text-decoration: underline; }
+.dados { margin-top: 20px; background: var(--surface); }
+.dados > summary { font-size: 1.25rem; }
+.dados-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-top: 16px; }
+.dados-grid h2 { margin: 0 0 8px; font-size: 1.25rem; }
+.btn-arquivo { display: inline-flex; align-items: center; }
+.hist-delta { font-variant-numeric: tabular-nums; font-weight: 600; }
+.hist-delta.neg { color: #b5541b; }
+
 </style>
 </head>
 <body>
@@ -207,6 +219,16 @@ body {
   </header>
 
   <section class="ficha" aria-label="Personagem">
+    <label class="campo">Personagem
+      <select id="f-perfil"></select>
+    </label>
+    <label class="campo">Nome
+      <input type="text" id="f-nome" maxlength="40" autocomplete="off" placeholder="Sem nome">
+    </label>
+    <div class="botoes ficha-botoes">
+      <button type="button" class="btn btn-sm" id="f-novo">Novo</button>
+      <button type="button" class="btn btn-sm btn-x" id="f-excluir">Excluir</button>
+    </div>
     <label class="campo">Nível
       <select id="f-nivel"></select>
     </label>
@@ -214,6 +236,7 @@ body {
       <select id="f-arquetipo"></select>
     </label>
     <p class="ficha-bp" id="f-bp"></p>
+    <a href="#dados" class="ficha-carteira" id="f-carteira"></a>
   </section>
 
   <nav class="segmented" id="abas" role="tablist" aria-label="Abas da Enfermaria">
@@ -325,6 +348,56 @@ body {
       <p class="aviso" id="d-aviso" role="status" aria-live="polite"></p>
     </section>
   </main>
+
+  <details class="bloco dados" id="dados">
+    <summary>Carteira, backup e Ponte</summary>
+    <div class="dados-grid">
+      <section>
+        <h2>Carteira</h2>
+        <p class="total" id="x-saldo"></p>
+        <form id="x-lancar">
+          <div class="linha">
+            <label class="campo">Valor
+              <input type="number" id="x-valor" min="0" step="0.01" inputmode="decimal" required>
+            </label>
+            <label class="campo">Moeda
+              <select id="x-moeda"><option value="po">PO</option><option value="pp">PP</option><option value="pc">PC</option></select>
+            </label>
+          </div>
+          <label class="campo">Motivo
+            <input type="text" id="x-motivo" maxlength="80" autocomplete="off" placeholder="Ex.: venda de 2 Poções do Fôlego">
+          </label>
+          <div class="botoes">
+            <button type="submit" class="btn btn-sm" data-sinal="1">Entrada</button>
+            <button type="submit" class="btn btn-sm btn-x" data-sinal="-1">Saída</button>
+          </div>
+        </form>
+        <ul class="compras" id="x-hist"></ul>
+      </section>
+      <section>
+        <h2>Backup</h2>
+        <p class="nota">Um arquivo .json com todos os personagens deste navegador. Importar só acrescenta personagens; nada é apagado.</p>
+        <div class="botoes">
+          <button type="button" class="btn btn-sm" id="x-exportar">Baixar backup</button>
+          <label class="btn btn-sm btn-arquivo">Importar backup<input type="file" id="x-importar" accept=".json,application/json" hidden></label>
+        </div>
+      </section>
+      <section>
+        <h2>Ponte com a Oficina e a Cozinha</h2>
+        <p class="nota">Leva a Carteira, os 8 ramos e o multiplicador de economia do personagem ativo para o Forjador ou o Cozinheiro, e traz de lá.</p>
+        <div class="botoes">
+          <button type="button" class="btn btn-sm" id="x-ponte-exportar">Baixar pacote</button>
+          <label class="btn btn-sm btn-arquivo">Importar pacote<input type="file" id="x-ponte-importar" accept=".json,application/json" hidden></label>
+        </div>
+        <fieldset class="m-troca">
+          <legend>Ao importar</legend>
+          <label class="check"><input type="radio" name="x-modo" value="merge" checked> Somar ao que já tenho</label>
+          <label class="check"><input type="radio" name="x-modo" value="replace"> Substituir pelo do pacote</label>
+        </fieldset>
+      </section>
+    </div>
+    <p class="aviso" id="x-aviso" role="status" aria-live="polite"></p>
+  </details>
 
   <footer class="rodape">
     Conteúdo de fã, não oficial. <em>Dungeons &amp; Dragons</em> é marca da Wizards of the Coast. A classe O Curandeiro é do <em>Guia de Xyleff Sualky para Coisas Impensáveis</em>, de Felix Klaus.
@@ -882,6 +955,8 @@ body {
     nivelCurandeiro: 1,
     arquetipoCurandeiro: '',
     modoProgressao: true,
+    carteira: { po: 0, pp: 0, pc: 0, hist: [] },
+    regrasCasa: null, // preenchido com REGRAS_CASA_PADRAO em estadoPadrao(); a Ponte traz o multiplicador de economia
     // Regra da Casa, desligada por padrão; ligada, segue o livro (1 PO, troca qualquer cor)
     ramoMarrom: { ativo: false, preco: 1, troca: ['amarelo', 'verde', 'laranja', 'roxo', 'vermelho', 'azul', 'branco', 'preto'] },
     // Botica
@@ -905,7 +980,9 @@ body {
   };
 
   function estadoPadrao() {
-    return JSON.parse(JSON.stringify(DEFAULTS));
+    var e = JSON.parse(JSON.stringify(DEFAULTS));
+    e.regrasCasa = Object.assign({}, REGRAS_CASA_PADRAO);
+    return e;
   }
 
   var ESTADO_KEY = 'curandeiro-estado';
@@ -918,6 +995,8 @@ body {
     e.nivelCurandeiro = nivelCurandeiro(raw.nivelCurandeiro);
     e.arquetipoCurandeiro = arquetipoById(raw.arquetipoCurandeiro) ? raw.arquetipoCurandeiro : '';
     e.ramoMarrom = sanitizarRamoMarrom(raw.ramoMarrom);
+    e.carteira = sanitizarCarteira(raw.carteira);
+    e.regrasCasa = sanitizarRegrasCasa(raw.regrasCasa);
     Object.keys(e.estoque).forEach(function (cor) {
       e.estoque[cor] = Math.max(0, Math.min(99999, Math.floor(num(raw.estoque && raw.estoque[cor], 0))));
     });
@@ -1388,6 +1467,279 @@ body {
     if (id === 'esconderijo') return Math.max(0, Math.floor(num(dias, 0))) * s.custoDia;
     if (id === 'lavagem') return Math.floor(v * s.rendimentoMes * 100) / 100;
     return null;
+  }
+  // Carteira em PO/PP/PC, no mesmo formato do Forjador e do Cozinheiro (a Ponte troca isso entre os três)
+
+  function sanitizarCarteira(c) {
+    if (!c || typeof c !== 'object') return { po: 0, pp: 0, pc: 0, hist: [] };
+    var hist = [];
+    if (Array.isArray(c.hist)) {
+      c.hist.slice(0, 20).forEach(function (h) {
+        if (!h || typeof h !== 'object') return;
+        hist.push({
+          id: typeof h.id === 'string' ? h.id : '',
+          deltaPc: Math.round(num(h.deltaPc, 0)),
+          motivo: typeof h.motivo === 'string' ? h.motivo.slice(0, 80) : '',
+          ts: typeof h.ts === 'string' ? h.ts : ''
+        });
+      });
+    }
+    return {
+      po: Math.max(0, Math.floor(num(c.po, 0))),
+      pp: Math.max(0, Math.floor(num(c.pp, 0))),
+      pc: Math.max(0, Math.floor(num(c.pc, 0))),
+      hist: hist
+    };
+  }
+
+  function totalPcCarteira(c) { return c.po * 100 + c.pp * 10 + c.pc; }
+
+  // Entrada (positivo) ou saída (negativo) em PO. Sem saldo, recusa e não mexe em nada.
+  // shortcut: depois de um lançamento as moedas ficam "trocadas" (15 PP viram 1 PO e 5 PP); se a mesa contar moeda física, rever
+  function lancarCarteira(c, deltaPo, motivo, agora) {
+    var delta = Math.round(num(deltaPo, 0) * 100);
+    var total = totalPcCarteira(c) + delta;
+    if (!delta) return { ok: false, motivo: 'zero', carteira: c };
+    if (total < 0) return { ok: false, motivo: 'saldo', carteira: c };
+    var ts = agora || new Date().toISOString();
+    return {
+      ok: true,
+      carteira: {
+        po: Math.floor(total / 100),
+        pp: Math.floor((total % 100) / 10),
+        pc: total % 10,
+        hist: [{ id: 'h' + Date.parse(ts).toString(36), deltaPc: delta, motivo: String(motivo || '').slice(0, 80), ts: ts }].concat(c.hist).slice(0, 20)
+      }
+    };
+  }
+
+  // Botica: compra os ramos que faltam na lista e lança a saída na Carteira, tudo ou nada
+  function comprarFaltantes(est, opts) {
+    var l = listaCompras(est.lista, est.estoque, opts);
+    var falta = l.linhas.filter(function (x) { return x.falta > 0; });
+    if (!falta.length) return { ok: false, motivo: 'nada' };
+    var pago = lancarCarteira(est.carteira, -l.custoFalta, 'Ramos para a lista da Botica', opts && opts.agora);
+    if (!pago.ok) return { ok: false, motivo: pago.motivo, custo: l.custoFalta };
+    var estoque = Object.assign({}, est.estoque);
+    falta.forEach(function (x) { estoque[x.cor] = (estoque[x.cor] || 0) + x.falta; });
+    return { ok: true, estoque: estoque, carteira: pago.carteira, custo: l.custoFalta, comprados: falta };
+  }
+  // Ponte Bancada Multiversal: troca Carteira, os 8 ramos e as Regras de Economia com a Oficina
+  // do Forjador e a Cozinha do Cozinheiro. Copiado do Forjador (v9.6.1); só a mensagem de erro mudou.
+
+  var BANCADA_PACOTE_TIPO = 'bancada-pacote-v1';
+
+  function calcBancadaChecksum(corpo) {
+    var str = JSON.stringify(corpo || {});
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return ('00000000' + (h >>> 0).toString(16)).slice(-8);
+  }
+
+  function _sanitizarRamosPonte(obj) {
+    var out = {};
+    RAMOS_DB.forEach(function (r) {
+      var v = obj && typeof obj === 'object' ? Math.max(0, Math.floor(num(obj[r.id], 0))) : 0;
+      if (v > 0) out[r.id] = v;
+    });
+    return out;
+  }
+
+
+  function montarPacoteBancada(ctx) {
+    var cart = sanitizarCarteira(ctx && ctx.carteira);
+    var est = _sanitizarRamosPonte(ctx && ctx.estoqueRamos);
+    var rc = sanitizarRegrasCasa(ctx && ctx.regrasCasa);
+    var corpo = {
+      carteira: { po: cart.po, pp: cart.pp, pc: cart.pc },
+      estoqueRamos: est,
+      regrasEconomia: {
+        artesaoDescPct: rc.artesaoDesconto,
+        multEconomia: rc.economiaMult
+      }
+    };
+    return {
+      tipo: BANCADA_PACOTE_TIPO,
+      v: 1,
+      origem: APP_ID,
+      exportadoEm: new Date().toISOString(),
+      checksum: calcBancadaChecksum(corpo),
+      carteira: corpo.carteira,
+      estoqueRamos: corpo.estoqueRamos,
+      regrasEconomia: corpo.regrasEconomia
+    };
+  }
+
+  function validarPacoteBancada(data) {
+    if (!data || typeof data !== 'object') {
+      return { ok: false, erro: 'Arquivo JSON inválido.' };
+    }
+    var isPonte = data.tipo === BANCADA_PACOTE_TIPO;
+    var isCozinheiro = data.app === 'cozinheiro' || data.origem === 'cozinheiro';
+    if (!isPonte && !isCozinheiro) {
+      return { ok: false, erro: 'Use um pacote bancada-pacote-v1 da Oficina, da Cozinha ou da Enfermaria.' };
+    }
+
+    var rawCart = data.carteira || (data.dados && data.dados.carteira) || null;
+    var rawRamos = data.estoqueRamos || (data.dados && data.dados.estoqueRamos) || data.ramos || null;
+    var rawEco = data.regrasEconomia || data.regrasCasa || (data.dados && data.dados.regrasCasa) || null;
+
+    if (!rawCart && !rawRamos && !rawEco) {
+      return { ok: false, erro: 'O arquivo não traz Carteira, Estoque de Ramos nem Regras de Economia.' };
+    }
+
+    var cart = rawCart ? sanitizarCarteira(rawCart) : null;
+    var est = rawRamos ? _sanitizarRamosPonte(rawRamos) : null;
+    var eco = null;
+    if (rawEco && typeof rawEco === 'object') {
+      var descRaw = rawEco.artesaoDescPct != null ? rawEco.artesaoDescPct : rawEco.artesaoDesconto;
+      var multRaw = rawEco.multEconomia != null ? rawEco.multEconomia : rawEco.economiaMult;
+      eco = {
+        artesaoDescPct: Math.max(0, Math.min(50, Math.round(num(descRaw, 20)))),
+        multEconomia: Math.max(0.5, Math.min(2, Math.round(num(multRaw, 1) * 20) / 20))
+      };
+    }
+
+    var checksumOk = true;
+    if (isPonte && data.checksum) {
+      var esperado = calcBancadaChecksum({
+        carteira: data.carteira,
+        estoqueRamos: data.estoqueRamos,
+        regrasEconomia: data.regrasEconomia
+      });
+      checksumOk = String(data.checksum) === esperado;
+    }
+
+    return {
+      ok: true,
+      origem: String(data.origem || data.app || 'bancada'),
+      checksumOk: checksumOk,
+      carteira: cart,
+      estoqueRamos: est,
+      regrasEconomia: eco
+    };
+  }
+
+  function aplicarPacoteBancada(atual, pacote, modo) {
+    var isMerge = modo === 'merge';
+    var cartAt = sanitizarCarteira(atual && atual.carteira);
+    var estAt = _sanitizarRamosPonte(atual && atual.estoqueRamos);
+    var rcAt = sanitizarRegrasCasa(atual && atual.regrasCasa);
+
+    var novaCart = cartAt;
+    if (pacote.carteira) {
+      novaCart = isMerge
+        ? {
+            po: cartAt.po + pacote.carteira.po,
+            pp: cartAt.pp + pacote.carteira.pp,
+            pc: cartAt.pc + pacote.carteira.pc,
+            hist: (cartAt.hist || []).slice()
+          }
+        : {
+            po: pacote.carteira.po,
+            pp: pacote.carteira.pp,
+            pc: pacote.carteira.pc,
+            hist: (cartAt.hist || []).slice()
+          };
+    }
+
+    var novoEst = Object.assign({}, estAt);
+    if (pacote.estoqueRamos) {
+      RAMOS_DB.forEach(function (r) {
+        var vNovo = pacote.estoqueRamos[r.id] || 0;
+        var vFinal = isMerge ? ((novoEst[r.id] || 0) + vNovo) : vNovo;
+        if (vFinal > 0) novoEst[r.id] = vFinal;
+        else delete novoEst[r.id];
+      });
+    }
+
+    var novoRc = Object.assign({}, rcAt);
+    if (pacote.regrasEconomia) {
+      novoRc.artesaoDesconto = Math.max(0, Math.min(50, Math.round(num(pacote.regrasEconomia.artesaoDescPct, rcAt.artesaoDesconto))));
+      novoRc.economiaMult = sanitizarRegrasCasa({ economiaMult: pacote.regrasEconomia.multEconomia }).economiaMult;
+    }
+
+    return {
+      carteira: novaCart,
+      estoqueRamos: novoEst,
+      regrasCasa: novoRc
+    };
+  }
+  // Vários personagens no mesmo navegador e o Backup (.json) de todos eles
+
+  var PERFIS_KEY = 'curandeiro-perfis';
+  var BACKUP_TIPO = 'curandeiro-backup';
+  var MAX_PERFIS = 20;
+  var _seqId = 0;
+
+  function novoIdPerfil() {
+    _seqId++;
+    return 'c' + Date.now().toString(36) + _seqId.toString(36);
+  }
+
+  // raw = o que está salvo; legado = o estado de antes da v1.0 (um personagem só)
+  function carregarPerfis(raw, legado) {
+    var lista = raw && Array.isArray(raw.perfis) ? raw.perfis : [];
+    var vistos = {};
+    var perfis = lista.filter(function (p) {
+      var ok = p && typeof p.id === 'string' && /^[a-z0-9]{1,20}$/.test(p.id) && !vistos[p.id];
+      if (ok) vistos[p.id] = true;
+      return ok;
+    }).slice(0, MAX_PERFIS).map(function (p) { return { id: p.id, estado: carregarEstado(p.estado) }; });
+    if (!perfis.length) perfis.push({ id: novoIdPerfil(), estado: carregarEstado(legado) });
+    var ativo = raw && perfis.some(function (p) { return p.id === raw.ativo; }) ? raw.ativo : perfis[0].id;
+    return { ativo: ativo, perfis: perfis };
+  }
+
+  function nomePerfil(p, i) {
+    return p.estado.nomePersonagem || 'Curandeiro ' + (i + 1);
+  }
+
+  // Mesmo FNV-1a da Ponte
+  function checksumBackup(perfis) {
+    return calcBancadaChecksum({ perfis: perfis });
+  }
+
+  function montarBackup(dados, agora) {
+    return {
+      tipo: BACKUP_TIPO,
+      app: APP_ID,
+      v: 1,
+      exportadoEm: agora || new Date().toISOString(),
+      checksum: checksumBackup(dados.perfis),
+      ativo: dados.ativo,
+      perfis: dados.perfis
+    };
+  }
+
+  // Tudo que vem do arquivo passa por carregarPerfis/carregarEstado antes de valer
+  function validarBackup(data) {
+    if (!data || typeof data !== 'object' || data.tipo !== BACKUP_TIPO || !Array.isArray(data.perfis) || !data.perfis.length) {
+      return { ok: false, erro: 'Este arquivo não é um backup da Enfermaria do Curandeiro.' };
+    }
+    return {
+      ok: true,
+      checksumOk: String(data.checksum) === checksumBackup(data.perfis),
+      perfis: carregarPerfis({ perfis: data.perfis }).perfis
+    };
+  }
+
+  // Importar só acrescenta: nada do que já está no navegador é apagado
+  function acrescentarPerfis(dados, novos) {
+    var perfis = dados.perfis.slice();
+    var ids = {};
+    perfis.forEach(function (p) { ids[p.id] = true; });
+    var entraram = 0;
+    novos.forEach(function (p) {
+      if (perfis.length >= MAX_PERFIS) return;
+      perfis.push({ id: ids[p.id] ? novoIdPerfil() : p.id, estado: p.estado });
+      ids[perfis[perfis.length - 1].id] = true;
+      entraram++;
+    });
+    return { dados: { ativo: dados.ativo, perfis: perfis }, entraram: entraram, sobraram: novos.length - entraram };
   }
   function attachComboClear(wrap, input, onClear) {
     var btn = document.createElement('button');
@@ -2191,18 +2543,41 @@ body {
     try { salva = localStorage.getItem(ABA_KEY); } catch (e) {}
     abrir(tabs.some(function (t) { return t.getAttribute('data-aba') === salva; }) ? salva : 'botica');
   })();
-  // Estado do personagem salvo no navegador, e a faixa de nível e Doutorado acima das abas
-  var ESTADO = (function () {
-    try { return carregarEstado(JSON.parse(localStorage.getItem(ESTADO_KEY) || 'null')); } catch (e) { return estadoPadrao(); }
+  // Personagens salvos no navegador e a faixa acima das abas (personagem, nível, Doutorado, Carteira).
+  // ESTADO é sempre o estado do personagem ativo; trocar de personagem troca a referência.
+  var PERFIS = (function () {
+    var raw = null;
+    var legado = null;
+    try { raw = JSON.parse(localStorage.getItem(PERFIS_KEY) || 'null'); } catch (e) {}
+    if (!raw) { try { legado = JSON.parse(localStorage.getItem(ESTADO_KEY) || 'null'); } catch (e) {} }
+    return carregarPerfis(raw, legado);
   })();
+  var ESTADO = perfilAtivo().estado;
   var ouvintesEstado = [];
 
+  function perfilAtivo() {
+    return PERFIS.perfis.filter(function (p) { return p.id === PERFIS.ativo; })[0];
+  }
+
   function salvarEstado() {
-    safeStorageSet(ESTADO_KEY, JSON.stringify(ESTADO));
+    safeStorageSet(PERFIS_KEY, JSON.stringify(PERFIS));
     ouvintesEstado.forEach(function (fn) { fn(); });
   }
 
   function aoMudarEstado(fn) { ouvintesEstado.push(fn); }
+
+  function trocarPerfil(id) {
+    PERFIS.ativo = id;
+    ESTADO = perfilAtivo().estado;
+    salvarEstado();
+  }
+
+  // Troca a lista inteira (importar backup); o ativo continua o mesmo
+  function substituirPerfis(dados) {
+    PERFIS = dados;
+    ESTADO = perfilAtivo().estado;
+    salvarEstado();
+  }
 
   // Para tudo o que a pessoa digita (nomes de paciente, alunos) antes de ir para o HTML
   function esc(s) {
@@ -2210,22 +2585,55 @@ body {
   }
 
   (function () {
+    var selPerfil = document.getElementById('f-perfil');
+    var inpNome = document.getElementById('f-nome');
     var selNivel = document.getElementById('f-nivel');
     var selArq = document.getElementById('f-arquetipo');
     var elBp = document.getElementById('f-bp');
+    var elCarteira = document.getElementById('f-carteira');
 
     CURANDEIRO_PROGRESSAO.forEach(function (p) { selNivel.add(new Option(p.nivel + 'º nível', p.nivel)); });
     selArq.add(new Option('Ainda sem doutorado', ''));
     CURANDEIRO_ARQUETIPOS.forEach(function (a) { selArq.add(new Option(a.nome, a.id)); });
 
     function sync() {
+      selPerfil.innerHTML = PERFIS.perfis.map(function (p, i) {
+        return '<option value="' + p.id + '"' + (p.id === PERFIS.ativo ? ' selected' : '') + '>' + esc(nomePerfil(p, i)) + '</option>';
+      }).join('');
+      // Não atropela quem está digitando, a não ser que o personagem tenha mudado
+      if (document.activeElement !== inpNome || inpNome.getAttribute('data-perfil') !== PERFIS.ativo) {
+        inpNome.value = ESTADO.nomePersonagem;
+        inpNome.setAttribute('data-perfil', PERFIS.ativo);
+      }
       selNivel.value = ESTADO.nivelCurandeiro;
       selArq.value = ESTADO.arquetipoCurandeiro;
       selArq.disabled = ESTADO.nivelCurandeiro < DOUTORADO_NIVEIS[0];
+      document.getElementById('f-excluir').disabled = PERFIS.perfis.length < 2;
       elBp.textContent = 'Proficiência +' + bpCurandeiro(ESTADO.nivelCurandeiro) +
         (selArq.disabled ? ' · o Doutorado chega no 3º nível' : '');
+      elCarteira.innerHTML = 'Carteira: ' + (totalPcCarteira(ESTADO.carteira) ? htmlMoeda(totalPcCarteira(ESTADO.carteira) / 100) : '0 PO');
     }
 
+    selPerfil.addEventListener('change', function () { trocarPerfil(selPerfil.value); });
+    inpNome.addEventListener('change', function () {
+      ESTADO.nomePersonagem = inpNome.value.trim().slice(0, 40);
+      salvarEstado();
+    });
+    document.getElementById('f-novo').addEventListener('click', function () {
+      if (PERFIS.perfis.length >= MAX_PERFIS) return;
+      var p = { id: novoIdPerfil(), estado: estadoPadrao() };
+      PERFIS.perfis.push(p);
+      trocarPerfil(p.id);
+      inpNome.focus();
+    });
+    document.getElementById('f-excluir').addEventListener('click', function () {
+      if (PERFIS.perfis.length < 2) return;
+      var i = PERFIS.perfis.indexOf(perfilAtivo());
+      if (!window.confirm('Excluir ' + nomePerfil(perfilAtivo(), i) + ' de vez? Carteira, estoque e listas dele somem deste navegador.')) return;
+      PERFIS.perfis.splice(i, 1);
+      trocarPerfil(PERFIS.perfis[0].id);
+    });
+    elCarteira.addEventListener('click', function () { document.getElementById('dados').open = true; });
     selNivel.addEventListener('change', function () {
       ESTADO.nivelCurandeiro = nivelCurandeiro(selNivel.value);
       salvarEstado();
@@ -2260,7 +2668,8 @@ body {
         escolhas: ESTADO.escolhas,
         bases: ESTADO.bases,
         base: id ? ESTADO.bases[id] : undefined,
-        marrom: ESTADO.ramoMarrom
+        marrom: ESTADO.ramoMarrom,
+        rc: ESTADO.regrasCasa
       };
     }
 
@@ -2373,8 +2782,22 @@ body {
           return '<tr' + (x.falta ? ' class="falta"' : '') + '><td>' + chip(x.cor) + '</td><td>' + x.precisa + '</td><td>' + x.tem + '</td><td>' + x.falta + '</td></tr>';
         }).join('') + '</tbody></table>' +
         '<p class="total">Para comprar o que falta: ' + (l.custoFalta ? htmlMoeda(l.custoFalta) : 'nada, o estoque cobre tudo') + '</p>' +
+        (l.custoFalta ? '<div class="botoes"><button type="button" class="btn btn-sm" id="b-comprar">Comprar o que falta</button></div>' : '') +
         (l.baseIndefinida ? '<p class="alerta">Alguma receita da lista ainda está sem base escolhida.</p>' : '');
     }
+
+    elTotal.addEventListener('click', function (ev) {
+      if (ev.target.id !== 'b-comprar') return;
+      var r = comprarFaltantes(ESTADO, opcoesCalculo());
+      if (!r.ok) {
+        avisar(r.motivo === 'saldo' ? 'A Carteira não tem ' + fmtMoeda(r.custo) + '. Lance uma entrada em "Carteira, backup e Ponte".' : 'Nada a comprar.');
+        return;
+      }
+      ESTADO.estoque = r.estoque;
+      ESTADO.carteira = r.carteira;
+      avisar('Comprados ' + r.comprados.map(function (x) { return x.falta + ' ' + RAMOS_MAP[x.cor].nome; }).join(', ') + ' por ' + fmtMoeda(r.custo) + '.');
+      salvarEstado();
+    });
 
     function renderMarrom() {
       var rm = ESTADO.ramoMarrom;
@@ -2618,7 +3041,8 @@ body {
       if (trabalho.rolagem !== '') {
         var g = ganhoTrabalho(ESTADO.nivelCurandeiro, trabalho.rolagem, trabalho.favor);
         html += g.valido
-          ? '<p class="total">Recebe ' + htmlMoeda(g.bruto) + ', menos ' + htmlMoeda(t.custo) + ' de material: <strong>' + (g.liquido < 0 ? 'prejuízo de ' + htmlMoeda(-g.liquido) : htmlMoeda(g.liquido) + ' de lucro') + '</strong>' + (trabalho.favor ? ' e um NPC passa a lhe dever um favor.' : '') + '</p>'
+          ? '<p class="total">Recebe ' + htmlMoeda(g.bruto) + ', menos ' + htmlMoeda(t.custo) + ' de material: <strong>' + (g.liquido < 0 ? 'prejuízo de ' + htmlMoeda(-g.liquido) : htmlMoeda(g.liquido) + ' de lucro') + '</strong>' + (trabalho.favor ? ' e um NPC passa a lhe dever um favor.' : '') + '</p>' +
+            '<div class="botoes"><button type="button" class="btn btn-sm" data-lancar="1">Lançar na Carteira</button></div>'
           : '<p class="alerta">Com ' + t.dados + ' o total vai de ' + g.minimo + ' a ' + g.maximo + '.</p>';
       }
       elTrabalho.innerHTML = html;
@@ -2715,6 +3139,18 @@ body {
         if (palpite === '') { avisar('Digite o palpite antes.'); return; }
         pac.consulta = registrarConsulta(pac.consulta, palpite, acao);
       }
+      salvarEstado();
+    });
+
+    elTrabalho.addEventListener('click', function (ev) {
+      if (!ev.target.closest('[data-lancar]')) return;
+      var g = ganhoTrabalho(ESTADO.nivelCurandeiro, trabalho.rolagem, trabalho.favor);
+      var r = lancarCarteira(ESTADO.carteira, g.liquido, 'Trabalho Honesto' + (trabalho.favor ? ' (com favor)' : ''));
+      if (!r.ok) { avisar(r.motivo === 'saldo' ? 'A Carteira não cobre o prejuízo.' : 'Nada a lançar.'); return; }
+      ESTADO.carteira = r.carteira;
+      if (trabalho.favor) ESTADO.doutorado.favores = Math.min(999, ESTADO.doutorado.favores + 1);
+      trabalho.rolagem = '';
+      avisar('Trabalho Honesto lançado na Carteira: ' + (g.liquido < 0 ? '−' : '+') + fmtMoeda(Math.abs(g.liquido)) + (trabalho.favor ? ', e mais um favor a cobrar.' : '.'));
       salvarEstado();
     });
 
@@ -2945,6 +3381,103 @@ body {
       D().treinos.push({ aluno: aluno, pericia: pericia });
       avisar(aluno + ' treinou ' + pericia + ' por 1 hora.');
       salvarEstado();
+    });
+
+    aoMudarEstado(render);
+    render();
+  })();
+  // Carteira, Backup (.json de todos os personagens) e Ponte com o Forjador e o Cozinheiro
+  (function () {
+    var elSaldo = document.getElementById('x-saldo');
+    var elHist = document.getElementById('x-hist');
+    var elForm = document.getElementById('x-lancar');
+    var elValor = document.getElementById('x-valor');
+    var elMoeda = document.getElementById('x-moeda');
+    var elMotivo = document.getElementById('x-motivo');
+    var elAviso = document.getElementById('x-aviso');
+    var campo = campoMoeda(elValor, elMoeda);
+    var sinal = 1;
+
+    function avisar(t) { elAviso.textContent = t; }
+
+    function render() {
+      var total = totalPcCarteira(ESTADO.carteira);
+      elSaldo.innerHTML = 'Saldo: ' + (total ? htmlMoeda(total / 100) : '0 PO');
+      elHist.innerHTML = ESTADO.carteira.hist.length ? ESTADO.carteira.hist.map(function (h) {
+        var neg = h.deltaPc < 0;
+        return '<li class="compra"><span class="hist-delta' + (neg ? ' neg' : '') + '">' + (neg ? '−' : '+') + fmtMoeda(Math.abs(h.deltaPc) / 100) + '</span>' +
+          '<span class="compra-nome">' + esc(h.motivo || 'Sem motivo') + '</span></li>';
+      }).join('') : '<li class="vazio">Nenhum lançamento ainda.</li>';
+    }
+
+    elMoeda.addEventListener('change', function () { elValor.step = MOEDA_PASSO[moedaValida(elMoeda.value)]; });
+    elForm.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-sinal]');
+      if (b) sinal = +b.getAttribute('data-sinal');
+    });
+    elForm.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var po = num(campo.lerPo(), 0);
+      var r = lancarCarteira(ESTADO.carteira, sinal * po, elMotivo.value.trim() || (sinal > 0 ? 'Entrada' : 'Saída'));
+      if (!r.ok) { avisar(r.motivo === 'saldo' ? 'Não há saldo para essa saída.' : 'Digite um valor.'); return; }
+      ESTADO.carteira = r.carteira;
+      elValor.value = '';
+      elMotivo.value = '';
+      avisar((sinal > 0 ? 'Entrada' : 'Saída') + ' de ' + fmtMoeda(po) + ' lançada.');
+      salvarEstado();
+    });
+
+    function lerArquivo(input, fn) {
+      var f = input.files && input.files[0];
+      input.value = '';
+      if (!f) return;
+      if (f.size > 5 * 1024 * 1024) { avisar('Arquivo grande demais (mais de 5 MB).'); return; }
+      f.text().then(function (txt) {
+        var data;
+        try { data = JSON.parse(txt); } catch (e) { avisar('Esse arquivo não é um JSON válido.'); return; }
+        fn(data);
+      });
+    }
+
+    function dataArquivo() { return new Date().toISOString().slice(0, 10); }
+
+    document.getElementById('x-exportar').addEventListener('click', function () {
+      var json = JSON.stringify(montarBackup(PERFIS), null, 2);
+      baixarArquivo(new Blob([json], { type: 'application/json' }), 'enfermaria-backup-' + dataArquivo() + '.json');
+      avisar('Backup de ' + PERFIS.perfis.length + (PERFIS.perfis.length > 1 ? ' personagens' : ' personagem') + ' baixado.');
+    });
+
+    document.getElementById('x-importar').addEventListener('change', function (ev) {
+      lerArquivo(ev.target, function (data) {
+        var v = validarBackup(data);
+        if (!v.ok) { avisar(v.erro); return; }
+        if (!v.checksumOk && !window.confirm('O arquivo foi alterado depois de exportado (o checksum não bate). Importar mesmo assim?')) return;
+        var r = acrescentarPerfis(PERFIS, v.perfis);
+        substituirPerfis(r.dados);
+        avisar(r.entraram + (r.entraram === 1 ? ' personagem entrou' : ' personagens entraram') + ' pelo backup.' +
+          (r.sobraram ? ' ' + r.sobraram + ' ficaram de fora: o limite é ' + MAX_PERFIS + '.' : ''));
+      });
+    });
+
+    document.getElementById('x-ponte-exportar').addEventListener('click', function () {
+      var pac = montarPacoteBancada({ carteira: ESTADO.carteira, estoqueRamos: ESTADO.estoque, regrasCasa: ESTADO.regrasCasa });
+      baixarArquivo(new Blob([JSON.stringify(pac, null, 2)], { type: 'application/json' }), 'bancada-pacote-curandeiro-' + dataArquivo() + '.json');
+      avisar('Pacote da Ponte baixado. Importe na Oficina do Forjador ou na Cozinha do Cozinheiro.');
+    });
+
+    document.getElementById('x-ponte-importar').addEventListener('change', function (ev) {
+      lerArquivo(ev.target, function (data) {
+        var v = validarPacoteBancada(data);
+        if (!v.ok) { avisar(v.erro); return; }
+        if (!v.checksumOk && !window.confirm('O pacote foi alterado depois de exportado (o checksum não bate). Importar mesmo assim?')) return;
+        var modo = document.querySelector('input[name="x-modo"]:checked').value;
+        var r = aplicarPacoteBancada({ carteira: ESTADO.carteira, estoqueRamos: ESTADO.estoque, regrasCasa: ESTADO.regrasCasa }, v, modo);
+        ESTADO.carteira = sanitizarCarteira(r.carteira);
+        ESTADO.estoque = Object.assign(estadoPadrao().estoque, r.estoqueRamos);
+        ESTADO.regrasCasa = sanitizarRegrasCasa(r.regrasCasa);
+        avisar('Pacote de ' + v.origem + (modo === 'merge' ? ' somado' : ' aplicado') + ': Carteira, ramos e economia atualizados.');
+        salvarEstado();
+      });
     });
 
     aoMudarEstado(render);

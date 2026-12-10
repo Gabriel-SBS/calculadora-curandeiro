@@ -32,6 +32,16 @@
   </header>
 
   <section class="ficha" aria-label="Personagem">
+    <label class="campo">Personagem
+      <select id="f-perfil"></select>
+    </label>
+    <label class="campo">Nome
+      <input type="text" id="f-nome" maxlength="40" autocomplete="off" placeholder="Sem nome">
+    </label>
+    <div class="botoes ficha-botoes">
+      <button type="button" class="btn btn-sm" id="f-novo">Novo</button>
+      <button type="button" class="btn btn-sm btn-x" id="f-excluir">Excluir</button>
+    </div>
     <label class="campo">Nível
       <select id="f-nivel"></select>
     </label>
@@ -39,6 +49,7 @@
       <select id="f-arquetipo"></select>
     </label>
     <p class="ficha-bp" id="f-bp"></p>
+    <a href="#dados" class="ficha-carteira" id="f-carteira"></a>
   </section>
 
   <nav class="segmented" id="abas" role="tablist" aria-label="Abas da Enfermaria">
@@ -150,6 +161,56 @@
       <p class="aviso" id="d-aviso" role="status" aria-live="polite"></p>
     </section>
   </main>
+
+  <details class="bloco dados" id="dados">
+    <summary>Carteira, backup e Ponte</summary>
+    <div class="dados-grid">
+      <section>
+        <h2>Carteira</h2>
+        <p class="total" id="x-saldo"></p>
+        <form id="x-lancar">
+          <div class="linha">
+            <label class="campo">Valor
+              <input type="number" id="x-valor" min="0" step="0.01" inputmode="decimal" required>
+            </label>
+            <label class="campo">Moeda
+              <select id="x-moeda"><option value="po">PO</option><option value="pp">PP</option><option value="pc">PC</option></select>
+            </label>
+          </div>
+          <label class="campo">Motivo
+            <input type="text" id="x-motivo" maxlength="80" autocomplete="off" placeholder="Ex.: venda de 2 Poções do Fôlego">
+          </label>
+          <div class="botoes">
+            <button type="submit" class="btn btn-sm" data-sinal="1">Entrada</button>
+            <button type="submit" class="btn btn-sm btn-x" data-sinal="-1">Saída</button>
+          </div>
+        </form>
+        <ul class="compras" id="x-hist"></ul>
+      </section>
+      <section>
+        <h2>Backup</h2>
+        <p class="nota">Um arquivo .json com todos os personagens deste navegador. Importar só acrescenta personagens; nada é apagado.</p>
+        <div class="botoes">
+          <button type="button" class="btn btn-sm" id="x-exportar">Baixar backup</button>
+          <label class="btn btn-sm btn-arquivo">Importar backup<input type="file" id="x-importar" accept=".json,application/json" hidden></label>
+        </div>
+      </section>
+      <section>
+        <h2>Ponte com a Oficina e a Cozinha</h2>
+        <p class="nota">Leva a Carteira, os 8 ramos e o multiplicador de economia do personagem ativo para o Forjador ou o Cozinheiro, e traz de lá.</p>
+        <div class="botoes">
+          <button type="button" class="btn btn-sm" id="x-ponte-exportar">Baixar pacote</button>
+          <label class="btn btn-sm btn-arquivo">Importar pacote<input type="file" id="x-ponte-importar" accept=".json,application/json" hidden></label>
+        </div>
+        <fieldset class="m-troca">
+          <legend>Ao importar</legend>
+          <label class="check"><input type="radio" name="x-modo" value="merge" checked> Somar ao que já tenho</label>
+          <label class="check"><input type="radio" name="x-modo" value="replace"> Substituir pelo do pacote</label>
+        </fieldset>
+      </section>
+    </div>
+    <p class="aviso" id="x-aviso" role="status" aria-live="polite"></p>
+  </details>
 
   <footer class="rodape">
     Conteúdo de fã, não oficial. <em>Dungeons &amp; Dragons</em> é marca da Wizards of the Coast. A classe O Curandeiro é do <em>Guia de Xyleff Sualky para Coisas Impensáveis</em>, de Felix Klaus.

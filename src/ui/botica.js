@@ -20,7 +20,8 @@
         escolhas: ESTADO.escolhas,
         bases: ESTADO.bases,
         base: id ? ESTADO.bases[id] : undefined,
-        marrom: ESTADO.ramoMarrom
+        marrom: ESTADO.ramoMarrom,
+        rc: ESTADO.regrasCasa
       };
     }
 
@@ -133,8 +134,22 @@
           return '<tr' + (x.falta ? ' class="falta"' : '') + '><td>' + chip(x.cor) + '</td><td>' + x.precisa + '</td><td>' + x.tem + '</td><td>' + x.falta + '</td></tr>';
         }).join('') + '</tbody></table>' +
         '<p class="total">Para comprar o que falta: ' + (l.custoFalta ? htmlMoeda(l.custoFalta) : 'nada, o estoque cobre tudo') + '</p>' +
+        (l.custoFalta ? '<div class="botoes"><button type="button" class="btn btn-sm" id="b-comprar">Comprar o que falta</button></div>' : '') +
         (l.baseIndefinida ? '<p class="alerta">Alguma receita da lista ainda está sem base escolhida.</p>' : '');
     }
+
+    elTotal.addEventListener('click', function (ev) {
+      if (ev.target.id !== 'b-comprar') return;
+      var r = comprarFaltantes(ESTADO, opcoesCalculo());
+      if (!r.ok) {
+        avisar(r.motivo === 'saldo' ? 'A Carteira não tem ' + fmtMoeda(r.custo) + '. Lance uma entrada em "Carteira, backup e Ponte".' : 'Nada a comprar.');
+        return;
+      }
+      ESTADO.estoque = r.estoque;
+      ESTADO.carteira = r.carteira;
+      avisar('Comprados ' + r.comprados.map(function (x) { return x.falta + ' ' + RAMOS_MAP[x.cor].nome; }).join(', ') + ' por ' + fmtMoeda(r.custo) + '.');
+      salvarEstado();
+    });
 
     function renderMarrom() {
       var rm = ESTADO.ramoMarrom;

@@ -123,7 +123,8 @@
       if (trabalho.rolagem !== '') {
         var g = ganhoTrabalho(ESTADO.nivelCurandeiro, trabalho.rolagem, trabalho.favor);
         html += g.valido
-          ? '<p class="total">Recebe ' + htmlMoeda(g.bruto) + ', menos ' + htmlMoeda(t.custo) + ' de material: <strong>' + (g.liquido < 0 ? 'prejuízo de ' + htmlMoeda(-g.liquido) : htmlMoeda(g.liquido) + ' de lucro') + '</strong>' + (trabalho.favor ? ' e um NPC passa a lhe dever um favor.' : '') + '</p>'
+          ? '<p class="total">Recebe ' + htmlMoeda(g.bruto) + ', menos ' + htmlMoeda(t.custo) + ' de material: <strong>' + (g.liquido < 0 ? 'prejuízo de ' + htmlMoeda(-g.liquido) : htmlMoeda(g.liquido) + ' de lucro') + '</strong>' + (trabalho.favor ? ' e um NPC passa a lhe dever um favor.' : '') + '</p>' +
+            '<div class="botoes"><button type="button" class="btn btn-sm" data-lancar="1">Lançar na Carteira</button></div>'
           : '<p class="alerta">Com ' + t.dados + ' o total vai de ' + g.minimo + ' a ' + g.maximo + '.</p>';
       }
       elTrabalho.innerHTML = html;
@@ -220,6 +221,18 @@
         if (palpite === '') { avisar('Digite o palpite antes.'); return; }
         pac.consulta = registrarConsulta(pac.consulta, palpite, acao);
       }
+      salvarEstado();
+    });
+
+    elTrabalho.addEventListener('click', function (ev) {
+      if (!ev.target.closest('[data-lancar]')) return;
+      var g = ganhoTrabalho(ESTADO.nivelCurandeiro, trabalho.rolagem, trabalho.favor);
+      var r = lancarCarteira(ESTADO.carteira, g.liquido, 'Trabalho Honesto' + (trabalho.favor ? ' (com favor)' : ''));
+      if (!r.ok) { avisar(r.motivo === 'saldo' ? 'A Carteira não cobre o prejuízo.' : 'Nada a lançar.'); return; }
+      ESTADO.carteira = r.carteira;
+      if (trabalho.favor) ESTADO.doutorado.favores = Math.min(999, ESTADO.doutorado.favores + 1);
+      trabalho.rolagem = '';
+      avisar('Trabalho Honesto lançado na Carteira: ' + (g.liquido < 0 ? '−' : '+') + fmtMoeda(Math.abs(g.liquido)) + (trabalho.favor ? ', e mais um favor a cobrar.' : '.'));
       salvarEstado();
     });
 

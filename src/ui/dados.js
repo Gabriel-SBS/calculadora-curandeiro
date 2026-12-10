@@ -1,0 +1,97 @@
+  // Carteira, Backup (.json de todos os personagens) e Ponte com o Forjador e o Cozinheiro
+  (function () {
+    var elSaldo = document.getElementById('x-saldo');
+    var elHist = document.getElementById('x-hist');
+    var elForm = document.getElementById('x-lancar');
+    var elValor = document.getElementById('x-valor');
+    var elMoeda = document.getElementById('x-moeda');
+    var elMotivo = document.getElementById('x-motivo');
+    var elAviso = document.getElementById('x-aviso');
+    var campo = campoMoeda(elValor, elMoeda);
+    var sinal = 1;
+
+    function avisar(t) { elAviso.textContent = t; }
+
+    function render() {
+      var total = totalPcCarteira(ESTADO.carteira);
+      elSaldo.innerHTML = 'Saldo: ' + (total ? htmlMoeda(total / 100) : '0 PO');
+      elHist.innerHTML = ESTADO.carteira.hist.length ? ESTADO.carteira.hist.map(function (h) {
+        var neg = h.deltaPc < 0;
+        return '<li class="compra"><span class="hist-delta' + (neg ? ' neg' : '') + '">' + (neg ? '−' : '+') + fmtMoeda(Math.abs(h.deltaPc) / 100) + '</span>' +
+          '<span class="compra-nome">' + esc(h.motivo || 'Sem motivo') + '</span></li>';
+      }).join('') : '<li class="vazio">Nenhum lançamento ainda.</li>';
+    }
+
+    elMoeda.addEventListener('change', function () { elValor.step = MOEDA_PASSO[moedaValida(elMoeda.value)]; });
+    elForm.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-sinal]');
+      if (b) sinal = +b.getAttribute('data-sinal');
+    });
+    elForm.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var po = num(campo.lerPo(), 0);
+      var r = lancarCarteira(ESTADO.carteira, sinal * po, elMotivo.value.trim() || (sinal > 0 ? 'Entrada' : 'Saída'));
+      if (!r.ok) { avisar(r.motivo === 'saldo' ? 'Não há saldo para essa saída.' : 'Digite um valor.'); return; }
+      ESTADO.carteira = r.carteira;
+      elValor.value = '';
+      elMotivo.value = '';
+      avisar((sinal > 0 ? 'Entrada' : 'Saída') + ' de ' + fmtMoeda(po) + ' lançada.');
+      salvarEstado();
+    });
+
+    function lerArquivo(input, fn) {
+      var f = input.files && input.files[0];
+      input.value = '';
+      if (!f) return;
+      if (f.size > 5 * 1024 * 1024) { avisar('Arquivo grande demais (mais de 5 MB).'); return; }
+      f.text().then(function (txt) {
+        var data;
+        try { data = JSON.parse(txt); } catch (e) { avisar('Esse arquivo não é um JSON válido.'); return; }
+        fn(data);
+      });
+    }
+
+    function dataArquivo() { return new Date().toISOString().slice(0, 10); }
+
+    document.getElementById('x-exportar').addEventListener('click', function () {
+      var json = JSON.stringify(montarBackup(PERFIS), null, 2);
+      baixarArquivo(new Blob([json], { type: 'application/json' }), 'enfermaria-backup-' + dataArquivo() + '.json');
+      avisar('Backup de ' + PERFIS.perfis.length + (PERFIS.perfis.length > 1 ? ' personagens' : ' personagem') + ' baixado.');
+    });
+
+    document.getElementById('x-importar').addEventListener('change', function (ev) {
+      lerArquivo(ev.target, function (data) {
+        var v = validarBackup(data);
+        if (!v.ok) { avisar(v.erro); return; }
+        if (!v.checksumOk && !window.confirm('O arquivo foi alterado depois de exportado (o checksum não bate). Importar mesmo assim?')) return;
+        var r = acrescentarPerfis(PERFIS, v.perfis);
+        substituirPerfis(r.dados);
+        avisar(r.entraram + (r.entraram === 1 ? ' personagem entrou' : ' personagens entraram') + ' pelo backup.' +
+          (r.sobraram ? ' ' + r.sobraram + ' ficaram de fora: o limite é ' + MAX_PERFIS + '.' : ''));
+      });
+    });
+
+    document.getElementById('x-ponte-exportar').addEventListener('click', function () {
+      var pac = montarPacoteBancada({ carteira: ESTADO.carteira, estoqueRamos: ESTADO.estoque, regrasCasa: ESTADO.regrasCasa });
+      baixarArquivo(new Blob([JSON.stringify(pac, null, 2)], { type: 'application/json' }), 'bancada-pacote-curandeiro-' + dataArquivo() + '.json');
+      avisar('Pacote da Ponte baixado. Importe na Oficina do Forjador ou na Cozinha do Cozinheiro.');
+    });
+
+    document.getElementById('x-ponte-importar').addEventListener('change', function (ev) {
+      lerArquivo(ev.target, function (data) {
+        var v = validarPacoteBancada(data);
+        if (!v.ok) { avisar(v.erro); return; }
+        if (!v.checksumOk && !window.confirm('O pacote foi alterado depois de exportado (o checksum não bate). Importar mesmo assim?')) return;
+        var modo = document.querySelector('input[name="x-modo"]:checked').value;
+        var r = aplicarPacoteBancada({ carteira: ESTADO.carteira, estoqueRamos: ESTADO.estoque, regrasCasa: ESTADO.regrasCasa }, v, modo);
+        ESTADO.carteira = sanitizarCarteira(r.carteira);
+        ESTADO.estoque = Object.assign(estadoPadrao().estoque, r.estoqueRamos);
+        ESTADO.regrasCasa = sanitizarRegrasCasa(r.regrasCasa);
+        avisar('Pacote de ' + v.origem + (modo === 'merge' ? ' somado' : ' aplicado') + ': Carteira, ramos e economia atualizados.');
+        salvarEstado();
+      });
+    });
+
+    aoMudarEstado(render);
+    render();
+  })();

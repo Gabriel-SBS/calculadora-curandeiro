@@ -25,6 +25,9 @@ APP_PARTS = [
     SRC / "regras" / "estado.js",
     SRC / "regras" / "comum.js",
     SRC / "regras" / "curandeiro.js",
+    SRC / "regras" / "carteira.js",
+    SRC / "regras" / "bancada-ponte.js",
+    SRC / "regras" / "perfis.js",
     SRC / "core" / "combo.js",
     SRC / "core" / "campo-moeda.js",
     SRC / "core" / "menu-sel.js",
@@ -34,6 +37,7 @@ APP_PARTS = [
     SRC / "ui" / "botica.js",
     SRC / "ui" / "enfermaria.js",
     SRC / "ui" / "doutorado.js",
+    SRC / "ui" / "dados.js",
 ]
 
 MARCADORES = ("{{STYLES}}", "{{APP_JS}}", "{{CONTROLES_JS}}", "{{TEMA_JS}}")

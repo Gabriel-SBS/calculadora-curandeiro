@@ -7,6 +7,8 @@
     nivelCurandeiro: 1,
     arquetipoCurandeiro: '',
     modoProgressao: true,
+    carteira: { po: 0, pp: 0, pc: 0, hist: [] },
+    regrasCasa: null, // preenchido com REGRAS_CASA_PADRAO em estadoPadrao(); a Ponte traz o multiplicador de economia
     // Regra da Casa, desligada por padrão; ligada, segue o livro (1 PO, troca qualquer cor)
     ramoMarrom: { ativo: false, preco: 1, troca: ['amarelo', 'verde', 'laranja', 'roxo', 'vermelho', 'azul', 'branco', 'preto'] },
     // Botica
@@ -30,7 +32,9 @@
   };
 
   function estadoPadrao() {
-    return JSON.parse(JSON.stringify(DEFAULTS));
+    var e = JSON.parse(JSON.stringify(DEFAULTS));
+    e.regrasCasa = Object.assign({}, REGRAS_CASA_PADRAO);
+    return e;
   }
 
   var ESTADO_KEY = 'curandeiro-estado';
@@ -43,6 +47,8 @@
     e.nivelCurandeiro = nivelCurandeiro(raw.nivelCurandeiro);
     e.arquetipoCurandeiro = arquetipoById(raw.arquetipoCurandeiro) ? raw.arquetipoCurandeiro : '';
     e.ramoMarrom = sanitizarRamoMarrom(raw.ramoMarrom);
+    e.carteira = sanitizarCarteira(raw.carteira);
+    e.regrasCasa = sanitizarRegrasCasa(raw.regrasCasa);
     Object.keys(e.estoque).forEach(function (cor) {
       e.estoque[cor] = Math.max(0, Math.min(99999, Math.floor(num(raw.estoque && raw.estoque[cor], 0))));
     });

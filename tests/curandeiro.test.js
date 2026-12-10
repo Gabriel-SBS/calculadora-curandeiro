@@ -18,6 +18,9 @@ const ARQUIVOS = [
   'regras/estado.js',
   'regras/comum.js',
   'regras/curandeiro.js',
+  'regras/carteira.js',
+  'regras/bancada-ponte.js',
+  'regras/perfis.js',
 ];
 
 // btoa/atob são da web e não existem num contexto vm vazio
@@ -61,7 +64,7 @@ test('Arquivos compartilhados continuam iguais aos do Forjador', { skip: !fs.exi
 
 test('build.py junta todos os arquivos de src/ que existem', () => {
   const build = fs.readFileSync(path.join(__dirname, '..', 'build.py'), 'utf8');
-  for (const f of ['data/ramos.js', 'data/herbalismo.js', 'data/classe.js', 'data/receitas.js', 'data/arquetipos.js', 'regras/estado.js', 'regras/curandeiro.js', 'ui/abas.js', 'ui/ficha.js', 'ui/botica.js', 'ui/enfermaria.js', 'ui/doutorado.js']) {
+  for (const f of ['data/ramos.js', 'data/herbalismo.js', 'data/classe.js', 'data/receitas.js', 'data/arquetipos.js', 'regras/estado.js', 'regras/curandeiro.js', 'regras/carteira.js', 'regras/bancada-ponte.js', 'regras/perfis.js', 'ui/abas.js', 'ui/ficha.js', 'ui/botica.js', 'ui/enfermaria.js', 'ui/doutorado.js', 'ui/dados.js']) {
     const [pasta, nome] = f.split('/');
     assert.ok(build.includes(`SRC / "${pasta}" / "${nome}"`), `build.py não inclui ${f}`);
   }
@@ -385,4 +388,80 @@ test('Estado do Doutorado é conferido ao carregar', () => {
   assert.equal(e.doutorado.favores, 4);
   assert.equal(e.doutorado.oCaraUsado, false);
   assert.equal(e.doutorado.treinos.length, 1);
+});
+
+// v1.0: personagens, Carteira, Backup e Ponte (etapa 7)
+
+const T = '2026-12-10T12:00:00.000Z';
+
+test('Carteira: entrada, saída sem saldo recusada e histórico', () => {
+  let c = app.sanitizarCarteira(null);
+  let r = app.lancarCarteira(c, 12.5, 'Trabalho Honesto', T);
+  assert.equal(r.ok, true);
+  assert.deepEqual([r.carteira.po, r.carteira.pp, r.carteira.pc], [12, 5, 0]);
+  assert.equal(r.carteira.hist[0].deltaPc, 1250);
+  assert.equal(app.lancarCarteira(r.carteira, -20, 'x', T).motivo, 'saldo');
+  r = app.lancarCarteira(r.carteira, -0.07, 'giz', T);
+  assert.equal(app.totalPcCarteira(r.carteira), 1243);
+});
+
+test('Comprar o que falta na Botica: estoque sobe e a Carteira paga, tudo ou nada', () => {
+  const est = { lista: [{ id: 'folego', qtd: 1 }], estoque: { azul: 1 }, carteira: app.sanitizarCarteira({ po: 120 }) };
+  const ok = app.comprarFaltantes(est, { agora: T });
+  assert.equal(ok.ok, true);
+  assert.equal(ok.estoque.azul, 3);
+  assert.equal(ok.carteira.po, 20);
+  assert.equal(app.comprarFaltantes({ ...est, carteira: app.sanitizarCarteira({ po: 50 }) }).motivo, 'saldo');
+  assert.equal(app.comprarFaltantes({ ...est, estoque: { azul: 9 } }).motivo, 'nada');
+});
+
+test('Multiplicador de economia do personagem entra no custo', () => {
+  const e = app.carregarEstado({ regrasCasa: { economiaMult: 1.5 } });
+  assert.equal(e.regrasCasa.economiaMult, 1.5);
+  assert.equal(app.custoReceita('folego', { rc: e.regrasCasa }).custoPo, 225);
+  assert.equal(app.estadoPadrao().regrasCasa.economiaMult, 1);
+});
+
+test('Perfis: o estado antigo vira o primeiro personagem; ids ruins caem', () => {
+  const d = app.carregarPerfis(null, { nivelCurandeiro: 9 });
+  assert.equal(d.perfis.length, 1);
+  assert.equal(d.perfis[0].estado.nivelCurandeiro, 9);
+  assert.equal(d.ativo, d.perfis[0].id);
+  const d2 = app.carregarPerfis({ ativo: 'zz', perfis: [{ id: 'a1', estado: {} }, { id: 'a1', estado: {} }, { id: '<x>', estado: {} }] });
+  assert.equal(d2.perfis.length, 1);
+  assert.equal(d2.ativo, 'a1');
+});
+
+test('Backup: ida e volta, checksum e importar só acrescenta', () => {
+  const dados = app.carregarPerfis({ ativo: 'a1', perfis: [{ id: 'a1', estado: { nomePersonagem: 'Ilsa', nivelCurandeiro: 5 } }] });
+  const arq = JSON.parse(JSON.stringify(app.montarBackup(dados, T)));
+  const v = app.validarBackup(arq);
+  assert.equal(v.ok, true);
+  assert.equal(v.checksumOk, true);
+  arq.perfis[0].estado.nivelCurandeiro = 20;
+  assert.equal(app.validarBackup(arq).checksumOk, false);
+  assert.equal(app.validarBackup({ tipo: 'outro' }).ok, false);
+  const r = app.acrescentarPerfis(dados, v.perfis);
+  assert.equal(r.dados.perfis.length, 2);
+  assert.notEqual(r.dados.perfis[1].id, 'a1', 'id repetido ganha outro');
+  assert.equal(r.dados.perfis[1].estado.nomePersonagem, 'Ilsa');
+});
+
+test('Ponte: o pacote do Curandeiro volta igual e soma ou substitui', () => {
+  const pac = JSON.parse(JSON.stringify(app.montarPacoteBancada({
+    carteira: { po: 10 }, estoqueRamos: { verde: 3 }, regrasCasa: { economiaMult: 1.2 }
+  })));
+  assert.equal(pac.tipo, 'bancada-pacote-v1');
+  assert.equal(pac.origem, 'curandeiro');
+  const v = app.validarPacoteBancada(pac);
+  assert.equal(v.ok && v.checksumOk, true);
+  assert.equal(v.regrasEconomia.multEconomia, 1.2);
+  const atual = { carteira: { po: 5 }, estoqueRamos: { verde: 1, azul: 2 }, regrasCasa: {} };
+  const soma = app.aplicarPacoteBancada(atual, v, 'merge');
+  assert.equal(soma.carteira.po, 15);
+  assert.equal(soma.estoqueRamos.verde, 4);
+  assert.equal(soma.regrasCasa.economiaMult, 1.2);
+  const troca = app.aplicarPacoteBancada(atual, v, 'replace');
+  assert.equal(troca.carteira.po, 10);
+  assert.equal(troca.estoqueRamos.azul, undefined);
 });
