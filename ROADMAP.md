@@ -99,7 +99,7 @@ Funcionalidade copiada das irmãs usa o mesmo nome, o mesmo lugar na tela e o me
   - [x] Enciclopédia com tudo do capítulo e do Herbalismo, pesquisável.
   - [x] Modo Editor do catálogo e Homebrew (receitas e tratamentos próprios da mesa).
   - [x] Mesas/Campanha, como nas irmãs.
-  - [ ] Variantes do D&D 2024 numa opção, se a mesa quiser. Fica para quando a mesa disser quais regras de 2024 quer: o Guia é de 5e e não traz essa versão.
+  - [ ] Variantes do D&D 2024 numa opção, se a mesa quiser. Fica para quando a mesa disser quais regras de 2024 quer. O Guia é de 5e, mas a p. 149 recomenda uma delas: tomar poção e aplicar veneno com ação bônus.
 
 - [ ] **v1.9: Estabilização**
   - [x] Respostas do Mestre aplicadas nos pontos em aberto: Ultra Energético no 15º nível, ingredientes do Antídoto de Petrificação, receitas sem preço, receitas com os mesmos ramos, tempo de criação dos venenos, Cura Maior repetida e kit do Antídoto do Dr. Morte.
@@ -113,9 +113,9 @@ Funcionalidade copiada das irmãs usa o mesmo nome, o mesmo lugar na tela e o me
   Ela só sai quando:
   - [ ] cada item da lista de funcionalidades das irmãs existe aqui, no mesmo lugar e com o mesmo nome;
   - [x] todas as receitas, tratamentos e características foram conferidos com o PDF, número por número;
-  - [ ] nenhum ponto do Guia está esperando resposta do Mestre;
+  - [x] nenhum ponto do Guia está esperando resposta do Mestre;
   - [ ] testes de regras e E2E passam, inclusive os de Backup, Ponte e Modo Embutido;
   - [ ] funciona offline no celular, instalada como app;
   - [x] a auditoria de acessibilidade não acha nada grave;
-  - [ ] README, Guia e Novidades descrevem a versão como ela está;
+  - [x] README, Guia e Novidades descrevem a versão como ela está;
   - [ ] alguém que nunca abriu a Enfermaria, mas usa a Cozinha, consegue criar uma poção e tratar um paciente sem ajuda.

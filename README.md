@@ -6,11 +6,15 @@ Ela fica em https://gabriel-sbs.github.io/calculadora-curandeiro/, num único `i
 
 ## O que tem na página
 
-- **Botica:** as receitas que o seu Curandeiro conhece no nível e no Doutorado dele, do Herbalismo geral (p. 148 a 150) e as próprias da classe. Cada uma mostra o custo dos ramos somando a cadeia inteira (a Cura Completa puxa a Suprema, a Superior, a Maior e a Menor). Ao lado ficam o estoque dos 8 ramos, a lista de compras com o que falta e o Hemograma.
-- **Enfermaria:** Estabilização Rápida, Pré-Medicação, Acupuntura e os outros tratamentos. O botão Usar gasta o kit e os ramos de uma vez e respeita os limites por criatura, por dia e por descanso. Também tem a Consulta Grátis, que estreita a faixa de PV a cada resposta do Mestre, e o Trabalho Honesto, que lança o lucro na Carteira.
+- **Botica:** você escolhe uma receita na busca, a quantidade e as cores de ramo, e o custo aparece à direita somando a cadeia inteira (a Cura Completa puxa a Suprema, a Superior, a Maior e a Menor). Abaixo ficam a lista de compras com o que falta e quantos dias leva, o estoque dos 8 ramos e o Hemograma. Vender lança o dinheiro na Carteira.
+- **Enfermaria:** você escolhe o paciente e o tratamento e aperta Usar. O kit e os ramos saem sozinhos, e os limites por criatura, por dia e por descanso ficam marcados. Também tem a Consulta Grátis, que estreita a faixa de PV a cada resposta do Mestre, e o Trabalho Honesto.
 - **Doutorado:** um painel por arquétipo. Tabela de sangue e Hemorragia do Hematologista, venenos pagos com PV do Dr. Morte, doses do Anestésico e do Ultra Energético do Farmacêutico, favores e serviços do Médico Clandestino, treinos do Personal Trainer.
 
-Dá para ter vários personagens no mesmo navegador, cada um com Carteira em PO/PP/PC. O Backup baixa um `.json` com todos eles. A Ponte leva e traz Carteira, os 8 ramos e o multiplicador de economia no mesmo pacote `bancada-pacote-v1` do Forjador e do Cozinheiro.
+Na mesa, o Ctrl+K acha qualquer receita, tratamento ou ação. O Combate (Alt+B) conta rodadas e usa tratamentos de ação com um clique, e o Modo Sessão devolve um resumo pronto para o Discord no fim. Gastou kit ou dinheiro sem querer? O aviso embaixo da tela tem Desfazer por alguns segundos. O Resumo p/ Mestre copia o estado do personagem, e o Cartão PNG exporta a receita ou o tratamento para o Foundry e o Roll20.
+
+A Ficha guarda os personagens, cada um com Carteira em PO/PP/PC, mais Caderno, Diário, Efeitos no Grupo, a Tabela 1–20 e o Imprimir / PDF. O Backup baixa um `.json` com todos eles. A Ponte leva e traz Carteira, os 8 ramos e o multiplicador de economia no mesmo pacote `bancada-pacote-v1` do Forjador e do Cozinheiro.
+
+Cada mesa pode ter o próprio Homebrew (receitas e tratamentos novos) e o Modo Editor, que muda a venda, o kit, os ramos e o efeito do livro só naquela mesa. O Pacote da Mesa passa tudo isso para outro jogador. A Enciclopédia (Alt+E) junta tudo o que o livro e a mesa têm, com busca.
 
 O ramo marrom (Raiz, nível 10) é Regra da Casa e vem desligado. Pelo texto do livro ele troca qualquer ramo por 1 PO, inclusive Branco e Preto, o que deixa a Última Poção quase de graça. Cada mesa decide o preço e quais cores ele troca.
 

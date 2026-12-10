@@ -212,10 +212,10 @@
         texto: 'Cada um dos 5 doutorados tem suas tabelas e contadores: sangue do Hematologista, venenos do Dr. Morte, doses do Farmacêutico, favores do Médico Clandestino e treinos do Personal Trainer.', acao: function () { abrirAba('doutorado'); } },
       { curto: '5. Ficha', titulo: 'Personagens, Carteira e backup', onde: 'Barra do personagem → Ficha', img: './assets/tutorial/05-ficha.jpg',
         alt: 'Gaveta da Ficha com Carteira, backup e Ponte',
-        texto: 'Na Ficha ficam os personagens, a Carteira com Dividir saque, os Efeitos no Grupo, o Caderno, o Diário, as Regras da Casa, a Tabela 1–20, o backup, a Ponte e o Imprimir / PDF.', acao: clicar('ficha-btn') },
+        texto: 'Na Ficha ficam os personagens, a Carteira com Dividir saque, os Efeitos no Grupo, o Caderno, o Diário, as Regras da Casa, a Tabela 1–20, o backup, a Ponte e o Imprimir / PDF. Em Mesa ficam o Homebrew e o Modo Editor de cada mesa.', acao: clicar('ficha-btn') },
       { curto: '6. Mesa', titulo: 'Sessão, Combate e busca', onde: 'Barra do personagem e lupa no topo (Ctrl+K)', img: './assets/tutorial/06-mesa.jpg',
         alt: 'Modo Combate aberto com rodadas e tratamentos rápidos',
-        texto: 'Inicie a sessão para ganhar um resumo no fim. O Combate (Alt+B) conta rodadas e usa tratamentos de ação com um clique. Ctrl+K acha qualquer receita, tratamento ou ação.', acao: clicar('combate-btn') }
+        texto: 'Inicie a sessão para ganhar um resumo no fim. O Combate (Alt+B) conta rodadas e usa tratamentos de ação com um clique. Ctrl+K acha qualquer receita, tratamento ou ação, e a Enciclopédia (Alt+E) mostra tudo o que o livro e a mesa têm.', acao: clicar('combate-btn') }
     ];
     var dlgT = document.getElementById('tutorial-dialog');
     var tNav = document.getElementById('tut-nav');
