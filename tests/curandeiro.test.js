@@ -600,3 +600,22 @@ test('v1.6: itens feitos, sessão, saque e Copiar resultado', () => {
   assert.match(app.textoResultadoReceita('folego', 2, {}), /^Poção do Fôlego ×2: 300 PO em ramos \(6 Azul\), vende por 600 PO\./);
   assert.match(app.textoResultadoHabilidade(app.habilidadeById('estabilizacao_rapida'), 7), /^Estabilização Rápida \(Ação bônus, cura 7 PV, não gasta o kit\)/);
 });
+
+test('v1.7: favoritos, grupo, caderno e diário são conferidos ao carregar', () => {
+  const e = app.carregarEstado({
+    favoritos: { receitas: ['folego', 'folego', 'nao-existe'], habilidades: ['acupuntura', 7] },
+    grupo: [{ id: 'g1', nome: 'Thorin', efeito: 'Hemostasia' }, { id: 'MAU ID', nome: 'x' }, { id: 'g2', nome: '  ' }],
+    caderno: { notas: 42, checklist: [{ t: 'Comprar azul', ok: true }, { t: '' }, 'solto'] },
+    diario: [{ ts: 'ontem', titulo: 'Sessão 1', notas: 'ok' }, { titulo: '' }]
+  });
+  assert.deepEqual([...e.favoritos.receitas], ['folego']);
+  assert.deepEqual([...e.favoritos.habilidades], ['acupuntura']);
+  assert.equal(e.grupo.length, 1);
+  assert.equal(e.grupo[0].efeito, 'Hemostasia');
+  assert.equal(e.caderno.notas, '');
+  assert.equal(e.caderno.checklist.length, 1);
+  assert.equal(e.caderno.checklist[0].ok, true);
+  assert.equal(e.diario.length, 1);
+  assert.equal(e.diario[0].ts, 0);
+  assert.equal(app.carregarEstado(null).diario.length, 0);
+});

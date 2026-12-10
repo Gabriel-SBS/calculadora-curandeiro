@@ -46,11 +46,12 @@
     }
     btnSessao.addEventListener('click', function () {
       if (!ESTADO.sessao) {
-        ESTADO.sessao = fotoSessao(ESTADO, Date.now());
+        ESTADO.sessao = fotoSessao(ESTADO);
         elDica.textContent = 'Sessão iniciada. No fim, encerre para copiar o resumo.';
       } else {
-        var r = resumoSessao(ESTADO.sessao, ESTADO, Date.now());
+        var r = resumoSessao(ESTADO.sessao, ESTADO);
         ESTADO.sessao = null;
+        registrarDiario('Sessão de ' + new Date().toLocaleDateString('pt-BR'), r.linha);
         copiarTexto(r.discord, elDica, r.linha + ' Resumo copiado.');
       }
       salvarEstado();
@@ -84,7 +85,7 @@
     function renderCombate() {
       var pac = ESTADO.pacientes.filter(function (p) { return p.id === ESTADO.pacienteAtual; })[0];
       var rapidos = CURANDEIRO_HABILIDADES.filter(function (h) { return /^Ação/.test(h.tempo) && h.id !== 'consulta_gratis' && libera(h.nivel); });
-      var hema = ESTADO.arquetipo === 'hematologista' || !ESTADO.modoProgressao;
+      var hema = ESTADO.arquetipoCurandeiro === 'hematologista' || !ESTADO.modoProgressao;
       var html =
         '<div class="comb-linha"><span>Rodada <span class="comb-num" id="comb-rodada">' + comb.rodada + '</span></span>' +
         '<span><button type="button" class="btn-ghost" data-c="menos" aria-label="Rodada anterior">−</button> <button type="button" class="btn-ghost btn-strong" data-c="mais">Próxima rodada</button></span></div>' +
@@ -155,7 +156,7 @@
       [['Resumo p/ Mestre', 'resumo-mestre-btn'], [ESTADO.sessao ? 'Encerrar sessão' : 'Iniciar sessão', 'sessao-btn'], ['Modo Combate', 'combate-btn'],
         ['Ficha, Carteira e backup', 'ficha-btn'], ['Descanso curto', 'e-curto'], ['Descanso longo', 'e-longo'], ['Guia', 'tutorial-btn'],
         ['Novidades', 'novidades-btn'], ['Diagnóstico', 'diag-btn'], ['Atalhos de teclado', 'atalhos-foot-btn'], ['Trocar tema', 'theme-btn'],
-        ['Ficha em Markdown (.md)', 'export-md-btn']].forEach(function (x) {
+        ['Ficha em Markdown (.md)', 'export-md-btn'], ['Imprimir / PDF', 'print-btn']].forEach(function (x) {
         lista.push({ nome: x[0], tipo: 'Ação', fn: clicar(x[1]) });
       });
       return lista;
@@ -211,7 +212,7 @@
         texto: 'Cada um dos 5 doutorados tem suas tabelas e contadores: sangue do Hematologista, venenos do Dr. Morte, doses do Farmacêutico, favores do Médico Clandestino e treinos do Personal Trainer.', acao: function () { abrirAba('doutorado'); } },
       { curto: '5. Ficha', titulo: 'Personagens, Carteira e backup', onde: 'Barra do personagem → Ficha', img: './assets/tutorial/05-ficha.jpg',
         alt: 'Gaveta da Ficha com Carteira, backup e Ponte',
-        texto: 'Na Ficha ficam os personagens, a Carteira com o histórico, Dividir saque, as Regras da Casa, a Tabela 1–20, o backup e a Ponte com a Oficina e a Cozinha.', acao: clicar('ficha-btn') },
+        texto: 'Na Ficha ficam os personagens, a Carteira com Dividir saque, os Efeitos no Grupo, o Caderno, o Diário, as Regras da Casa, a Tabela 1–20, o backup, a Ponte e o Imprimir / PDF.', acao: clicar('ficha-btn') },
       { curto: '6. Mesa', titulo: 'Sessão, Combate e busca', onde: 'Barra do personagem e lupa no topo (Ctrl+K)', img: './assets/tutorial/06-mesa.jpg',
         alt: 'Modo Combate aberto com rodadas e tratamentos rápidos',
         texto: 'Inicie a sessão para ganhar um resumo no fim. O Combate (Alt+B) conta rodadas e usa tratamentos de ação com um clique. Ctrl+K acha qualquer receita, tratamento ou ação.', acao: clicar('combate-btn') }

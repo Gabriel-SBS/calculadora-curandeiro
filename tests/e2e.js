@@ -493,6 +493,8 @@ async function abrirFicha(page) { if (!(await page.evaluate(() => document.getEl
     // Modo Sessão: começa, registra a venda e devolve o resumo no fim
     await page.click('#sessao-btn');
     assert.strictEqual(await texto(page, '#sessao-btn'), 'Encerrar sessão');
+    await page.reload();
+    assert.strictEqual(await texto(page, '#sessao-btn'), 'Encerrar sessão', 'sessão aberta sobrevive ao recarregar');
     await page.click('#b-vender');
     await page.click('#sessao-btn');
     assert.strictEqual(await texto(page, '#sessao-btn'), 'Iniciar sessão');
@@ -531,6 +533,72 @@ async function abrirFicha(page) { if (!(await page.evaluate(() => document.getEl
     assert.ok(await page.evaluate(() => document.getElementById('tut-img').naturalWidth > 0), 'print do Guia carrega');
     await page.click('#tutorial-close');
 
+    await page.evaluate(() => localStorage.clear());
+    await page.goto(base);
+    await page.reload();
+  });
+
+  await runStage('ficha-extras', async () => {
+    const base = url(path.join(raiz, 'index.html'));
+    await page.evaluate(() => localStorage.clear());
+    await page.goto(base + '#r=folego&q=1');
+    await page.reload();
+
+    // Favorita vai para o primeiro atalho com estrela
+    await page.click('#b-favorito');
+    assert.strictEqual(await texto(page, '#b-favorito'), '★ Favorita');
+    assert.match(await texto(page, '#b-atalhos .btn-chip'), /^★ Poção do Fôlego/);
+    await aba(page, 'enfermaria');
+    await page.fill('#e-combo-wrap input', 'acupuntura');
+    await page.keyboard.press('Enter');
+    await page.click('#e-favorito');
+    assert.match(await texto(page, '#e-atalhos .btn-chip'), /^★ Acupuntura/);
+
+    // Grupo, Caderno e Diário na Ficha
+    await abrirFicha(page);
+    await page.fill('#g-nome', '<b>Thorin</b>');
+    await page.click('#g-add');
+    await page.fill('#g-lista input', 'Hemostasia');
+    await page.dispatchEvent('#g-lista input', 'change');
+    assert.strictEqual(await texto(page, '#g-count'), '1 aliado');
+    assert.strictEqual(await page.locator('#g-lista b').count(), 0, 'nome do aliado vira texto, não HTML');
+    await page.fill('#c-notas', '**Voltar** na cripta');
+    await page.fill('#c-ck-input', 'Comprar azul');
+    await page.press('#c-ck-input', 'Enter');
+    await page.check('#c-ck-lista input[type="checkbox"]');
+    assert.ok(await page.evaluate(() => document.querySelector('#c-ck-lista .cad-ck-item').classList.contains('is-done')));
+    await page.click('#c-preview-btn');
+    assert.strictEqual(await texto(page, '#c-preview strong'), 'Voltar');
+    await page.click('#c-preview-btn');
+    await page.fill('#di-titulo', 'Sessão 12');
+    await page.click('#di-add');
+    assert.strictEqual(await texto(page, '#di-count'), '1 registro');
+
+    // Encerrar a sessão registra no Diário
+    await page.click('#ficha-btn');
+    await page.click('#sessao-btn');
+    await page.click('#sessao-btn');
+    await abrirFicha(page);
+    assert.strictEqual(await texto(page, '#di-count'), '2 registros');
+
+    // Folha de impressão da aba aberta
+    await page.evaluate(() => { window.print = () => { window.__imprimiu = true; }; });
+    await page.click('#print-btn');
+    await page.waitForFunction(() => window.__imprimiu === true);
+    const folha = await texto(page, '#print-sheet');
+    assert.match(folha, /TratamentoAcupuntura/);
+    assert.match(folha, /Sessão de \d+ min/, 'duração da sessão no Diário');
+    assert.match(folha, /Hemostasia/);
+    assert.match(folha, /Voltar/);
+    await page.emulateMedia({ media: 'print' });
+    assert.ok(await page.evaluate(() => getComputedStyle(document.getElementById('print-sheet')).display === 'block' && getComputedStyle(document.querySelector('.page')).display === 'none'), 'só a folha sai na impressão');
+    await page.emulateMedia({ media: 'screen' });
+
+    // Tudo continua depois de recarregar
+    await page.reload();
+    await abrirFicha(page);
+    assert.strictEqual(await texto(page, '#g-count'), '1 aliado');
+    assert.strictEqual(await page.inputValue('#c-notas'), '**Voltar** na cripta');
     await page.evaluate(() => localStorage.clear());
     await page.goto(base);
     await page.reload();

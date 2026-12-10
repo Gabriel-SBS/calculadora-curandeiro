@@ -3,6 +3,7 @@
   // arquivos de dados, nunca o que a pessoa digita.
   (function () {
     var elAtalhos = document.getElementById('b-atalhos');
+    var elFav = document.getElementById('b-favorito');
     var elInfo = document.getElementById('b-info');
     var elFiltro = document.getElementById('b-filtro');
     var elQtd = document.getElementById('b-qtd');
@@ -144,10 +145,15 @@
     }
 
     function renderAtalhos() {
-      var ids = recentes.length ? recentes : disponiveis().slice(0, 4).map(function (r) { return r.id; });
+      var favs = ESTADO.favoritos.receitas;
+      var ids = favs.concat(recentes.length ? recentes : disponiveis().slice(0, 4).map(function (r) { return r.id; }))
+        .filter(function (id, i, a) { return a.indexOf(id) === i; }).slice(0, Math.max(6, favs.length));
       elAtalhos.innerHTML = ids.map(function (id) {
-        return '<button type="button" class="btn-chip' + (id === atual ? ' active' : '') + '" data-pick="' + id + '">' + receitaById(id).nome + '</button>';
+        return '<button type="button" class="btn-chip' + (id === atual ? ' active' : '') + '" data-pick="' + id + '">' + (favs.indexOf(id) >= 0 ? '★ ' : '') + receitaById(id).nome + '</button>';
       }).join('');
+      var fav = atual && favs.indexOf(atual) >= 0;
+      elFav.textContent = fav ? '★ Favorita' : 'Favoritar';
+      elFav.setAttribute('aria-pressed', fav ? 'true' : 'false');
     }
 
     function renderFiltro() {
@@ -419,6 +425,15 @@
       ESTADO.carteira = r.carteira;
       registrarSessao('Comprou ramos por ' + fmtMoeda(r.custo));
       avisar('Comprados ' + r.comprados.map(function (x) { return x.falta + ' ' + RAMOS_MAP[x.cor].nome; }).join(', ') + ' por ' + fmtMoeda(r.custo) + '.');
+      salvarEstado();
+    });
+    elFav.addEventListener('click', function () {
+      if (!atual) { avisar('Escolha uma receita primeiro.'); return; }
+      var f = ESTADO.favoritos.receitas;
+      var i = f.indexOf(atual);
+      if (i >= 0) f.splice(i, 1);
+      else if (f.length >= 12) { avisar('Limite de 12 receitas favoritas.'); return; }
+      else f.push(atual);
       salvarEstado();
     });
     document.getElementById('b-limpar-feitos').addEventListener('click', function () {

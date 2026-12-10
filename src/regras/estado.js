@@ -10,6 +10,10 @@
     orcamento: 0, // PO para a lista de compras; 0 = sem orçamento
     sessao: null, // Modo Sessão: foto do começo e o que foi feito, até encerrar
     carteira: { po: 0, pp: 0, pc: 0, hist: [] },
+    favoritos: { receitas: [], habilidades: [] }, // aparecem primeiro nos atalhos da Botica e da Enfermaria
+    grupo: [], // [{ id, nome, efeito }] efeitos ativos nos aliados
+    caderno: { notas: '', checklist: [] }, // checklist: [{ t, ok }]
+    diario: [], // [{ ts, titulo, notas }], o mais novo primeiro
     regrasCasa: null, // preenchido com REGRAS_CASA_PADRAO em estadoPadrao(); a Ponte traz o multiplicador de economia
     // Regra da Casa, desligada por padrão; ligada, segue o livro (1 PO, troca qualquer cor)
     ramoMarrom: { ativo: false, preco: 1, troca: ['amarelo', 'verde', 'laranja', 'roxo', 'vermelho', 'azul', 'branco', 'preto'] },
@@ -53,6 +57,19 @@
     e.orcamento = Math.max(0, Math.min(1e7, num(raw.orcamento, 0)));
     e.sessao = sanitizarSessao(raw.sessao);
     e.carteira = sanitizarCarteira(raw.carteira);
+    var fav = raw.favoritos && typeof raw.favoritos === 'object' ? raw.favoritos : {};
+    e.favoritos.receitas = (Array.isArray(fav.receitas) ? fav.receitas : []).filter(function (id, i, a) { return receitaById(id) && a.indexOf(id) === i; }).slice(0, 12);
+    e.favoritos.habilidades = (Array.isArray(fav.habilidades) ? fav.habilidades : []).filter(function (id, i, a) { return habilidadeById(id) && a.indexOf(id) === i; }).slice(0, 12);
+    var txt = function (v, n) { return typeof v === 'string' ? v.slice(0, n) : ''; };
+    e.grupo = (Array.isArray(raw.grupo) ? raw.grupo : []).filter(function (g) {
+      return g && typeof g.id === 'string' && /^[a-z0-9]{1,20}$/.test(g.id) && txt(g.nome, 40).trim();
+    }).slice(0, 20).map(function (g) { return { id: g.id, nome: txt(g.nome, 40), efeito: txt(g.efeito, 120) }; });
+    var cad = raw.caderno && typeof raw.caderno === 'object' ? raw.caderno : {};
+    e.caderno.notas = txt(cad.notas, 20000);
+    e.caderno.checklist = (Array.isArray(cad.checklist) ? cad.checklist : []).filter(function (c) { return c && txt(c.t, 120).trim(); })
+      .slice(0, 100).map(function (c) { return { t: txt(c.t, 120), ok: c.ok === true }; });
+    e.diario = (Array.isArray(raw.diario) ? raw.diario : []).filter(function (d) { return d && txt(d.titulo, 120).trim(); })
+      .slice(0, 200).map(function (d) { return { ts: Math.max(0, Math.floor(num(d.ts, 0))), titulo: txt(d.titulo, 120), notas: txt(d.notas, 2000) }; });
     e.regrasCasa = sanitizarRegrasCasa(raw.regrasCasa);
     Object.keys(e.estoque).forEach(function (cor) {
       e.estoque[cor] = Math.max(0, Math.min(99999, Math.floor(num(raw.estoque && raw.estoque[cor], 0))));

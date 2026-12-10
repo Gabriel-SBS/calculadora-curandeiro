@@ -2219,3 +2219,135 @@
   .comb-linha { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); }
   .comb-num { font-family: var(--font-mono); font-size: var(--fs-lg); font-weight: 600; color: var(--accent); }
   .comb-trat { display: grid; gap: var(--sp-2); }
+
+  /* v1.7: Caderno, checklist e folha de impressão (mesmos estilos da Cozinha) */
+  .notas-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 6px;
+  }
+  .notas-fmt-btn {
+    padding: 4px 8px;
+    min-height: 28px;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .notas-fmt-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .notas-fmt-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .notas-toolbar-sep {
+    width: 1px;
+    height: 16px;
+    background: var(--line);
+    margin: 0 2px;
+  }
+  .notas-preview-toggle {
+    margin-left: auto;
+  }
+  .notas-preview {
+    min-height: 120px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    font-size: 13px;
+    line-height: 1.55;
+    word-break: break-word;
+  }
+  .notas-preview h3, .notas-preview h4, .notas-preview h5 {
+    margin: 8px 0 4px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .notas-preview h3 { font-size: 15px; }
+  .notas-preview h4 { font-size: 14px; }
+  .notas-preview h5 { font-size: 13px; }
+  .notas-preview p { margin: 0 0 8px; }
+  .notas-preview p:last-child { margin-bottom: 0; }
+  .notas-preview ul, .notas-preview ol { margin: 4px 0 8px 18px; padding: 0; }
+  .notas-preview li { margin-bottom: 3px; }
+  .notas-preview blockquote {
+    margin: 6px 0;
+    padding: 4px 10px;
+    border-left: 3px solid var(--accent);
+    color: var(--ink-muted, var(--ink));
+    opacity: 0.9;
+  }
+  .notas-preview hr {
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin: 8px 0;
+  }
+  .notas-preview code {
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: var(--surface, rgba(127, 127, 127, 0.14));
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+  }
+  .notas-preview-empty {
+    opacity: 0.7;
+    font-style: italic;
+  }
+  .cad-ck-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .cad-ck-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    font-size: 13.5px;
+  }
+  .cad-ck-item.is-done label { text-decoration: line-through; color: var(--text-dim); }
+  .cad-ck-item label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    flex: 1;
+    min-width: 0;
+  }
+  .print-sheet { display: none; }
+  @media print {
+    body { background: #fff !important; color: #111 !important; font-size: 10pt !important; }
+    .page, dialog, #embers, .toast { display: none !important; }
+    .print-sheet {
+      display: block !important;
+      padding: 0;
+      color: #111;
+      font-family: "Work Sans", sans-serif;
+    }
+    .print-sheet h1 { font-size: 16pt; margin: 0 0 4pt; border-bottom: 1.5pt solid #222; padding-bottom: 4pt; }
+    .print-sheet h2 { font-size: 11.5pt; margin: 10pt 0 4pt; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 0.6pt solid #999; padding-bottom: 2pt; }
+    .print-sheet p, .print-sheet li { margin: 2pt 0; font-size: 9.5pt; line-height: 1.35; }
+    .print-sheet ul { margin: 2pt 0 6pt 14pt; padding: 0; }
+    .print-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12pt; }
+  }
+  .cad-ck-item input[type="text"] { flex: 1; min-width: 0; }
+  .d-data { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-dim); }
+  .saque-acao { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .saque-acao input { grid-column: 1 / -1; }

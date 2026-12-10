@@ -90,10 +90,10 @@ Funcionalidade copiada das irmãs usa o mesmo nome, o mesmo lugar na tela e o me
   - [x] Copiar resultado, limpar concluídos na lista, converter troco e dividir saque na Carteira.
   - [x] Desfazer na última ação que gasta algo (kit, ramos, Carteira).
 
-- [ ] **v1.7: Recursos pequenos**
-  - [ ] Grupo, Caderno e Diário na Ficha.
-  - [ ] Receitas e tratamentos favoritos nos atalhos.
-  - [ ] Imprimir e salvar em PDF, com uma folha limpa por aba.
+- [x] **v1.7: Recursos pequenos**
+  - [x] Grupo, Caderno e Diário na Ficha.
+  - [x] Receitas e tratamentos favoritos nos atalhos.
+  - [x] Imprimir e salvar em PDF, com uma folha limpa por aba.
 
 - [ ] **v1.8: Conteúdo e personalização**
   - [ ] Enciclopédia com tudo do capítulo e do Herbalismo, pesquisável.

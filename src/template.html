@@ -39,7 +39,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v1.6</span>
+          <span class="nov-btn-ver" id="novidades-ver">v1.7</span>
         </button>
         <button type="button" class="nov-btn tut-btn" id="tutorial-btn" title="Guia com prints mostrando onde fica cada função">
           <span>Guia</span>
@@ -326,6 +326,7 @@
         <button type="button" class="btn-ghost" id="b-vender">Vender</button>
         <button type="button" class="btn-ghost" id="b-cartao">Cartão PNG</button>
         <button type="button" class="btn-ghost" id="b-copiar">Copiar resultado</button>
+        <button type="button" class="btn-ghost" id="b-favorito" aria-pressed="false">Favoritar</button>
       </div>
       <p class="aviso" id="b-aviso" role="status" aria-live="polite"></p>
       <div class="receipt">
@@ -352,6 +353,7 @@
         <button type="button" class="btn-ghost" id="e-link">Copiar link</button>
         <button type="button" class="btn-ghost" id="e-cartao">Cartão PNG</button>
         <button type="button" class="btn-ghost" id="e-copiar">Copiar resultado</button>
+        <button type="button" class="btn-ghost" id="e-favorito" aria-pressed="false">Favoritar</button>
       </div>
       <p class="aviso" id="e-aviso" role="status" aria-live="polite"></p>
     </section>
@@ -374,6 +376,7 @@
           <div class="result-actions">
             <button type="button" class="btn-ghost" id="f-novo">Novo personagem</button>
             <button type="button" class="btn-ghost" id="f-excluir">Excluir este</button>
+            <button type="button" class="btn-ghost" id="print-btn" title="Imprimir ou salvar em PDF uma folha limpa da aba aberta">Imprimir / PDF</button>
           </div>
         </section>
         <section class="magicos-block">
@@ -398,7 +401,7 @@
           </form>
           <div class="field-group">
             <label for="x-saque">Dividir saque (PO)</label>
-            <div class="input-acao">
+            <div class="saque-acao">
               <input type="number" id="x-saque" min="0" step="0.01" inputmode="decimal" placeholder="Total do saque">
               <select id="x-saque-n" aria-label="Dividir por quantas pessoas"><option value="2">por 2</option><option value="3">por 3</option><option value="4" selected>por 4</option><option value="5">por 5</option><option value="6">por 6</option><option value="7">por 7</option><option value="8">por 8</option></select>
               <button type="button" class="btn-ghost" id="x-saque-btn">Somar minha parte</button>
@@ -439,6 +442,45 @@
           </div>
           <button type="button" class="btn-reset" id="rc-padrao">voltar ao livro</button>
         </section>
+        <section class="magicos-block">
+          <h3 class="vantagens-title">Efeitos no Grupo <span class="mods-total" id="g-count">0 aliados</span></h3>
+          <p class="mao-obra-note">Quem está sob qual efeito agora: Pré-Medicação, Hemostasia, um treino, uma poção.</p>
+          <div class="coz-inline-form">
+            <input id="g-nome" type="text" maxlength="40" placeholder="Nome do aliado" autocomplete="off" aria-label="Nome do aliado">
+            <button type="button" class="btn-ghost" id="g-add">Adicionar aliado</button>
+          </div>
+          <ul class="cad-ck-list" id="g-lista"></ul>
+        </section>
+        <section class="magicos-block">
+          <h3 class="vantagens-title">Caderno <span class="mods-total" id="c-count">0 itens</span></h3>
+          <div class="notas-toolbar" id="c-toolbar" role="toolbar" aria-label="Formatação das anotações">
+            <button type="button" class="notas-fmt-btn" data-nota-fmt="bold" title="Negrito (Ctrl+B)"><strong>B</strong></button>
+            <button type="button" class="notas-fmt-btn" data-nota-fmt="italic" title="Itálico (Ctrl+I)"><em>I</em></button>
+            <button type="button" class="notas-fmt-btn" data-nota-fmt="strike" title="Tachado"><s>S</s></button>
+            <span class="notas-toolbar-sep" aria-hidden="true"></span>
+            <button type="button" class="notas-fmt-btn" data-nota-fmt="heading" title="Subtítulo (##)">H</button>
+            <button type="button" class="notas-fmt-btn" data-nota-fmt="ul" title="Lista com tópicos (-)">• Lista</button>
+            <button type="button" class="notas-fmt-btn" data-nota-fmt="ol" title="Lista numerada (1.)">1. Lista</button>
+            <button type="button" class="btn-ghost li-open-btn notas-preview-toggle" id="c-preview-btn" aria-pressed="false">Visualizar</button>
+          </div>
+          <textarea id="c-notas" rows="6" aria-label="Anotações livres" placeholder="Pacientes que precisam voltar, encomendas de poção, ramos raros...&#10;Dica: use **negrito**, *itálico* e - tópicos."></textarea>
+          <div id="c-preview" class="notas-preview" hidden></div>
+          <div class="coz-inline-form">
+            <input id="c-ck-input" type="text" maxlength="120" placeholder="Novo item no checklist" autocomplete="off" aria-label="Novo item no checklist">
+            <button type="button" class="btn-ghost" id="c-ck-add">Adicionar</button>
+          </div>
+          <ul class="cad-ck-list" id="c-ck-lista"></ul>
+        </section>
+        <section class="magicos-block">
+          <h3 class="vantagens-title">Diário <span class="mods-total" id="di-count">0 registros</span></h3>
+          <p class="mao-obra-note">Encerrar a sessão já registra aqui o resumo do que mudou.</p>
+          <div class="coz-inline-form">
+            <input id="di-titulo" type="text" maxlength="120" placeholder="Título (ex.: Sessão 12, a cripta)" autocomplete="off" aria-label="Título do registro">
+            <input id="di-notas" type="text" maxlength="2000" placeholder="Nota curta (opcional)" autocomplete="off" aria-label="Nota do registro">
+            <button type="button" class="btn-ghost" id="di-add">Registrar</button>
+          </div>
+          <ul class="cad-ck-list" id="di-lista"></ul>
+        </section>
         <section class="magicos-block t-niveis-bloco">
           <h3 class="vantagens-title">Tabela 1–20</h3>
           <p class="mao-obra-note">Bônus de proficiência, características (classe e Doutorado escolhido), receitas e habilidades novas em cada nível (p. 44).</p>
@@ -465,6 +507,8 @@
     </div>
   </footer>
 </div>
+
+<section id="print-sheet" class="print-sheet" aria-hidden="true"></section>
 
 <dialog class="nov-dialog" id="atalhos-dialog" aria-labelledby="atalhos-title">
   <div class="nov-card">

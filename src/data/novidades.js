@@ -1,7 +1,21 @@
   // "O que tem de novo". Nova versão: um objeto no topo da lista e NOVIDADES_VERSAO atualizado.
-  var NOVIDADES_VERSAO = 'v1.6';
+  var NOVIDADES_VERSAO = 'v1.7';
 
   var NOVIDADES = [
+    {
+      versao: 'v1.7',
+      titulo: 'Recursos pequenos',
+      novo: [
+        "Efeitos no Grupo, Caderno e Diário na Ficha. O Caderno tem a mesma formatação da Oficina e da Cozinha (negrito, itálico, listas) e um checklist.",
+        "Encerrar a sessão registra o resumo no Diário sozinho.",
+        "Receitas e tratamentos favoritos: o botão Favoritar põe a receita ou o tratamento com uma estrela no começo dos atalhos.",
+        "Imprimir / PDF na Ficha: uma folha limpa da aba aberta, com o grupo, o caderno e o diário."
+      ],
+      alterado: [
+        "Corrigido: o Modo Combate só mostrava a Hemostasia e a Hemorragia do Hematologista com a Progressão desligada.",
+        "Corrigido: o resumo do Modo Sessão mostrava \"NaN min\", e uma sessão aberta se perdia ao recarregar a página."
+      ]
+    },
     {
       versao: 'v1.6',
       titulo: 'Qualidade de vida na mesa',

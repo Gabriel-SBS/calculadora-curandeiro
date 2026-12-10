@@ -3,6 +3,7 @@
   // Nomes de paciente são digitados pela pessoa: sempre passam por esc() antes de ir para o HTML.
   (function () {
     var elAtalhos = document.getElementById('e-atalhos');
+    var elFav = document.getElementById('e-favorito');
     var elInfo = document.getElementById('e-info');
     var elPaciente = document.getElementById('e-paciente');
     var elDetalhe = document.getElementById('e-detalhe');
@@ -89,8 +90,14 @@
     document.getElementById('e-combo-wrap').appendChild(combo);
 
     function renderAtalhos() {
-      elAtalhos.innerHTML = tratamentos().slice(0, 5).map(function (h) {
-        return '<button type="button" class="btn-chip' + (h.id === atual ? ' active' : '') + '" data-pick="' + h.id + '">' + h.nome + '</button>';
+      var favs = ESTADO.favoritos.habilidades;
+      var lista = tratamentos();
+      var fs = lista.filter(function (h) { return favs.indexOf(h.id) >= 0; });
+      var fav = atual && favs.indexOf(atual) >= 0;
+      elFav.textContent = fav ? '★ Favorita' : 'Favoritar';
+      elFav.setAttribute('aria-pressed', fav ? 'true' : 'false');
+      elAtalhos.innerHTML = fs.concat(lista.filter(function (h) { return fs.indexOf(h) < 0; })).slice(0, Math.max(5, fs.length)).map(function (h) {
+        return '<button type="button" class="btn-chip' + (h.id === atual ? ' active' : '') + '" data-pick="' + h.id + '">' + (favs.indexOf(h.id) >= 0 ? '★ ' : '') + h.nome + '</button>';
       }).join('');
     }
 
@@ -247,6 +254,15 @@
     });
 
     elGastar.addEventListener('click', function () { guardarDesfazer('Gastou 1 uso do kit'); ESTADO.kitUsos = Math.max(0, ESTADO.kitUsos - 1); salvarEstado(); });
+    elFav.addEventListener('click', function () {
+      if (!atual) { avisar('Escolha um tratamento primeiro.'); return; }
+      var f = ESTADO.favoritos.habilidades;
+      var i = f.indexOf(atual);
+      if (i >= 0) f.splice(i, 1);
+      else if (f.length >= 12) { avisar('Limite de 12 tratamentos favoritos.'); return; }
+      else f.push(atual);
+      salvarEstado();
+    });
     document.getElementById('e-copiar').addEventListener('click', function () {
       var h = habAtual();
       if (!h) { avisar('Escolha um tratamento primeiro.'); return; }

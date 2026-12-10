@@ -2241,6 +2241,138 @@
   .comb-num { font-family: var(--font-mono); font-size: var(--fs-lg); font-weight: 600; color: var(--accent); }
   .comb-trat { display: grid; gap: var(--sp-2); }
 
+  /* v1.7: Caderno, checklist e folha de impressão (mesmos estilos da Cozinha) */
+  .notas-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 6px;
+  }
+  .notas-fmt-btn {
+    padding: 4px 8px;
+    min-height: 28px;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .notas-fmt-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .notas-fmt-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .notas-toolbar-sep {
+    width: 1px;
+    height: 16px;
+    background: var(--line);
+    margin: 0 2px;
+  }
+  .notas-preview-toggle {
+    margin-left: auto;
+  }
+  .notas-preview {
+    min-height: 120px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    font-size: 13px;
+    line-height: 1.55;
+    word-break: break-word;
+  }
+  .notas-preview h3, .notas-preview h4, .notas-preview h5 {
+    margin: 8px 0 4px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .notas-preview h3 { font-size: 15px; }
+  .notas-preview h4 { font-size: 14px; }
+  .notas-preview h5 { font-size: 13px; }
+  .notas-preview p { margin: 0 0 8px; }
+  .notas-preview p:last-child { margin-bottom: 0; }
+  .notas-preview ul, .notas-preview ol { margin: 4px 0 8px 18px; padding: 0; }
+  .notas-preview li { margin-bottom: 3px; }
+  .notas-preview blockquote {
+    margin: 6px 0;
+    padding: 4px 10px;
+    border-left: 3px solid var(--accent);
+    color: var(--ink-muted, var(--ink));
+    opacity: 0.9;
+  }
+  .notas-preview hr {
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin: 8px 0;
+  }
+  .notas-preview code {
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: var(--surface, rgba(127, 127, 127, 0.14));
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+  }
+  .notas-preview-empty {
+    opacity: 0.7;
+    font-style: italic;
+  }
+  .cad-ck-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .cad-ck-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    font-size: 13.5px;
+  }
+  .cad-ck-item.is-done label { text-decoration: line-through; color: var(--text-dim); }
+  .cad-ck-item label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    flex: 1;
+    min-width: 0;
+  }
+  .print-sheet { display: none; }
+  @media print {
+    body { background: #fff !important; color: #111 !important; font-size: 10pt !important; }
+    .page, dialog, #embers, .toast { display: none !important; }
+    .print-sheet {
+      display: block !important;
+      padding: 0;
+      color: #111;
+      font-family: "Work Sans", sans-serif;
+    }
+    .print-sheet h1 { font-size: 16pt; margin: 0 0 4pt; border-bottom: 1.5pt solid #222; padding-bottom: 4pt; }
+    .print-sheet h2 { font-size: 11.5pt; margin: 10pt 0 4pt; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 0.6pt solid #999; padding-bottom: 2pt; }
+    .print-sheet p, .print-sheet li { margin: 2pt 0; font-size: 9.5pt; line-height: 1.35; }
+    .print-sheet ul { margin: 2pt 0 6pt 14pt; padding: 0; }
+    .print-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12pt; }
+  }
+  .cad-ck-item input[type="text"] { flex: 1; min-width: 0; }
+  .d-data { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-dim); }
+  .saque-acao { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .saque-acao input { grid-column: 1 / -1; }
+
 </style>
 </head>
 <body>
@@ -2260,7 +2392,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v1.6</span>
+          <span class="nov-btn-ver" id="novidades-ver">v1.7</span>
         </button>
         <button type="button" class="nov-btn tut-btn" id="tutorial-btn" title="Guia com prints mostrando onde fica cada função">
           <span>Guia</span>
@@ -2547,6 +2679,7 @@
         <button type="button" class="btn-ghost" id="b-vender">Vender</button>
         <button type="button" class="btn-ghost" id="b-cartao">Cartão PNG</button>
         <button type="button" class="btn-ghost" id="b-copiar">Copiar resultado</button>
+        <button type="button" class="btn-ghost" id="b-favorito" aria-pressed="false">Favoritar</button>
       </div>
       <p class="aviso" id="b-aviso" role="status" aria-live="polite"></p>
       <div class="receipt">
@@ -2573,6 +2706,7 @@
         <button type="button" class="btn-ghost" id="e-link">Copiar link</button>
         <button type="button" class="btn-ghost" id="e-cartao">Cartão PNG</button>
         <button type="button" class="btn-ghost" id="e-copiar">Copiar resultado</button>
+        <button type="button" class="btn-ghost" id="e-favorito" aria-pressed="false">Favoritar</button>
       </div>
       <p class="aviso" id="e-aviso" role="status" aria-live="polite"></p>
     </section>
@@ -2595,6 +2729,7 @@
           <div class="result-actions">
             <button type="button" class="btn-ghost" id="f-novo">Novo personagem</button>
             <button type="button" class="btn-ghost" id="f-excluir">Excluir este</button>
+            <button type="button" class="btn-ghost" id="print-btn" title="Imprimir ou salvar em PDF uma folha limpa da aba aberta">Imprimir / PDF</button>
           </div>
         </section>
         <section class="magicos-block">
@@ -2619,7 +2754,7 @@
           </form>
           <div class="field-group">
             <label for="x-saque">Dividir saque (PO)</label>
-            <div class="input-acao">
+            <div class="saque-acao">
               <input type="number" id="x-saque" min="0" step="0.01" inputmode="decimal" placeholder="Total do saque">
               <select id="x-saque-n" aria-label="Dividir por quantas pessoas"><option value="2">por 2</option><option value="3">por 3</option><option value="4" selected>por 4</option><option value="5">por 5</option><option value="6">por 6</option><option value="7">por 7</option><option value="8">por 8</option></select>
               <button type="button" class="btn-ghost" id="x-saque-btn">Somar minha parte</button>
@@ -2660,6 +2795,45 @@
           </div>
           <button type="button" class="btn-reset" id="rc-padrao">voltar ao livro</button>
         </section>
+        <section class="magicos-block">
+          <h3 class="vantagens-title">Efeitos no Grupo <span class="mods-total" id="g-count">0 aliados</span></h3>
+          <p class="mao-obra-note">Quem está sob qual efeito agora: Pré-Medicação, Hemostasia, um treino, uma poção.</p>
+          <div class="coz-inline-form">
+            <input id="g-nome" type="text" maxlength="40" placeholder="Nome do aliado" autocomplete="off" aria-label="Nome do aliado">
+            <button type="button" class="btn-ghost" id="g-add">Adicionar aliado</button>
+          </div>
+          <ul class="cad-ck-list" id="g-lista"></ul>
+        </section>
+        <section class="magicos-block">
+          <h3 class="vantagens-title">Caderno <span class="mods-total" id="c-count">0 itens</span></h3>
+          <div class="notas-toolbar" id="c-toolbar" role="toolbar" aria-label="Formatação das anotações">
+            <button type="button" class="notas-fmt-btn" data-nota-fmt="bold" title="Negrito (Ctrl+B)"><strong>B</strong></button>
+            <button type="button" class="notas-fmt-btn" data-nota-fmt="italic" title="Itálico (Ctrl+I)"><em>I</em></button>
+            <button type="button" class="notas-fmt-btn" data-nota-fmt="strike" title="Tachado"><s>S</s></button>
+            <span class="notas-toolbar-sep" aria-hidden="true"></span>
+            <button type="button" class="notas-fmt-btn" data-nota-fmt="heading" title="Subtítulo (##)">H</button>
+            <button type="button" class="notas-fmt-btn" data-nota-fmt="ul" title="Lista com tópicos (-)">• Lista</button>
+            <button type="button" class="notas-fmt-btn" data-nota-fmt="ol" title="Lista numerada (1.)">1. Lista</button>
+            <button type="button" class="btn-ghost li-open-btn notas-preview-toggle" id="c-preview-btn" aria-pressed="false">Visualizar</button>
+          </div>
+          <textarea id="c-notas" rows="6" aria-label="Anotações livres" placeholder="Pacientes que precisam voltar, encomendas de poção, ramos raros...&#10;Dica: use **negrito**, *itálico* e - tópicos."></textarea>
+          <div id="c-preview" class="notas-preview" hidden></div>
+          <div class="coz-inline-form">
+            <input id="c-ck-input" type="text" maxlength="120" placeholder="Novo item no checklist" autocomplete="off" aria-label="Novo item no checklist">
+            <button type="button" class="btn-ghost" id="c-ck-add">Adicionar</button>
+          </div>
+          <ul class="cad-ck-list" id="c-ck-lista"></ul>
+        </section>
+        <section class="magicos-block">
+          <h3 class="vantagens-title">Diário <span class="mods-total" id="di-count">0 registros</span></h3>
+          <p class="mao-obra-note">Encerrar a sessão já registra aqui o resumo do que mudou.</p>
+          <div class="coz-inline-form">
+            <input id="di-titulo" type="text" maxlength="120" placeholder="Título (ex.: Sessão 12, a cripta)" autocomplete="off" aria-label="Título do registro">
+            <input id="di-notas" type="text" maxlength="2000" placeholder="Nota curta (opcional)" autocomplete="off" aria-label="Nota do registro">
+            <button type="button" class="btn-ghost" id="di-add">Registrar</button>
+          </div>
+          <ul class="cad-ck-list" id="di-lista"></ul>
+        </section>
         <section class="magicos-block t-niveis-bloco">
           <h3 class="vantagens-title">Tabela 1–20</h3>
           <p class="mao-obra-note">Bônus de proficiência, características (classe e Doutorado escolhido), receitas e habilidades novas em cada nível (p. 44).</p>
@@ -2686,6 +2860,8 @@
     </div>
   </footer>
 </div>
+
+<section id="print-sheet" class="print-sheet" aria-hidden="true"></section>
 
 <dialog class="nov-dialog" id="atalhos-dialog" aria-labelledby="atalhos-title">
   <div class="nov-card">
@@ -3300,9 +3476,23 @@
     { id: 'emprestimo', nome: 'Empréstimo', prazoMeses: 1, efeito: 'Qualquer quantia, para pagar em 1 mês; entradas na conta abatem a dívida.' }
   ];
   // "O que tem de novo". Nova versão: um objeto no topo da lista e NOVIDADES_VERSAO atualizado.
-  var NOVIDADES_VERSAO = 'v1.6';
+  var NOVIDADES_VERSAO = 'v1.7';
 
   var NOVIDADES = [
+    {
+      versao: 'v1.7',
+      titulo: 'Recursos pequenos',
+      novo: [
+        "Efeitos no Grupo, Caderno e Diário na Ficha. O Caderno tem a mesma formatação da Oficina e da Cozinha (negrito, itálico, listas) e um checklist.",
+        "Encerrar a sessão registra o resumo no Diário sozinho.",
+        "Receitas e tratamentos favoritos: o botão Favoritar põe a receita ou o tratamento com uma estrela no começo dos atalhos.",
+        "Imprimir / PDF na Ficha: uma folha limpa da aba aberta, com o grupo, o caderno e o diário."
+      ],
+      alterado: [
+        "Corrigido: o Modo Combate só mostrava a Hemostasia e a Hemorragia do Hematologista com a Progressão desligada.",
+        "Corrigido: o resumo do Modo Sessão mostrava \"NaN min\", e uma sessão aberta se perdia ao recarregar a página."
+      ]
+    },
     {
       versao: 'v1.6',
       titulo: 'Qualidade de vida na mesa',
@@ -3531,6 +3721,10 @@
     orcamento: 0, // PO para a lista de compras; 0 = sem orçamento
     sessao: null, // Modo Sessão: foto do começo e o que foi feito, até encerrar
     carteira: { po: 0, pp: 0, pc: 0, hist: [] },
+    favoritos: { receitas: [], habilidades: [] }, // aparecem primeiro nos atalhos da Botica e da Enfermaria
+    grupo: [], // [{ id, nome, efeito }] efeitos ativos nos aliados
+    caderno: { notas: '', checklist: [] }, // checklist: [{ t, ok }]
+    diario: [], // [{ ts, titulo, notas }], o mais novo primeiro
     regrasCasa: null, // preenchido com REGRAS_CASA_PADRAO em estadoPadrao(); a Ponte traz o multiplicador de economia
     // Regra da Casa, desligada por padrão; ligada, segue o livro (1 PO, troca qualquer cor)
     ramoMarrom: { ativo: false, preco: 1, troca: ['amarelo', 'verde', 'laranja', 'roxo', 'vermelho', 'azul', 'branco', 'preto'] },
@@ -3574,6 +3768,19 @@
     e.orcamento = Math.max(0, Math.min(1e7, num(raw.orcamento, 0)));
     e.sessao = sanitizarSessao(raw.sessao);
     e.carteira = sanitizarCarteira(raw.carteira);
+    var fav = raw.favoritos && typeof raw.favoritos === 'object' ? raw.favoritos : {};
+    e.favoritos.receitas = (Array.isArray(fav.receitas) ? fav.receitas : []).filter(function (id, i, a) { return receitaById(id) && a.indexOf(id) === i; }).slice(0, 12);
+    e.favoritos.habilidades = (Array.isArray(fav.habilidades) ? fav.habilidades : []).filter(function (id, i, a) { return habilidadeById(id) && a.indexOf(id) === i; }).slice(0, 12);
+    var txt = function (v, n) { return typeof v === 'string' ? v.slice(0, n) : ''; };
+    e.grupo = (Array.isArray(raw.grupo) ? raw.grupo : []).filter(function (g) {
+      return g && typeof g.id === 'string' && /^[a-z0-9]{1,20}$/.test(g.id) && txt(g.nome, 40).trim();
+    }).slice(0, 20).map(function (g) { return { id: g.id, nome: txt(g.nome, 40), efeito: txt(g.efeito, 120) }; });
+    var cad = raw.caderno && typeof raw.caderno === 'object' ? raw.caderno : {};
+    e.caderno.notas = txt(cad.notas, 20000);
+    e.caderno.checklist = (Array.isArray(cad.checklist) ? cad.checklist : []).filter(function (c) { return c && txt(c.t, 120).trim(); })
+      .slice(0, 100).map(function (c) { return { t: txt(c.t, 120), ok: c.ok === true }; });
+    e.diario = (Array.isArray(raw.diario) ? raw.diario : []).filter(function (d) { return d && txt(d.titulo, 120).trim(); })
+      .slice(0, 200).map(function (d) { return { ts: Math.max(0, Math.floor(num(d.ts, 0))), titulo: txt(d.titulo, 120), notas: txt(d.notas, 2000) }; });
     e.regrasCasa = sanitizarRegrasCasa(raw.regrasCasa);
     Object.keys(e.estoque).forEach(function (cor) {
       e.estoque[cor] = Math.max(0, Math.min(99999, Math.floor(num(raw.estoque && raw.estoque[cor], 0))));
@@ -5526,6 +5733,7 @@
   // arquivos de dados, nunca o que a pessoa digita.
   (function () {
     var elAtalhos = document.getElementById('b-atalhos');
+    var elFav = document.getElementById('b-favorito');
     var elInfo = document.getElementById('b-info');
     var elFiltro = document.getElementById('b-filtro');
     var elQtd = document.getElementById('b-qtd');
@@ -5667,10 +5875,15 @@
     }
 
     function renderAtalhos() {
-      var ids = recentes.length ? recentes : disponiveis().slice(0, 4).map(function (r) { return r.id; });
+      var favs = ESTADO.favoritos.receitas;
+      var ids = favs.concat(recentes.length ? recentes : disponiveis().slice(0, 4).map(function (r) { return r.id; }))
+        .filter(function (id, i, a) { return a.indexOf(id) === i; }).slice(0, Math.max(6, favs.length));
       elAtalhos.innerHTML = ids.map(function (id) {
-        return '<button type="button" class="btn-chip' + (id === atual ? ' active' : '') + '" data-pick="' + id + '">' + receitaById(id).nome + '</button>';
+        return '<button type="button" class="btn-chip' + (id === atual ? ' active' : '') + '" data-pick="' + id + '">' + (favs.indexOf(id) >= 0 ? '★ ' : '') + receitaById(id).nome + '</button>';
       }).join('');
+      var fav = atual && favs.indexOf(atual) >= 0;
+      elFav.textContent = fav ? '★ Favorita' : 'Favoritar';
+      elFav.setAttribute('aria-pressed', fav ? 'true' : 'false');
     }
 
     function renderFiltro() {
@@ -5944,6 +6157,15 @@
       avisar('Comprados ' + r.comprados.map(function (x) { return x.falta + ' ' + RAMOS_MAP[x.cor].nome; }).join(', ') + ' por ' + fmtMoeda(r.custo) + '.');
       salvarEstado();
     });
+    elFav.addEventListener('click', function () {
+      if (!atual) { avisar('Escolha uma receita primeiro.'); return; }
+      var f = ESTADO.favoritos.receitas;
+      var i = f.indexOf(atual);
+      if (i >= 0) f.splice(i, 1);
+      else if (f.length >= 12) { avisar('Limite de 12 receitas favoritas.'); return; }
+      else f.push(atual);
+      salvarEstado();
+    });
     document.getElementById('b-limpar-feitos').addEventListener('click', function () {
       var n = ESTADO.lista.filter(function (it) { return it.feito; }).length;
       if (!n) { avisar('Nada concluído na lista.'); return; }
@@ -6010,6 +6232,7 @@
   // Nomes de paciente são digitados pela pessoa: sempre passam por esc() antes de ir para o HTML.
   (function () {
     var elAtalhos = document.getElementById('e-atalhos');
+    var elFav = document.getElementById('e-favorito');
     var elInfo = document.getElementById('e-info');
     var elPaciente = document.getElementById('e-paciente');
     var elDetalhe = document.getElementById('e-detalhe');
@@ -6096,8 +6319,14 @@
     document.getElementById('e-combo-wrap').appendChild(combo);
 
     function renderAtalhos() {
-      elAtalhos.innerHTML = tratamentos().slice(0, 5).map(function (h) {
-        return '<button type="button" class="btn-chip' + (h.id === atual ? ' active' : '') + '" data-pick="' + h.id + '">' + h.nome + '</button>';
+      var favs = ESTADO.favoritos.habilidades;
+      var lista = tratamentos();
+      var fs = lista.filter(function (h) { return favs.indexOf(h.id) >= 0; });
+      var fav = atual && favs.indexOf(atual) >= 0;
+      elFav.textContent = fav ? '★ Favorita' : 'Favoritar';
+      elFav.setAttribute('aria-pressed', fav ? 'true' : 'false');
+      elAtalhos.innerHTML = fs.concat(lista.filter(function (h) { return fs.indexOf(h) < 0; })).slice(0, Math.max(5, fs.length)).map(function (h) {
+        return '<button type="button" class="btn-chip' + (h.id === atual ? ' active' : '') + '" data-pick="' + h.id + '">' + (favs.indexOf(h.id) >= 0 ? '★ ' : '') + h.nome + '</button>';
       }).join('');
     }
 
@@ -6254,6 +6483,15 @@
     });
 
     elGastar.addEventListener('click', function () { guardarDesfazer('Gastou 1 uso do kit'); ESTADO.kitUsos = Math.max(0, ESTADO.kitUsos - 1); salvarEstado(); });
+    elFav.addEventListener('click', function () {
+      if (!atual) { avisar('Escolha um tratamento primeiro.'); return; }
+      var f = ESTADO.favoritos.habilidades;
+      var i = f.indexOf(atual);
+      if (i >= 0) f.splice(i, 1);
+      else if (f.length >= 12) { avisar('Limite de 12 tratamentos favoritos.'); return; }
+      else f.push(atual);
+      salvarEstado();
+    });
     document.getElementById('e-copiar').addEventListener('click', function () {
       var h = habAtual();
       if (!h) { avisar('Escolha um tratamento primeiro.'); return; }
@@ -7088,11 +7326,12 @@
     }
     btnSessao.addEventListener('click', function () {
       if (!ESTADO.sessao) {
-        ESTADO.sessao = fotoSessao(ESTADO, Date.now());
+        ESTADO.sessao = fotoSessao(ESTADO);
         elDica.textContent = 'Sessão iniciada. No fim, encerre para copiar o resumo.';
       } else {
-        var r = resumoSessao(ESTADO.sessao, ESTADO, Date.now());
+        var r = resumoSessao(ESTADO.sessao, ESTADO);
         ESTADO.sessao = null;
+        registrarDiario('Sessão de ' + new Date().toLocaleDateString('pt-BR'), r.linha);
         copiarTexto(r.discord, elDica, r.linha + ' Resumo copiado.');
       }
       salvarEstado();
@@ -7126,7 +7365,7 @@
     function renderCombate() {
       var pac = ESTADO.pacientes.filter(function (p) { return p.id === ESTADO.pacienteAtual; })[0];
       var rapidos = CURANDEIRO_HABILIDADES.filter(function (h) { return /^Ação/.test(h.tempo) && h.id !== 'consulta_gratis' && libera(h.nivel); });
-      var hema = ESTADO.arquetipo === 'hematologista' || !ESTADO.modoProgressao;
+      var hema = ESTADO.arquetipoCurandeiro === 'hematologista' || !ESTADO.modoProgressao;
       var html =
         '<div class="comb-linha"><span>Rodada <span class="comb-num" id="comb-rodada">' + comb.rodada + '</span></span>' +
         '<span><button type="button" class="btn-ghost" data-c="menos" aria-label="Rodada anterior">−</button> <button type="button" class="btn-ghost btn-strong" data-c="mais">Próxima rodada</button></span></div>' +
@@ -7197,7 +7436,7 @@
       [['Resumo p/ Mestre', 'resumo-mestre-btn'], [ESTADO.sessao ? 'Encerrar sessão' : 'Iniciar sessão', 'sessao-btn'], ['Modo Combate', 'combate-btn'],
         ['Ficha, Carteira e backup', 'ficha-btn'], ['Descanso curto', 'e-curto'], ['Descanso longo', 'e-longo'], ['Guia', 'tutorial-btn'],
         ['Novidades', 'novidades-btn'], ['Diagnóstico', 'diag-btn'], ['Atalhos de teclado', 'atalhos-foot-btn'], ['Trocar tema', 'theme-btn'],
-        ['Ficha em Markdown (.md)', 'export-md-btn']].forEach(function (x) {
+        ['Ficha em Markdown (.md)', 'export-md-btn'], ['Imprimir / PDF', 'print-btn']].forEach(function (x) {
         lista.push({ nome: x[0], tipo: 'Ação', fn: clicar(x[1]) });
       });
       return lista;
@@ -7253,7 +7492,7 @@
         texto: 'Cada um dos 5 doutorados tem suas tabelas e contadores: sangue do Hematologista, venenos do Dr. Morte, doses do Farmacêutico, favores do Médico Clandestino e treinos do Personal Trainer.', acao: function () { abrirAba('doutorado'); } },
       { curto: '5. Ficha', titulo: 'Personagens, Carteira e backup', onde: 'Barra do personagem → Ficha', img: './assets/tutorial/05-ficha.jpg',
         alt: 'Gaveta da Ficha com Carteira, backup e Ponte',
-        texto: 'Na Ficha ficam os personagens, a Carteira com o histórico, Dividir saque, as Regras da Casa, a Tabela 1–20, o backup e a Ponte com a Oficina e a Cozinha.', acao: clicar('ficha-btn') },
+        texto: 'Na Ficha ficam os personagens, a Carteira com Dividir saque, os Efeitos no Grupo, o Caderno, o Diário, as Regras da Casa, a Tabela 1–20, o backup, a Ponte e o Imprimir / PDF.', acao: clicar('ficha-btn') },
       { curto: '6. Mesa', titulo: 'Sessão, Combate e busca', onde: 'Barra do personagem e lupa no topo (Ctrl+K)', img: './assets/tutorial/06-mesa.jpg',
         alt: 'Modo Combate aberto com rodadas e tratamentos rápidos',
         texto: 'Inicie a sessão para ganhar um resumo no fim. O Combate (Alt+B) conta rodadas e usa tratamentos de ação com um clique. Ctrl+K acha qualquer receita, tratamento ou ação.', acao: clicar('combate-btn') }
@@ -7299,6 +7538,170 @@
     [dlgC, dlgP, dlgT].forEach(function (d) {
       d.addEventListener('click', function (ev) { if (ev.target === d) d.close(); });
     });
+  })();
+  // Na Ficha: Efeitos no Grupo, Caderno, Diário e a folha de impressão da aba aberta.
+  function registrarDiario(titulo, notas) {
+    ESTADO.diario = [{ ts: Date.now(), titulo: String(titulo).slice(0, 120), notas: String(notas || '').slice(0, 2000) }].concat(ESTADO.diario).slice(0, 200);
+  }
+
+  (function () {
+    var elAviso = document.getElementById('x-aviso');
+    function plural(n, um, varios) { return n + ' ' + (n === 1 ? um : varios); }
+
+    // Efeitos no Grupo
+    var elGNome = document.getElementById('g-nome');
+    var elGLista = document.getElementById('g-lista');
+    var editandoEfeito = false; // o change do efeito chega no blur: redesenhar a lista nessa hora derruba o campo
+    function renderGrupo() {
+      document.getElementById('g-count').textContent = plural(ESTADO.grupo.length, 'aliado', 'aliados');
+      if (editandoEfeito) return;
+      elGLista.innerHTML = ESTADO.grupo.map(function (g) {
+        return '<li class="cad-ck-item"><strong>' + esc(g.nome) + '</strong>' +
+          '<input type="text" maxlength="120" data-g-efeito="' + g.id + '" value="' + esc(g.efeito) + '" placeholder="Efeito ativo (ex.: Pré-Medicação +12)" aria-label="Efeito ativo em ' + esc(g.nome) + '">' +
+          '<button type="button" class="btn-remove" data-g-rm="' + g.id + '" aria-label="Tirar ' + esc(g.nome) + ' do grupo" title="Tirar do grupo">' + ICON_X + '</button></li>';
+      }).join('');
+    }
+    function addAliado() {
+      var nome = elGNome.value.trim();
+      if (!nome) { elAviso.textContent = 'Digite o nome do aliado.'; return; }
+      if (ESTADO.grupo.length >= 20) { elAviso.textContent = 'Limite de 20 aliados.'; return; }
+      ESTADO.grupo.push({ id: novoIdPerfil(), nome: nome.slice(0, 40), efeito: '' });
+      elGNome.value = '';
+      salvarEstado();
+    }
+    document.getElementById('g-add').addEventListener('click', addAliado);
+    elGNome.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); addAliado(); } });
+    elGLista.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-g-rm]');
+      if (!b) return;
+      ESTADO.grupo = ESTADO.grupo.filter(function (g) { return g.id !== b.getAttribute('data-g-rm'); });
+      salvarEstado();
+    });
+    elGLista.addEventListener('change', function (ev) {
+      var id = ev.target.getAttribute('data-g-efeito');
+      var g = id && ESTADO.grupo.filter(function (x) { return x.id === id; })[0];
+      if (!g) return;
+      g.efeito = ev.target.value.slice(0, 120);
+      editandoEfeito = true;
+      salvarEstado();
+      editandoEfeito = false;
+    });
+
+    // Caderno: notas com a mesma formatação da Oficina e da Cozinha, e um checklist
+    var elNotas = document.getElementById('c-notas');
+    var elCkIn = document.getElementById('c-ck-input');
+    var elCkLista = document.getElementById('c-ck-lista');
+    ligarEditorNotas({ textarea: elNotas, toolbar: document.getElementById('c-toolbar'), preview: document.getElementById('c-preview'), toggleBtn: document.getElementById('c-preview-btn') });
+    elNotas.addEventListener('input', function () { ESTADO.caderno.notas = elNotas.value.slice(0, 20000); salvarEstado(); });
+    function renderCaderno() {
+      if (document.activeElement !== elNotas) elNotas.value = ESTADO.caderno.notas;
+      var ck = ESTADO.caderno.checklist;
+      document.getElementById('c-count').textContent = plural(ck.length, 'item', 'itens');
+      elCkLista.innerHTML = ck.map(function (c, i) {
+        return '<li class="cad-ck-item' + (c.ok ? ' is-done' : '') + '"><label><input type="checkbox" data-ck="' + i + '"' + (c.ok ? ' checked' : '') + '> ' + esc(c.t) + '</label>' +
+          '<button type="button" class="btn-remove" data-ck-rm="' + i + '" aria-label="Apagar ' + esc(c.t) + '" title="Apagar">' + ICON_X + '</button></li>';
+      }).join('');
+    }
+    function addCk() {
+      var t = elCkIn.value.trim();
+      if (!t) return;
+      if (ESTADO.caderno.checklist.length >= 100) { elAviso.textContent = 'Limite de 100 itens no checklist.'; return; }
+      ESTADO.caderno.checklist.push({ t: t.slice(0, 120), ok: false });
+      elCkIn.value = '';
+      salvarEstado();
+    }
+    document.getElementById('c-ck-add').addEventListener('click', addCk);
+    elCkIn.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); addCk(); } });
+    elCkLista.addEventListener('change', function (ev) {
+      var i = ev.target.getAttribute('data-ck');
+      if (i == null || !ESTADO.caderno.checklist[i]) return;
+      ESTADO.caderno.checklist[i].ok = ev.target.checked;
+      salvarEstado();
+    });
+    elCkLista.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-ck-rm]');
+      if (!b) return;
+      ESTADO.caderno.checklist.splice(Number(b.getAttribute('data-ck-rm')), 1);
+      salvarEstado();
+    });
+
+    // Diário
+    var elDTit = document.getElementById('di-titulo');
+    var elDNotas = document.getElementById('di-notas');
+    var elDLista = document.getElementById('di-lista');
+    function dataCurta(ts) { return ts ? new Date(ts).toLocaleDateString('pt-BR') : ''; }
+    function renderDiario() {
+      document.getElementById('di-count').textContent = plural(ESTADO.diario.length, 'registro', 'registros');
+      elDLista.innerHTML = ESTADO.diario.map(function (d, i) {
+        return '<li class="cad-ck-item"><span><strong>' + esc(d.titulo) + '</strong> <span class="d-data">' + dataCurta(d.ts) + '</span>' +
+          (d.notas ? '<br>' + esc(d.notas) : '') + '</span>' +
+          '<button type="button" class="btn-remove" data-d-rm="' + i + '" aria-label="Apagar o registro ' + esc(d.titulo) + '" title="Apagar">' + ICON_X + '</button></li>';
+      }).join('');
+    }
+    function addDiario() {
+      var t = elDTit.value.trim();
+      if (!t) { elAviso.textContent = 'Dê um título ao registro.'; return; }
+      registrarDiario(t, elDNotas.value.trim());
+      elDTit.value = '';
+      elDNotas.value = '';
+      salvarEstado();
+    }
+    document.getElementById('di-add').addEventListener('click', addDiario);
+    [elDTit, elDNotas].forEach(function (el) { el.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); addDiario(); } }); });
+    elDLista.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-d-rm]');
+      if (!b) return;
+      ESTADO.diario.splice(Number(b.getAttribute('data-d-rm')), 1);
+      salvarEstado();
+    });
+
+    // Folha de impressão: só a aba aberta, mais o grupo, o caderno e o diário
+    var elFolha = document.getElementById('print-sheet');
+    function lista(itens, vazio) { return itens.length ? '<ul>' + itens.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '<p>' + vazio + '</p>'; }
+    function montarFolha() {
+      var e = ESTADO;
+      var aba = document.documentElement.getAttribute('data-oficina') || 'botica';
+      var arq = arquetipoById(e.arquetipoCurandeiro);
+      var ramos = RAMOS_DB.filter(function (r) { return e.estoque[r.id] > 0; }).map(function (r) { return esc(r.nome) + ': <strong>' + e.estoque[r.id] + '</strong>'; });
+      var html = '<h1>' + esc(e.nomePersonagem || 'Curandeiro') + ', ' + e.nivelCurandeiro + 'º nível' + (arq ? ' · ' + esc(arq.nome) : '') + '</h1>' +
+        '<p><strong>BP:</strong> +' + bpCurandeiro(e.nivelCurandeiro) + ' · <strong>Carteira:</strong> ' + esc(fmtMoeda(totalPcCarteira(e.carteira) / 100)) +
+        ' · <strong>Kit:</strong> ' + e.kitUsos + ' usos</p><div class="print-cols"><div>';
+      if (aba === 'botica') {
+        var s = BOTICA_SEL();
+        html += '<h2>Receita</h2><p>' + (s ? esc(textoResultadoReceita(s.id, s.qtd, s.opts)) : 'Nenhuma receita escolhida.') + '</p>' +
+          '<h2>Lista de compras</h2>' + lista(e.lista.map(function (it) { return '[' + (it.feito ? 'x' : ' ') + '] ' + esc(receitaById(it.id).nome) + ' ×' + it.qtd; }), 'Lista vazia.') +
+          '<h2>Estoque de ramos</h2>' + lista(ramos, 'Nenhum ramo em estoque.');
+      } else if (aba === 'enfermaria') {
+        var h = ENFERMARIA_SEL() && habilidadeById(ENFERMARIA_SEL());
+        html += '<h2>Tratamento</h2><p>' + (h ? esc(textoResultadoHabilidade(h, e.nivelCurandeiro)) : 'Nenhum tratamento escolhido.') + '</p>' +
+          '<h2>Pacientes</h2>' + lista(e.pacientes.map(function (p) { return esc(p.nome); }), 'Nenhum paciente.') +
+          '<h2>Usos nesta janela</h2>' + lista(Object.keys(e.usos).map(function (k) {
+            var pr = k.split('|');
+            var pac = e.pacientes.filter(function (p) { return p.id === pr[1]; })[0];
+            return esc(habilidadeById(pr[0]).nome) + (pac ? ' em ' + esc(pac.nome) : '') + ': ' + e.usos[k] + '×';
+          }), 'Nada usado desde o último descanso.');
+      } else {
+        html += '<h2>' + (arq ? esc(arq.nome) : 'Doutorado') + '</h2>' + (arq ? lista(arq.caracteristicas.filter(function (c) { return !e.modoProgressao || c.nivel <= e.nivelCurandeiro; })
+          .map(function (c) { return '<strong>' + esc(c.nome) + '</strong> (' + c.nivel + 'º, p. ' + c.pagina + '): ' + esc(c.efeito); }), 'Nenhuma característica até este nível.') : '<p>Ainda sem doutorado.</p>') +
+          '<h2>Contadores</h2><p>Anestésico: ' + e.doutorado.anestesicoDoses + ' · Ultra Energético: ' + e.doutorado.ultraDoses + ' · O Suco: ' + e.doutorado.sucoDoses +
+          ' · Favores: ' + e.doutorado.favores + ' · Treinos: ' + e.doutorado.treinos.length + '</p>';
+      }
+      html += '</div><div><h2>Efeitos no Grupo</h2>' + lista(e.grupo.map(function (g) { return '<strong>' + esc(g.nome) + ':</strong> ' + esc(g.efeito || 'sem efeito'); }), 'Nenhum aliado.') +
+        '<h2>Caderno</h2><p>' + (e.caderno.notas ? esc(e.caderno.notas).replace(/\n/g, '<br>') : 'Sem anotações.') + '</p>' +
+        lista(e.caderno.checklist.map(function (c) { return '[' + (c.ok ? 'x' : ' ') + '] ' + esc(c.t); }), '') +
+        '<h2>Diário</h2>' + lista(e.diario.slice(0, 5).map(function (d) { return '<strong>' + esc(d.titulo) + '</strong> ' + dataCurta(d.ts) + (d.notas ? ': ' + esc(d.notas) : ''); }), 'Nenhum registro.') +
+        '</div></div>';
+      elFolha.innerHTML = html;
+    }
+    document.getElementById('print-btn').addEventListener('click', function () {
+      montarFolha();
+      setTimeout(function () { window.print(); }, 60);
+    });
+    window.addEventListener('beforeprint', montarFolha);
+
+    function render() { renderGrupo(); renderCaderno(); renderDiario(); }
+    aoMudarEstado(render);
+    render();
   })();
   // Modal "O que tem de novo" — histórico de versões fora das 3 abas
   (function initNovidades() {
