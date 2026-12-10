@@ -478,3 +478,16 @@ test('v1.0: versão, cache do service worker e resumo para a Bancada', () => {
   assert.equal(r.resumoMestre, 'Ilsa, Curandeiro 6 (Farmacêutico): 12 PO 5 PP, 3 ramos, kit com 4 usos.');
   assert.ok(app.resumoBancada(app.estadoPadrao()).resumoMestre.startsWith('Curandeiro de nível 1:'));
 });
+
+test('Toda receita, habilidade, característica e arquétipo tem página do Guia', () => {
+  const sem = [];
+  const conferir = (lista, tipo) => lista.forEach((x) => {
+    if (!(Number.isInteger(x.pagina) && x.pagina >= 43 && x.pagina <= 56)) sem.push(tipo + ': ' + (x.nome || x.id));
+  });
+  conferir(vm.runInContext('CURANDEIRO_RECEITAS', app), 'receita');
+  conferir(vm.runInContext('CURANDEIRO_HABILIDADES', app), 'habilidade');
+  const arqs = vm.runInContext('CURANDEIRO_ARQUETIPOS', app);
+  conferir(arqs, 'arquétipo');
+  arqs.forEach((a) => conferir(a.caracteristicas, a.nome));
+  assert.deepEqual(sem, []);
+});

@@ -41,11 +41,11 @@ Funcionalidade copiada das irmãs usa o mesmo nome, o mesmo lugar na tela e o me
 
 ---
 
-- [ ] **v1.1: Código e testes**
-  - [ ] Testes E2E com Playwright, como os do Forjador, cobrindo: escolher receita, pôr na lista, comprar o que falta, criar do estoque, usar tratamento com paciente, descansos, Consulta Grátis, Trabalho Honesto lançado na Carteira e um contador de cada arquétipo.
-  - [ ] E2E do Backup (exportar e importar) e da Ponte com pacotes reais do Forjador e do Cozinheiro.
-  - [ ] Tirar do `styles.css` as regras que vieram da Cozinha e o Curandeiro não usa (Mutações, Temperos).
-  - [ ] Teste que falha se uma receita, habilidade ou característica ficar sem página do Guia.
+- [x] **v1.1: Código e testes**
+  - [x] Testes E2E com Playwright, como os do Forjador, cobrindo: escolher receita, pôr na lista, comprar o que falta, criar do estoque, usar tratamento com paciente, descansos, Consulta Grátis, Trabalho Honesto lançado na Carteira e um contador de cada arquétipo.
+  - [x] E2E do Backup (exportar e importar) e da Ponte com pacotes reais do Forjador e do Cozinheiro.
+  - [x] Tirar do `styles.css` as regras que vieram da Cozinha e o Curandeiro não usa (Mutações, Temperos).
+  - [x] Teste que falha se uma receita, habilidade ou característica ficar sem página do Guia.
 
   Pronto quando: um `npm test` roda tudo, inclusive os E2E, e passa limpo.
 

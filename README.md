@@ -21,9 +21,11 @@ Nenhum botão rola dados. A tela mostra a fórmula e você digita o que tirou na
 O `build.py` junta os módulos de `src/` no `index.html` único (`data/`, `core/`, `regras/` e `ui/`).
 
 ```bash
-python build.py
-node --test tests/curandeiro.test.js
+npm install          # só na primeira vez: baixa o Playwright
+npm test             # monta o index.html, roda os testes de regras e os de tela
 ```
+
+Os testes de tela abrem a página no Chrome ou no Edge que já estiver instalado e usam tudo como uma pessoa usaria. Para rodar só um pedaço: `node tests/e2e.js --only=botica,ponte`.
 
 Parte dos arquivos é cópia exata da Oficina do Forjador. Com as duas pastas lado a lado, um dos testes avisa se alguma cópia divergiu.
 

@@ -1,7 +1,16 @@
   // "O que tem de novo". Nova versão: um objeto no topo da lista e NOVIDADES_VERSAO atualizado.
-  var NOVIDADES_VERSAO = 'v1.0';
+  var NOVIDADES_VERSAO = 'v1.1';
 
   var NOVIDADES = [
+    {
+      versao: 'v1.1',
+      titulo: 'Mais leve e mais testada',
+      alterado: [
+        'A página ficou mais leve: saíram do código mais de 400 regras de visual que não eram usadas aqui.',
+        'No celular, as linhas do Hemograma não passam mais da borda da tela.',
+        'Cada versão agora passa por um teste automático que usa a página como você usaria: escolhe receita, compra, cria, trata paciente, troca de arquétipo, faz backup e importa pacotes da Oficina e da Cozinha.'
+      ]
+    },
     {
       versao: 'v1.0',
       titulo: 'Primeira versão da Enfermaria',
