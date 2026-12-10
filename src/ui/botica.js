@@ -39,6 +39,8 @@
       atual = localStorage.getItem(SEL_KEY);
       recentes = JSON.parse(localStorage.getItem(REC_KEY) || '[]').filter(function (id) { return receitaById(id); }).slice(0, 5);
     } catch (e) {}
+    var link = lerLink();
+    if (receitaById(link.r)) { atual = link.r; qtd = Math.max(1, Math.min(999, Math.floor(num(link.q, 1)))); elQtd.value = qtd; }
     if (!receitaById(atual)) atual = null;
 
     function opcoesCalculo(id) {
@@ -309,6 +311,10 @@
     document.getElementById('b-qtd-presets').addEventListener('click', function (ev) {
       var b = ev.target.closest('[data-qtd]');
       if (b) mudarQtd(b.getAttribute('data-qtd'));
+    });
+    document.getElementById('b-link').addEventListener('click', function () {
+      if (!atual) { elAviso.textContent = 'Escolha uma receita primeiro.'; return; }
+      copiarLink('r=' + encodeURIComponent(atual) + '&q=' + qtd, elAviso);
     });
     document.getElementById('b-limpar').addEventListener('click', function () { qtd = 1; elQtd.value = 1; escolher(null); });
 

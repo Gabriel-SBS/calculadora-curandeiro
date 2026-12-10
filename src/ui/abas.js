@@ -23,6 +23,9 @@
 
     var salva = null;
     try { salva = localStorage.getItem(ABA_KEY); } catch (e) {}
+    var link = lerLink();
+    if (link.r) salva = 'botica';
+    if (link.t) salva = 'enfermaria';
     abrir(tabs.some(function (t) { return t.getAttribute('data-aba') === salva; }) ? salva : 'botica');
   })();
 

@@ -15,6 +15,10 @@
     var elUsar = document.getElementById('e-usar');
     var elGastar = document.getElementById('e-gastar');
     var elRepor = document.getElementById('e-repor');
+    document.getElementById('e-link').addEventListener('click', function () {
+      if (!atual) { elAviso.textContent = 'Escolha um tratamento primeiro.'; return; }
+      copiarLink('t=' + encodeURIComponent(atual), elAviso);
+    });
     var elAviso = document.getElementById('e-aviso');
     var elPacientes = document.getElementById('e-pacientes');
     var elForm = document.getElementById('e-novo-paciente');
@@ -33,6 +37,7 @@
     var trabalho = { rolagem: '', favor: false }; // não é salvo: vale só para a conta da vez
     var atual = null;
     try { atual = localStorage.getItem(SEL_KEY); } catch (e) {}
+    if (habilidadeById(lerLink().t)) atual = lerLink().t;
 
     function tratamentos() {
       return habilidadesDisponiveis(ESTADO.nivelCurandeiro).filter(function (h) { return h.id !== 'consulta_gratis'; });

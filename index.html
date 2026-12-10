@@ -2094,7 +2094,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v1.2</span>
+          <span class="nov-btn-ver" id="novidades-ver">v1.3</span>
         </button>
       </div>
       <p class="sub" id="hero-sub">Receitas da Botica, tratamentos e o Doutorado em Medicina do Guia de Xyleff Sualky (p. 43–56).</p>
@@ -2349,6 +2349,7 @@
       <div class="result-actions">
         <button type="button" class="btn-ghost btn-strong" id="b-add"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg> Adicionar à lista</button>
         <button type="button" class="btn-ghost" id="b-criar">Criar do estoque</button>
+        <button type="button" class="btn-ghost" id="b-link">Copiar link</button>
       </div>
       <p class="aviso" id="b-aviso" role="status" aria-live="polite"></p>
       <div class="receipt">
@@ -2372,6 +2373,7 @@
         <button type="button" class="btn-ghost btn-strong" id="e-usar">Usar</button>
         <button type="button" class="btn-ghost" id="e-gastar">Gastar 1 do kit</button>
         <button type="button" class="btn-ghost" id="e-repor">Kit novo</button>
+        <button type="button" class="btn-ghost" id="e-link">Copiar link</button>
       </div>
       <p class="aviso" id="e-aviso" role="status" aria-live="polite"></p>
     </section>
@@ -2450,6 +2452,9 @@
     <div class="foot-actions">
       <button type="button" class="btn-reset" id="novidades-foot-btn">o que tem de novo</button>
       <button type="button" class="btn-reset" id="atalhos-foot-btn">atalhos (?)</button>
+      <button type="button" class="btn-reset" id="export-md-btn">ficha (.md)</button>
+      <button type="button" class="btn-reset" id="diag-btn">diagnóstico</button>
+      <button type="button" class="btn-reset" id="reset-btn">restaurar padrão</button>
     </div>
   </footer>
 </div>
@@ -2479,6 +2484,29 @@
   </div>
 </dialog>
 
+<dialog class="nov-dialog" id="diag-dialog" aria-labelledby="diag-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="diag-title">Diagnóstico</h2>
+        <p class="nov-sub">Armazenamento local, Ponto de Recuperação e reparo de dados</p>
+      </div>
+      <button type="button" class="nov-close" id="diag-close" aria-label="Fechar diagnóstico" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div class="diag-box" id="diag-storage"></div>
+      <div class="diag-box" id="diag-snap"></div>
+      <div class="diag-box" id="diag-errors"></div>
+      <div class="result-actions">
+        <button type="button" class="btn-ghost" id="diag-repair-btn">Verificar e reparar</button>
+        <button type="button" class="btn-ghost" id="diag-clear-sess-btn">Limpar só a sessão</button>
+      </div>
+      <p class="aviso" id="diag-aviso" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+</dialog>
 <dialog class="nov-dialog" id="novidades-dialog" aria-labelledby="novidades-title">
   <div class="nov-card">
     <header class="nov-head">
@@ -2915,9 +2943,23 @@
     { id: 'emprestimo', nome: 'Empréstimo', prazoMeses: 1, efeito: 'Qualquer quantia, para pagar em 1 mês; entradas na conta abatem a dívida.' }
   ];
   // "O que tem de novo". Nova versão: um objeto no topo da lista e NOVIDADES_VERSAO atualizado.
-  var NOVIDADES_VERSAO = 'v1.2';
+  var NOVIDADES_VERSAO = 'v1.3';
 
   var NOVIDADES = [
+    {
+      versao: 'v1.3',
+      titulo: 'Estabilidade, backup e links',
+      novo: [
+        "Botão Copiar link na Botica e na Enfermaria: quem abre o link cai direto na receita (com a quantidade) ou no tratamento.",
+        "Diagnóstico no rodapé: mostra o que está salvo no navegador, repara dados estragados e limpa só a sessão.",
+        "Ponto de Recuperação: salvo sozinho antes de importar um backup ou pacote, de reparar e de restaurar o padrão, e dá para voltar para ele.",
+        "Restaurar padrão no rodapé, com confirmação.",
+        "Ficha do personagem em .md: nível, Doutorado, Carteira, kit, ramos, lista de compras e pacientes."
+      ],
+      alterado: [
+        "A página abre normalmente mesmo com dados quebrados no navegador e mantém os personagens que dá para salvar."
+      ]
+    },
     {
       versao: 'v1.2',
       titulo: 'Modo ervas e atalhos',
@@ -4691,6 +4733,9 @@
 
     var salva = null;
     try { salva = localStorage.getItem(ABA_KEY); } catch (e) {}
+    var link = lerLink();
+    if (link.r) salva = 'botica';
+    if (link.t) salva = 'enfermaria';
     abrir(tabs.some(function (t) { return t.getAttribute('data-aba') === salva; }) ? salva : 'botica');
   })();
 
@@ -4851,6 +4896,8 @@
       atual = localStorage.getItem(SEL_KEY);
       recentes = JSON.parse(localStorage.getItem(REC_KEY) || '[]').filter(function (id) { return receitaById(id); }).slice(0, 5);
     } catch (e) {}
+    var link = lerLink();
+    if (receitaById(link.r)) { atual = link.r; qtd = Math.max(1, Math.min(999, Math.floor(num(link.q, 1)))); elQtd.value = qtd; }
     if (!receitaById(atual)) atual = null;
 
     function opcoesCalculo(id) {
@@ -5122,6 +5169,10 @@
       var b = ev.target.closest('[data-qtd]');
       if (b) mudarQtd(b.getAttribute('data-qtd'));
     });
+    document.getElementById('b-link').addEventListener('click', function () {
+      if (!atual) { elAviso.textContent = 'Escolha uma receita primeiro.'; return; }
+      copiarLink('r=' + encodeURIComponent(atual) + '&q=' + qtd, elAviso);
+    });
     document.getElementById('b-limpar').addEventListener('click', function () { qtd = 1; elQtd.value = 1; escolher(null); });
 
     elEsc.addEventListener('change', function (ev) {
@@ -5236,6 +5287,10 @@
     var elUsar = document.getElementById('e-usar');
     var elGastar = document.getElementById('e-gastar');
     var elRepor = document.getElementById('e-repor');
+    document.getElementById('e-link').addEventListener('click', function () {
+      if (!atual) { elAviso.textContent = 'Escolha um tratamento primeiro.'; return; }
+      copiarLink('t=' + encodeURIComponent(atual), elAviso);
+    });
     var elAviso = document.getElementById('e-aviso');
     var elPacientes = document.getElementById('e-pacientes');
     var elForm = document.getElementById('e-novo-paciente');
@@ -5254,6 +5309,7 @@
     var trabalho = { rolagem: '', favor: false }; // não é salvo: vale só para a conta da vez
     var atual = null;
     try { atual = localStorage.getItem(SEL_KEY); } catch (e) {}
+    if (habilidadeById(lerLink().t)) atual = lerLink().t;
 
     function tratamentos() {
       return habilidadesDisponiveis(ESTADO.nivelCurandeiro).filter(function (h) { return h.id !== 'consulta_gratis'; });
@@ -5853,6 +5909,7 @@
         var v = validarBackup(data);
         if (!v.ok) { avisar(v.erro); return; }
         if (!v.checksumOk && !window.confirm('O arquivo foi alterado depois de exportado (o checksum não bate). Importar mesmo assim?')) return;
+        salvarPonto('Antes de importar um backup');
         var r = acrescentarPerfis(PERFIS, v.perfis);
         substituirPerfis(r.dados);
         avisar(r.entraram + (r.entraram === 1 ? ' personagem entrou' : ' personagens entraram') + ' pelo backup.' +
@@ -5872,6 +5929,7 @@
         if (!v.ok) { avisar(v.erro); return; }
         if (!v.checksumOk && !window.confirm('O pacote foi alterado depois de exportado (o checksum não bate). Importar mesmo assim?')) return;
         var modo = document.querySelector('input[name="x-modo"]:checked').value;
+        salvarPonto('Antes de importar um pacote da Ponte');
         var r = aplicarPacoteBancada({ carteira: ESTADO.carteira, estoqueRamos: ESTADO.estoque, regrasCasa: ESTADO.regrasCasa }, v, modo);
         ESTADO.carteira = sanitizarCarteira(r.carteira);
         ESTADO.estoque = Object.assign(estadoPadrao().estoque, r.estoqueRamos);
@@ -5883,6 +5941,139 @@
 
     aoMudarEstado(render);
     render();
+  })();
+  // Link da receita ou do tratamento, Ponto de Recuperação, diagnóstico, restaurar padrão e ficha .md.
+  // As funções ficam soltas no pacote para a Botica, a Enfermaria e a Ficha chamarem.
+  var SNAP_KEY = 'curandeiro-ponto-recuperacao';
+  var SESSAO_KEYS = ['curandeiro-aba', 'curandeiro-botica-sel', 'curandeiro-botica-recentes', 'curandeiro-enfermaria-sel'];
+  var ERROS_PAGINA = [];
+  window.addEventListener('error', function (ev) {
+    ERROS_PAGINA.push((ev.message || 'Erro') + (ev.lineno ? ' (linha ' + ev.lineno + ')' : ''));
+    if (ERROS_PAGINA.length > 20) ERROS_PAGINA.shift();
+  });
+
+  // #r=folego&q=3 abre a receita na Botica; #t=estabilizacao abre o tratamento na Enfermaria
+  function lerLink() {
+    var o = {};
+    String(location.hash || '').replace(/^#/, '').split('&').forEach(function (par) {
+      var i = par.indexOf('=');
+      if (i > 0) o[par.slice(0, i)] = decodeURIComponent(par.slice(i + 1));
+    });
+    return o;
+  }
+
+  function copiarLink(hash, elAviso) {
+    var url = location.href.split('#')[0] + '#' + hash;
+    function mostrar() { elAviso.textContent = 'Link: ' + url; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { elAviso.textContent = 'Link copiado.'; }, mostrar);
+    } else mostrar();
+  }
+
+  function salvarPonto(motivo) {
+    safeStorageSet(SNAP_KEY, JSON.stringify({ ts: new Date().toISOString(), motivo: motivo, perfis: PERFIS }));
+  }
+
+  function lerPonto() {
+    try {
+      var s = JSON.parse(localStorage.getItem(SNAP_KEY) || 'null');
+      return s && s.perfis && Array.isArray(s.perfis.perfis) ? s : null;
+    } catch (e) { return null; }
+  }
+
+  function fichaMd(est) {
+    var arq = arquetipoById(est.arquetipoCurandeiro);
+    var linhas = [
+      '# ' + (est.nomePersonagem || 'Curandeiro'),
+      '',
+      '- Nível: ' + est.nivelCurandeiro,
+      '- Doutorado: ' + (arq ? arq.nome : 'nenhum'),
+      '- Carteira: ' + fmtMoeda(totalPcCarteira(est.carteira) / 100),
+      '- Kit de primeiros socorros: ' + est.kitUsos + ' usos',
+      '',
+      '## Estoque de ramos',
+      ''
+    ];
+    RAMOS_DB.forEach(function (r) { linhas.push('- ' + r.nome + ': ' + (est.estoque[r.id] || 0)); });
+    linhas.push('', '## Lista de compras', '');
+    if (!est.lista.length) linhas.push('Vazia.');
+    est.lista.forEach(function (it) { var r = receitaById(it.id); if (r) linhas.push('- ' + it.qtd + '× ' + r.nome); });
+    linhas.push('', '## Pacientes', '');
+    if (!est.pacientes.length) linhas.push('Nenhum.');
+    est.pacientes.forEach(function (p) { linhas.push('- ' + p.nome); });
+    return linhas.join('\n') + '\n';
+  }
+
+  (function () {
+    var dlg = document.getElementById('diag-dialog');
+    var elStorage = document.getElementById('diag-storage');
+    var elSnap = document.getElementById('diag-snap');
+    var elErros = document.getElementById('diag-errors');
+    var elAviso = document.getElementById('diag-aviso');
+
+    function tamanho(k) { try { return (localStorage.getItem(k) || '').length; } catch (e) { return 0; } }
+
+    function render() {
+      var chaves = [[PERFIS_KEY, 'Personagens'], [SNAP_KEY, 'Ponto de Recuperação']].concat(SESSAO_KEYS.map(function (k) { return [k, 'Sessão']; }));
+      var total = 0;
+      elStorage.innerHTML = '<h3>Armazenamento local</h3>' + chaves.map(function (c) {
+        var n = tamanho(c[0]);
+        total += n;
+        return '<div class="diag-row"><span>' + c[1] + ' <code>' + c[0] + '</code></span><span>' + (n / 1024).toFixed(1) + ' KB</span></div>';
+      }).join('') + '<div class="diag-row"><strong>Total</strong><strong>' + (total / 1024).toFixed(1) + ' KB</strong></div>';
+
+      var s = lerPonto();
+      elSnap.innerHTML = '<h3>Ponto de Recuperação</h3>' +
+        (s ? '<p class="mao-obra-note">' + esc(s.motivo) + ' (' + esc(new Date(s.ts).toLocaleString('pt-BR')) + '), ' + s.perfis.perfis.length + (s.perfis.perfis.length === 1 ? ' personagem.' : ' personagens.') + '</p>'
+          : '<p class="mao-obra-note">Nenhum ainda. Ele é salvo sozinho antes de importar, reparar ou restaurar o padrão.</p>') +
+        '<div class="result-actions"><button type="button" class="btn-ghost" id="diag-snap-salvar">Salvar agora</button>' +
+        (s ? '<button type="button" class="btn-ghost" id="diag-snap-voltar">Voltar para ele</button>' : '') + '</div>';
+
+      elErros.innerHTML = '<h3>Erros desta visita</h3>' + (ERROS_PAGINA.length
+        ? '<ul class="lista-items">' + ERROS_PAGINA.map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('') + '</ul>'
+        : '<p class="mao-obra-note">Nenhum erro.</p>');
+    }
+
+    function abrir() { elAviso.textContent = ''; render(); dlg.showModal(); }
+
+    document.getElementById('diag-btn').addEventListener('click', abrir);
+    document.getElementById('diag-close').addEventListener('click', function () { dlg.close(); });
+
+    elSnap.addEventListener('click', function (ev) {
+      if (ev.target.id === 'diag-snap-salvar') { salvarPonto('Salvo à mão'); elAviso.textContent = 'Ponto de Recuperação salvo.'; render(); }
+      if (ev.target.id === 'diag-snap-voltar') {
+        var s = lerPonto();
+        if (!s || !window.confirm('Voltar todos os personagens para o Ponto de Recuperação? O que mudou depois dele se perde.')) return;
+        substituirPerfis(carregarPerfis(s.perfis));
+        elAviso.textContent = 'Personagens restaurados do Ponto de Recuperação.';
+        render();
+      }
+    });
+
+    document.getElementById('diag-repair-btn').addEventListener('click', function () {
+      salvarPonto('Antes de reparar');
+      var antes = JSON.stringify(PERFIS);
+      substituirPerfis(carregarPerfis(JSON.parse(antes)));
+      elAviso.textContent = antes === JSON.stringify(PERFIS) ? 'Tudo certo, nada precisou de reparo.' : 'Dados reparados. O que estava inválido voltou ao padrão.';
+      render();
+    });
+
+    document.getElementById('diag-clear-sess-btn').addEventListener('click', function () {
+      SESSAO_KEYS.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+      elAviso.textContent = 'Sessão limpa (aba, receita e tratamento escolhidos). Os personagens não foram tocados.';
+      render();
+    });
+
+    document.getElementById('reset-btn').addEventListener('click', function () {
+      if (!window.confirm('Restaurar o padrão apaga todos os personagens deste navegador. Um Ponto de Recuperação é salvo antes. Continuar?')) return;
+      salvarPonto('Antes de restaurar o padrão');
+      substituirPerfis(carregarPerfis(null));
+    });
+
+    document.getElementById('export-md-btn').addEventListener('click', function () {
+      var nome = (ESTADO.nomePersonagem || 'curandeiro').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'curandeiro';
+      baixarArquivo(new Blob([fichaMd(ESTADO)], { type: 'text/markdown' }), 'ficha-' + nome + '.md');
+    });
   })();
   // Modal "O que tem de novo" — histórico de versões fora das 3 abas
   (function initNovidades() {

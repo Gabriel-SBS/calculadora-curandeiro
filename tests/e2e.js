@@ -285,6 +285,66 @@ async function abrirFicha(page) { if (!(await page.evaluate(() => document.getEl
     assert.deepStrictEqual(ruins, [], 'contraste mínimo de 4,5:1');
   });
 
+  await runStage('links', async () => {
+    const base = url(path.join(raiz, 'index.html'));
+    await page.goto(base + '#r=folego&q=3');
+    await page.reload();
+    assert.strictEqual(await page.getAttribute('#tab-botica', 'aria-selected'), 'true', 'link de receita abre a Botica');
+    assert.strictEqual(await page.inputValue('#b-qtd'), '3', 'link traz a quantidade');
+    assert.match(await page.inputValue('#b-combo-wrap input'), /Fôlego/, 'link traz a receita');
+    await page.goto(base + '#t=estabilizacao_rapida');
+    await page.reload();
+    assert.strictEqual(await page.getAttribute('#tab-enfermaria', 'aria-selected'), 'true', 'link de tratamento abre a Enfermaria');
+    assert.match(await page.inputValue('#e-combo-wrap input'), /Estabiliza/, 'link traz o tratamento');
+    await page.goto(base + '#r=nao_existe');
+    await page.reload();
+    await page.goto(base);
+  });
+
+  await runStage('diagnostico', async () => {
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#export-md-btn')]);
+    const md = fs.readFileSync(await dl.path(), 'utf8');
+    assert.match(md, /^# /, 'ficha .md começa com o nome');
+    assert.match(md, /## Estoque de ramos/);
+    await page.click('#diag-btn');
+    assert.ok(await page.evaluate(() => document.getElementById('diag-dialog').open), 'diagnóstico abre');
+    await page.click('#diag-snap-salvar');
+    assert.match(await texto(page, '#diag-snap'), /Salvo à mão/);
+    await page.click('#diag-repair-btn');
+    assert.match(await texto(page, '#diag-aviso'), /nada precisou|reparados/);
+    await page.click('#diag-close');
+    // Restaurar padrão apaga tudo, mas o Ponto de Recuperação traz de volta
+    const antes = await page.locator('#f-perfil option').count();
+    page.once('dialog', (d) => d.accept());
+    await page.click('#reset-btn');
+    assert.strictEqual(await page.locator('#f-perfil option').count(), 1, 'restaurar deixa um personagem');
+    await page.click('#diag-btn');
+    page.once('dialog', (d) => d.accept());
+    await page.click('#diag-snap-voltar');
+    assert.strictEqual(await page.locator('#f-perfil option').count(), antes, 'Ponto de Recuperação devolve os personagens');
+    await page.click('#diag-close');
+  });
+
+  await runStage('quebrados', async () => {
+    const casos = [
+      ['curandeiro-perfis', '{isso não é json'],
+      ['curandeiro-perfis', JSON.stringify({ ativo: 5, perfis: [{ id: 'a1', estado: { nivelCurandeiro: 'muito', estoque: 'x', lista: [{ id: 'nada', qtd: -4 }], carteira: null, pacientes: 7, doutorado: [] } }, null, { id: 'a1' }] })],
+      ['curandeiro-botica-recentes', '"não é lista"'],
+      ['curandeiro-aba', 'aba-que-nao-existe']
+    ];
+    for (const [k, v] of casos) {
+      await page.evaluate(([k, v]) => localStorage.setItem(k, v), [k, v]);
+      const antes = errors.length;
+      await page.reload();
+      assert.strictEqual(errors.length, antes, 'página abre sem erro com ' + k + ' quebrado: ' + errors.slice(antes).join(' | '));
+      assert.ok(await page.locator('#f-perfil option').count() >= 1, 'sempre há um personagem');
+      for (const id of ['botica', 'enfermaria', 'doutorado']) await aba(page, id);
+      assert.strictEqual(errors.length, antes, 'abas funcionam com ' + k + ' quebrado: ' + errors.slice(antes).join(' | '));
+    }
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+  });
+
   await runStage('mobile', async () => {
     const cel = await browser.newContext({ viewport: { width: 390, height: 900 }, hasTouch: true, isMobile: true });
     const celPage = await cel.newPage();

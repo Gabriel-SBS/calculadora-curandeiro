@@ -59,11 +59,11 @@ Funcionalidade copiada das irmãs usa o mesmo nome, o mesmo lugar na tela e o me
   Pronto quando: a auditoria de acessibilidade não acha nada grave e os prints batem com os das irmãs.
 
 - [ ] **v1.3: Estabilidade, Backup e links**
-  - [ ] Copiar link da receita ou do tratamento escolhido; abrir o link leva direto a ele.
-  - [ ] Diagnóstico no rodapé: reparar dados, limpar sessão e snapshot.
-  - [ ] Restaurar padrão, com confirmação.
-  - [ ] Exportar a ficha em `.md`.
-  - [ ] Teste com dados velhos ou quebrados no `localStorage`: a página abre e conserta o que der, sem perder personagens.
+  - [x] Copiar link da receita ou do tratamento escolhido; abrir o link leva direto a ele.
+  - [x] Diagnóstico no rodapé: reparar dados, limpar sessão e snapshot.
+  - [x] Restaurar padrão, com confirmação.
+  - [x] Exportar a ficha em `.md`.
+  - [x] Teste com dados velhos ou quebrados no `localStorage`: a página abre e conserta o que der, sem perder personagens.
   - [ ] Funcionamento offline conferido depois de publicada (PWA instalada no celular).
 
   Pronto quando: apagar, corromper ou importar dados nunca derruba a página.

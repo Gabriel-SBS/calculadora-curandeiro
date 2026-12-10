@@ -64,6 +64,7 @@
         var v = validarBackup(data);
         if (!v.ok) { avisar(v.erro); return; }
         if (!v.checksumOk && !window.confirm('O arquivo foi alterado depois de exportado (o checksum não bate). Importar mesmo assim?')) return;
+        salvarPonto('Antes de importar um backup');
         var r = acrescentarPerfis(PERFIS, v.perfis);
         substituirPerfis(r.dados);
         avisar(r.entraram + (r.entraram === 1 ? ' personagem entrou' : ' personagens entraram') + ' pelo backup.' +
@@ -83,6 +84,7 @@
         if (!v.ok) { avisar(v.erro); return; }
         if (!v.checksumOk && !window.confirm('O pacote foi alterado depois de exportado (o checksum não bate). Importar mesmo assim?')) return;
         var modo = document.querySelector('input[name="x-modo"]:checked').value;
+        salvarPonto('Antes de importar um pacote da Ponte');
         var r = aplicarPacoteBancada({ carteira: ESTADO.carteira, estoqueRamos: ESTADO.estoque, regrasCasa: ESTADO.regrasCasa }, v, modo);
         ESTADO.carteira = sanitizarCarteira(r.carteira);
         ESTADO.estoque = Object.assign(estadoPadrao().estoque, r.estoqueRamos);

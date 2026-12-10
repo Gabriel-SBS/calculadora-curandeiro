@@ -1,7 +1,21 @@
   // "O que tem de novo". Nova versão: um objeto no topo da lista e NOVIDADES_VERSAO atualizado.
-  var NOVIDADES_VERSAO = 'v1.2';
+  var NOVIDADES_VERSAO = 'v1.3';
 
   var NOVIDADES = [
+    {
+      versao: 'v1.3',
+      titulo: 'Estabilidade, backup e links',
+      novo: [
+        "Botão Copiar link na Botica e na Enfermaria: quem abre o link cai direto na receita (com a quantidade) ou no tratamento.",
+        "Diagnóstico no rodapé: mostra o que está salvo no navegador, repara dados estragados e limpa só a sessão.",
+        "Ponto de Recuperação: salvo sozinho antes de importar um backup ou pacote, de reparar e de restaurar o padrão, e dá para voltar para ele.",
+        "Restaurar padrão no rodapé, com confirmação.",
+        "Ficha do personagem em .md: nível, Doutorado, Carteira, kit, ramos, lista de compras e pacientes."
+      ],
+      alterado: [
+        "A página abre normalmente mesmo com dados quebrados no navegador e mantém os personagens que dá para salvar."
+      ]
+    },
     {
       versao: 'v1.2',
       titulo: 'Modo ervas e atalhos',
