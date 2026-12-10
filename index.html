@@ -1,0 +1,1494 @@
+<!doctype html>
+<html lang="pt-BR" data-tema-key="curandeiro-tema">
+<head>
+<meta charset="UTF-8">
+<script>
+  // Aplica o tema salvo antes de desenhar a página (evita piscar)
+  try {
+    var tema = localStorage.getItem(document.documentElement.getAttribute('data-tema-key') || 'tema');
+    if (tema === 'light' || tema === 'dark') document.documentElement.setAttribute('data-theme', tema);
+  } catch (e) {}
+</script>
+<title>Enfermaria do Curandeiro · Segredos do Multiverso</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4efe6">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+/* shortcut: estilo provisório só para o esqueleto, a paleta da Enfermaria ainda não foi decidida */
+:root {
+  --bg: #f4efe6;
+  --surface: #fffaf2;
+  --text: #2b2620;
+  --muted: #6b6256;
+  --accent: #2f7d5b;
+  --line: #ddd3c4;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #171a17;
+  --surface: #20241f;
+  --text: #ece6da;
+  --muted: #a59d90;
+  --accent: #6cc39a;
+  --line: #343a33;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #171a17;
+    --surface: #20241f;
+    --text: #ece6da;
+    --muted: #a59d90;
+    --accent: #6cc39a;
+    --line: #343a33;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.page { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
+
+.hero { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.hero-kicker { margin: 0; color: var(--muted); font-size: 0.85rem; letter-spacing: 0.04em; text-transform: uppercase; }
+.hero h1 { margin: 4px 0; font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1.1; }
+.hero-sub { margin: 0; color: var(--muted); }
+
+.theme-btn {
+  display: grid; place-items: center; width: 40px; height: 40px;
+  border: 1px solid var(--line); border-radius: 10px;
+  background: var(--surface); color: var(--text); cursor: pointer;
+}
+.theme-btn[data-current="dark"] .i-moon,
+.theme-btn:not([data-current="dark"]) .i-sun { display: none; }
+
+.segmented {
+  position: relative; display: flex; gap: 4px; margin: 24px 0 16px; padding: 4px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
+}
+.segmented button {
+  position: relative; z-index: 1; flex: 1; min-height: 44px;
+  border: 0; border-radius: 8px; background: transparent; color: var(--muted);
+  font: inherit; font-weight: 600; cursor: pointer;
+}
+.segmented button[aria-selected="true"] { color: var(--text); }
+.seg-pill {
+  position: absolute; top: 4px; bottom: 4px; border-radius: 8px;
+  background: var(--bg); border: 1px solid var(--line);
+  transition: transform 200ms ease, width 200ms ease;
+}
+.seg-pill.no-anim { transition: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.painel { padding: 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.em-obra { margin: 0; color: var(--muted); }
+.rodape { margin-top: 32px; color: var(--muted); font-size: 0.85rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .seg-pill { transition: none; }
+}
+
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="hero">
+    <div>
+      <p class="hero-kicker">Segredos do Multiverso</p>
+      <h1>Enfermaria do Curandeiro</h1>
+      <p class="hero-sub">Guia de Xyleff Sualky para Coisas Impensáveis, p. 43 a 56</p>
+    </div>
+    <button type="button" class="theme-btn" id="theme-btn" aria-label="Mudar para tema noturno" title="Mudar para tema noturno">
+      <svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      <svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg>
+    </button>
+  </header>
+
+  <nav class="segmented" id="abas" role="tablist" aria-label="Abas da Enfermaria">
+    <button type="button" role="tab" id="tab-botica" data-aba="botica" aria-controls="painel-botica" aria-selected="true">Botica</button>
+    <button type="button" role="tab" id="tab-enfermaria" data-aba="enfermaria" aria-controls="painel-enfermaria" aria-selected="false" tabindex="-1">Enfermaria</button>
+    <button type="button" role="tab" id="tab-doutorado" data-aba="doutorado" aria-controls="painel-doutorado" aria-selected="false" tabindex="-1">Doutorado</button>
+  </nav>
+
+  <main>
+    <section class="painel" id="painel-botica" role="tabpanel" aria-labelledby="tab-botica">
+      <p class="em-obra">Receitas do Herbalismo e as que só o Curandeiro cria. Em construção.</p>
+    </section>
+    <section class="painel" id="painel-enfermaria" role="tabpanel" aria-labelledby="tab-enfermaria" hidden>
+      <p class="em-obra">Tratamentos, usos do kit e limites por criatura. Em construção.</p>
+    </section>
+    <section class="painel" id="painel-doutorado" role="tabpanel" aria-labelledby="tab-doutorado" hidden>
+      <p class="em-obra">Painéis dos cinco arquétipos. Em construção.</p>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    Conteúdo de fã, não oficial. <em>Dungeons &amp; Dragons</em> é marca da Wizards of the Coast. A classe O Curandeiro é do <em>Guia de Xyleff Sualky para Coisas Impensáveis</em>, de Felix Klaus.
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  // Ramos de Herbalismo (p. 148). O Cozinheiro usa este mesmo arquivo; não mude o formato.
+  var RAMOS_DB = [
+    { id: 'amarelo', nome: 'Amarelo', min: 1, max: 4, preco: 5, desc: 'Revitalizante; alivia fadiga, melhora o humor e tem ação anti-inflamatória.' },
+    { id: 'verde', nome: 'Verde', min: 5, max: 8, preco: 5, desc: 'Equilibrante; acalma a mente, melhora o sono e tem ação antioxidante.' },
+    { id: 'laranja', nome: 'Laranja', min: 9, max: 11, preco: 5, desc: 'Calmante; reduz ansiedade e estresse, e melhora a digestão.' },
+    { id: 'roxo', nome: 'Roxo', min: 12, max: 14, preco: 5, desc: 'Purificante; desintoxica o corpo, melhora função cerebral e é anti-inflamatório.' },
+    { id: 'vermelho', nome: 'Vermelho', min: 15, max: 16, preco: 50, desc: 'Estimulante e energizante; melhora a concentração e aumenta a circulação.' },
+    { id: 'azul', nome: 'Azul', min: 17, max: 18, preco: 50, desc: 'Relaxante; alivia tensão muscular e promove paz e tranquilidade.' },
+    { id: 'branco', nome: 'Branco', min: 19, max: 19, preco: 150, desc: 'Purificante raro; clareza mental, paz interior e ação anti-inflamatória.' },
+    { id: 'preto', nome: 'Preto', min: 20, max: 20, preco: 150, desc: 'Fortalecedor raro; aumenta resistência física e mental e tem ação analgésica.' }
+  ];
+  var RAMOS_MAP = {};
+  RAMOS_DB.forEach(function (r) { RAMOS_MAP[r.id] = r; });
+  // Receitas de Herbalismo (p. 149-150, 1h por item)
+  var HERBAL_DB = [
+    {
+      id: 'oleo_linhaca', categoria: 'Manutenção e Utilidades', nome: 'Óleo de Linhaça Fervido', preco: 1, rende: '1d10 usos', destaque: 'Forjador',
+      ramos: [{ id: 'laranja', qtd: 1 }], extraText: '+ fonte de calor', extraCusto: 0,
+      efeito: 'Protege equipamentos contra umidade e oxidação por 1 semana inteira e ignora a 1ª tentativa de quebra por outra criatura (exceto críticos).'
+    },
+    {
+      id: 'cura_menor', categoria: 'Poções e Cura', nome: 'Poção Não Mágica de Cura Menor', preco: 50, rende: '1 poção',
+      ramos: [{ id: 'roxo', qtd: 1 }, { id: 'amarelo', qtd: 1 }, { id: 'laranja', qtd: 1 }, { id: 'verde', qtd: 1 }],
+      efeito: 'Ao beber ou administrar em outra criatura, recupera 2d4 + 2 pontos de vida.'
+    },
+    {
+      id: 'cura_maior', categoria: 'Poções e Cura', nome: 'Poção Não Mágica de Cura Maior', preco: 250, rende: '1 poção',
+      ramos: [{ id: 'vermelho', qtd: 1 }, { id: 'azul', qtd: 1 }], extraText: '+ 1 Poção de Cura Menor (50 PO)', extraCusto: 50,
+      efeito: 'Ao beber ou administrar em outra criatura, recupera 4d4 + 4 pontos de vida.'
+    },
+    {
+      id: 'antitoxina', categoria: 'Poções e Cura', nome: 'Antitoxina', preco: 50, rende: '1 frasco',
+      ramos: [{ id: 'laranja', qtd: 2 }, { id: 'verde', qtd: 2 }],
+      efeito: 'Concede vantagem em testes de resistência contra veneno por 1 hora.'
+    },
+    {
+      id: 'escalar', categoria: 'Poções e Cura', nome: 'Poção de Escalar', preco: 75, rende: '1 poção',
+      ramos: [{ id: 'vermelho', qtd: 1 }],
+      efeito: 'Deslocamento de escalada igual ao de caminhada por 1 hora, com vantagem em testes de Força (Atletismo) para escalar.'
+    },
+    {
+      id: 'pomada_revit', categoria: 'Poções e Cura', nome: 'Pomada Revitalizante', preco: 5, rende: '1 pote',
+      ramos: [{ id: 'roxo', qtd: 1 }, { id: 'amarelo', qtd: 1 }, { id: 'verde', qtd: 1 }, { id: 'laranja', qtd: 1 }],
+      efeito: 'Aplicada em uma criatura durante um descanso curto, ela recupera 1d10 pontos de vida.'
+    },
+    {
+      id: 'tonico_refrescante', categoria: 'Tônicos e Sobrevivência', nome: 'Tônico Refrescante', preco: 30, rende: '1 frasco',
+      ramos: [{ id: 'azul', qtd: 1 }, { id: 'roxo', qtd: 2 }],
+      efeito: 'Alívio contra calor extremo: vantagem em testes de resistência contra exaustão por calor por 24 horas.'
+    },
+    {
+      id: 'tonico_aquecimento', categoria: 'Tônicos e Sobrevivência', nome: 'Tônico do Aquecimento', preco: 30, rende: '1 frasco',
+      ramos: [{ id: 'vermelho', qtd: 1 }, { id: 'amarelo', qtd: 2 }],
+      efeito: 'Proteção contra frio extremo: vantagem em testes de resistência contra exaustão por frio por 24 horas.'
+    },
+    {
+      id: 'racao_vegetal', categoria: 'Tônicos e Sobrevivência', nome: 'Ração de Viagem Vegetal', preco: 0.5, rende: '1 dia',
+      ramos: [{ id: 'qualquer', qtd: 3, label: '3 ramos de cores diferentes', precoUnit: 5 }],
+      efeito: 'Alimentos desidratados (frutas secas, bolachas, nozes) sem carne. Alimenta por 1 dia.'
+    },
+    {
+      id: 'conservante', categoria: 'Tônicos e Sobrevivência', nome: 'Conservante Alimentar', preco: 5, rende: 'até 5 kg de comida',
+      ramos: [{ id: 'roxo', qtd: 1 }, { id: 'amarelo', qtd: 1 }],
+      efeito: 'Adiciona 3 dias extras antes que até 5 kg de comida estrague (efeito não cumulativo).'
+    },
+    {
+      id: 'repelente', categoria: 'Tônicos e Sobrevivência', nome: 'Repelente', preco: 5, rende: '1 pote',
+      ramos: [{ id: 'laranja', qtd: 1 }, { id: 'verde', qtd: 1 }],
+      efeito: 'Creme que impede qualquer inseto menor que você de se aproximar por 8 horas.'
+    },
+    {
+      id: 'veneno_5e', categoria: 'Venenos', nome: 'Veneno Básico (D&D 5e)', preco: 50, rende: '1 vidro (1 arma ou 3 munições)',
+      ramos: [{ id: 'roxo', qtd: 1 }, { id: 'amarelo', qtd: 1 }, { id: 'laranja', qtd: 1 }, { id: 'verde', qtd: 1 }],
+      efeito: 'Reveste 1 arma cortante/perfurante ou até 3 munições por 1 min: alvo faz TR CON CD 10 ou sofre 1d4 de dano de veneno.'
+    },
+    {
+      id: 'veneno_2024', categoria: 'Venenos', nome: 'Veneno Básico (D&D 2024)', preco: 100, rende: '1 vidro (1 arma ou 3 munições)',
+      ramos: [{ id: 'azul', qtd: 1 }, { id: 'roxo', qtd: 1 }, { id: 'amarelo', qtd: 1 }],
+      efeito: 'Reveste 1 arma cortante/perfurante ou até 3 munições por 1 min: alvo atingido sofre 1d4 de dano de veneno (sem TR).'
+    },
+    {
+      id: 'cola_vegetal', categoria: 'Manutenção e Utilidades', nome: 'Cola Vegetal', preco: 10, rende: '5 usos',
+      ramos: [{ id: 'roxo', qtd: 1 }, { id: 'amarelo', qtd: 1 }],
+      efeito: 'Cada uso cola dois objetos Pequenos ou menores; removível com 1 min de esforço ou água quente.'
+    },
+    {
+      id: 'corda_canhamo', categoria: 'Manutenção e Utilidades', nome: 'Corda de Cânhamo', preco: 0.1, rende: '5 metros',
+      ramos: [{ id: 'verde', qtd: 2 }],
+      efeito: 'Produz 5 metros de corda de cânhamo (item não consumível).'
+    },
+    {
+      id: 'oleo_vegetal', categoria: 'Manutenção e Utilidades', nome: 'Óleo Vegetal', preco: 0.1, rende: '1 pote',
+      ramos: [{ id: 'amarelo', qtd: 1 }, { id: 'laranja', qtd: 1 }],
+      efeito: 'Pote de óleo que funciona da mesma forma que o óleo comum do Livro do Jogador.'
+    },
+    {
+      id: 'sabonete', categoria: 'Manutenção e Utilidades', nome: 'Sabonete', preco: 0.1, rende: '1 barra',
+      ramos: [{ id: 'roxo', qtd: 1 }, { id: 'verde', qtd: 1 }],
+      efeito: 'Com 10 min de uso num descanso curto, remove sujeira, odores fortes e manchas não mágicas.'
+    },
+    {
+      id: 'desodorante', categoria: 'Manutenção e Utilidades', nome: 'Desodorante', preco: 5, rende: '1 pote',
+      ramos: [{ id: 'roxo', qtd: 1 }, { id: 'amarelo', qtd: 1 }],
+      efeito: 'Pasta que neutraliza odores corporais por até 24 horas, útil para discrição.'
+    },
+    {
+      id: 'kit_disfarce', categoria: 'Disfarce, Tintas e Social', nome: 'Kit de Disfarce Herbal', preco: 25, rende: '1 kit',
+      ramos: [{ id: 'qualquer', qtd: 4, label: '4 ramos de cores diferentes', precoUnit: 5 }],
+      efeito: 'Kit com pigmentos, maquiagem, cola vegetal e perfume neutralizante. Funciona como Kit de Disfarce comum.'
+    },
+    {
+      id: 'tinta_invisivel', categoria: 'Disfarce, Tintas e Social', nome: 'Tinta Invisível', preco: 25, rende: '50 ml',
+      ramos: [{ id: 'verde', qtd: 1 }, { id: 'amarelo', qtd: 1 }],
+      efeito: 'Fica invisível após secar; reaparece com chama suave ou solução reveladora.'
+    },
+    {
+      id: 'tinta_herbal', categoria: 'Disfarce, Tintas e Social', nome: 'Tinta Herbal', preco: 5, rende: '150 ml',
+      ramos: [{ id: 'qualquer', qtd: 2, label: '2 ramos da mesma cor', precoUnit: 5 }],
+      efeito: 'Produz 150 ml de tinta durável na cor dos ramos utilizados.'
+    },
+    {
+      id: 'giz_herbal', categoria: 'Disfarce, Tintas e Social', nome: 'Giz Colorido Herbal', preco: 5, rende: '10 pedaços',
+      ramos: [{ id: 'qualquer', qtd: 1, label: '1 ramo de qualquer cor', precoUnit: 5 }],
+      efeito: '10 pedaços de giz na cor do ramo; marcas duram 24h em pedra, madeira e superfícies similares.'
+    },
+    {
+      id: 'perfume_herbal', categoria: 'Disfarce, Tintas e Social', nome: 'Perfume Herbal', preco: 5, rende: '240 ml',
+      ramos: [{ id: 'laranja', qtd: 1 }],
+      efeito: 'Por 1 hora, concede vantagem em Carisma (Persuasão) ao Influenciar Humanoide Indiferente a até 1,5 m.'
+    }
+  ];
+  var DIACRITICS_RE = new RegExp(String.fromCharCode(0x5b) + String.fromCharCode(0x0300) + '-' + String.fromCharCode(0x036f) + String.fromCharCode(0x5d), 'g');
+
+  function normalizeSearch(s) {
+    return (s || '').toString().normalize('NFD').replace(DIACRITICS_RE, '').toLowerCase().trim();
+  }
+
+  function num(v, fallback) {
+    var n = parseFloat(v);
+    return isFinite(n) ? n : (fallback || 0);
+  }
+
+  function fmt(n) {
+    if (!isFinite(n)) return '0';
+    var rounded = Math.round(n * 100) / 100;
+    return rounded.toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  }
+
+  // 1 po = 10 pp = 100 pc (sem electro/platina, arredonda em pc)
+  function moedas(n) {
+    var c = Math.round(Math.abs(isFinite(n) ? n : 0) * 100);
+    var partes = [];
+    var po = Math.floor(c / 100), pp = Math.floor((c % 100) / 10), pc = c % 10;
+    if (po) partes.push([po.toLocaleString('pt-BR'), 'po']);
+    if (pp) partes.push([String(pp), 'pp']);
+    if (pc) partes.push([String(pc), 'pc']);
+    // Menos de 1 PC não vira zero: um item de osso de 1 PC sai a 0,32 PC
+    if (!partes.length && isFinite(n) && n !== 0) {
+      partes.push([(Math.abs(n) * 100).toLocaleString('pt-BR', { maximumSignificantDigits: 2 }), 'pc']);
+      return { neg: n < 0, partes: partes };
+    }
+    if (!partes.length) partes.push(['0', 'po']);
+    return { neg: n < 0 && c > 0, partes: partes };
+  }
+  // Na tela as siglas vão em maiúsculas (PO, PP, PC); a chave interna continua minúscula
+  function fmtMoeda(n) {
+    var m = moedas(n);
+    return (m.neg ? '−' : '') + m.partes.map(function (p) { return p[0] + ' ' + p[1].toUpperCase(); }).join(' ');
+  }
+  // Destaca a moeda principal e diminui o resto
+  function htmlMoeda(n) {
+    var m = moedas(n);
+    return m.partes.map(function (p, i) {
+      return '<span class="coin' + (i ? ' coin-sm' : '') + '" data-coin="' + p[1] + '"><span class="coin-n">' + (i === 0 && m.neg ? '−' : '') + p[0] + '</span><span class="unit">' + p[1].toUpperCase() + '</span></span>';
+    }).join('');
+  }
+
+  // Não existe moeda menor que 1 PC: custo acima de zero e abaixo disso vira 1 PC
+  var MENOR_VALOR_PO = 0.01;
+  function minimoPc(v) { return v > 0 && v < MENOR_VALOR_PO ? MENOR_VALOR_PO : v; }
+
+  // Campos de preço aceitam PO, PP ou PC; a conta e o estado ficam sempre em PO
+  var MOEDA_POR_PO = { po: 1, pp: 10, pc: 100 };
+  var MOEDA_PASSO = { po: '0.01', pp: '0.1', pc: '1' };
+
+  function moedaValida(m) { return MOEDA_POR_PO[m] ? m : 'po'; }
+  // O arredondamento só tira o ruído do ponto flutuante (0,07 × 100 = 7,000000000000001)
+  function paraPo(valor, moeda) { return Math.round(valor / MOEDA_POR_PO[moedaValida(moeda)] * 1e8) / 1e8; }
+  function dePo(po, moeda) { return Math.round(po * MOEDA_POR_PO[moedaValida(moeda)] * 1e8) / 1e8; }
+
+  function fmtKg(kg) {
+    if (kg == null || !isFinite(kg)) return '';
+    var rounded = Math.round(kg * 100) / 100;
+    return rounded.toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + ' kg';
+  }
+
+  function fmtTempo(horas, horasPorDia) {
+    var dias = Math.ceil(horas / horasPorDia);
+    return fmt(horas) + 'h (' + dias + (dias === 1 ? ' dia' : ' dias') + ')';
+  }
+
+  function encodeJsonB64(obj) {
+    var json = JSON.stringify(obj);
+    var bytes = unescape(encodeURIComponent(json));
+    return btoa(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function decodeJsonB64(str) {
+    try {
+      var b64 = String(str).replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      return JSON.parse(decodeURIComponent(escape(atob(b64))));
+    } catch (e) { return null; }
+  }
+  // Links ?s= e ?l= levam APP_ID (definido em regras/estado.js de cada app). Assim,
+  // quando a Forja e o Cozinheiro morarem no mesmo site, um não carrega o link do outro.
+  // Links antigos (sem app) continuam valendo.
+  function baixarArquivo(blob, nomeArquivo) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = nomeArquivo;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function linkDesteApp(obj) {
+    return !!obj && typeof obj === 'object' && (obj.app == null || obj.app === APP_ID);
+  }
+
+  // Gravação segura no localStorage: avisa no máximo a cada minuto se o navegador
+  // bloquear ou lotar a cota (avisar só uma vez deixava as falhas seguintes em silêncio)
+  var _storageAvisoEm = 0;
+  function safeStorageSet(key, val) {
+    try {
+      if (typeof window !== 'undefined' && window._storageFrozen) return false;
+      if (typeof localStorage === 'undefined') return false;
+      localStorage.setItem(key, val);
+      return true;
+    } catch (e) {
+      if (Date.now() - _storageAvisoEm > 60000 && typeof window !== 'undefined' && typeof window._onStorageError === 'function') {
+        _storageAvisoEm = Date.now();
+        window._onStorageError(e);
+      }
+      return false;
+    }
+  }
+  var ICON_X = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  var ICON_PLUS = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>';
+  var ICON_WARN = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5 21.5 20h-19zM12 10v4.5M12 17.2v.3"/></svg>';
+  var ICON_MINUS = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/></svg>';
+  var ICON_CHECK = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var APP_ID = 'curandeiro';
+  var APP_LINK_V = 1;
+
+  var DEFAULTS = {
+    aba: 'botica',
+    nomePersonagem: '',
+    nivelCurandeiro: 1,
+    arquetipoCurandeiro: '',
+    modoProgressao: true
+  };
+
+  function estadoPadrao() {
+    return JSON.parse(JSON.stringify(DEFAULTS));
+  }
+  // Regras que valem para mais de uma classe. Talento Artesão: 20% de desconto
+  // na compra de itens não mágicos (a Forja aplica uma ou duas vezes, p. 124).
+  var ARTESAO_DESCONTO = 20;
+
+  // Regras da Casa opcionais (100% iguais ao Guia de Xyleff Sualky por padrão)
+  var REGRAS_CASA_PADRAO = {
+    horasDia: 12,
+    artesaoDesconto: 20,
+    trabalhoBracalCusto: 25,
+    economiaMult: 1,
+    sintonizacaoLimite: 'padrao'
+  };
+
+  var REGRAS_CASA = Object.assign({}, REGRAS_CASA_PADRAO);
+
+  function sanitizarRegrasCasa(obj) {
+    var base = Object.assign({}, REGRAS_CASA_PADRAO);
+    if (!obj || typeof obj !== 'object') return base;
+    var h = Math.floor(num(obj.horasDia, 12));
+    if ([4, 6, 8, 12].indexOf(h) !== -1) base.horasDia = h;
+    var desc = Math.round(num(obj.artesaoDesconto, 20));
+    base.artesaoDesconto = Math.max(0, Math.min(50, desc));
+    var tb = Math.round(num(obj.trabalhoBracalCusto, 25));
+    base.trabalhoBracalCusto = Math.max(0, Math.min(500, tb));
+    // Mesma faixa do Cozinheiro (0,5× a 2×, passo de 0,05) para a ponte não arredondar valores
+    var em = num(obj.economiaMult, 1);
+    if (em >= 0.5 && em <= 2) base.economiaMult = Math.round(em * 20) / 20;
+    var sint = String(obj.sintonizacaoLimite != null ? obj.sintonizacaoLimite : 'padrao');
+    if (['padrao', '3', '4', '5', '6'].indexOf(sint) !== -1) base.sintonizacaoLimite = sint;
+    return base;
+  }
+
+  function regrasCasaAtivas(rc) {
+    var r = rc || REGRAS_CASA;
+    return r.horasDia !== REGRAS_CASA_PADRAO.horasDia ||
+      r.artesaoDesconto !== REGRAS_CASA_PADRAO.artesaoDesconto ||
+      r.trabalhoBracalCusto !== REGRAS_CASA_PADRAO.trabalhoBracalCusto ||
+      r.economiaMult !== REGRAS_CASA_PADRAO.economiaMult ||
+      r.sintonizacaoLimite !== REGRAS_CASA_PADRAO.sintonizacaoLimite;
+  }
+
+  function getHorasDiaTrabalho(rc) {
+    var r = rc || REGRAS_CASA;
+    return r && [4, 6, 8, 12].indexOf(r.horasDia) !== -1 ? r.horasDia : 12;
+  }
+
+  function getArtesaoDesconto(rc) {
+    var r = rc || REGRAS_CASA;
+    return r && typeof r.artesaoDesconto === 'number' ? Math.max(0, Math.min(50, r.artesaoDesconto)) : ARTESAO_DESCONTO;
+  }
+
+  function getTrabalhoBracalCusto(rc) {
+    var r = rc || REGRAS_CASA;
+    return r && typeof r.trabalhoBracalCusto === 'number' ? Math.max(0, Math.min(500, r.trabalhoBracalCusto)) : 25;
+  }
+
+  function getEconomiaMult(rc) {
+    var r = rc || REGRAS_CASA;
+    return r && typeof r.economiaMult === 'number' && r.economiaMult >= 0.5 && r.economiaMult <= 2 ? r.economiaMult : 1;
+  }
+
+  function getLimiteSintonizacao(nivel, modoProgressao, rc) {
+    var r = rc || REGRAS_CASA;
+    if (r && r.sintonizacaoLimite && r.sintonizacaoLimite !== 'padrao') {
+      var fixo = parseInt(r.sintonizacaoLimite, 10);
+      if (fixo >= 3 && fixo <= 6) return fixo;
+    }
+    var nv = Math.max(1, Math.min(20, Math.floor(num(nivel, 1))));
+    if (nv >= 18) return 5;
+    return (nv >= 10 || modoProgressao === false) ? 4 : 3;
+  }
+  function attachComboClear(wrap, input, onClear) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'mat-clear-btn';
+    btn.innerHTML = ICON_X;
+    btn.setAttribute('aria-label', 'Limpar campo');
+    btn.title = 'Limpar';
+    function sync() { btn.hidden = !input.value; }
+    btn.addEventListener('mousedown', function (ev) {
+      ev.preventDefault();
+      input.value = '';
+      sync();
+      if (onClear) onClear();
+      else input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.focus();
+    });
+    // detail 0 = click vindo do teclado; o mouse já foi tratado no mousedown
+    btn.addEventListener('click', function (ev) {
+      if (ev.detail !== 0) return;
+      input.value = '';
+      sync();
+      if (onClear) onClear();
+      else input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.focus();
+    });
+    input.addEventListener('input', sync);
+    wrap.appendChild(btn);
+    sync();
+    return sync;
+  }
+
+  var comboSeq = 0;
+
+  // Busca com sugestões no padrão combobox + listbox: setas navegam, Enter escolhe, Esc fecha.
+
+  // o = {
+  //   placeholder, labelId | ariaLabel, value,
+  //   search(q) -> itens já filtrados,
+  //   group(item) -> { key, tier } | null,  meta(item) -> texto à direita,
+  //   emptyText (null fecha a lista quando nada bate),
+  //   onInput(texto) -> false impede abrir a lista,
+  //   onPick(item), onClear(),
+  //   restore() -> texto a recolocar no Esc/blur (omita para manter o digitado),
+  //   enterPicksFirst (padrão true), selectOnFocus, openOnFocus,
+  //   sparks(item) -> 'purple' | true | null
+  // }
+  function createCombo(o) {
+    var id = 'combo-' + (++comboSeq);
+    var wrap = document.createElement('div');
+    wrap.className = 'mat-combo';
+
+    var input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'mat-search';
+    input.autocomplete = 'off';
+    input.spellcheck = false;
+    input.placeholder = o.placeholder || '';
+    input.setAttribute('role', 'combobox');
+    input.setAttribute('aria-expanded', 'false');
+    input.setAttribute('aria-autocomplete', 'list');
+    input.setAttribute('aria-controls', id + '-lista');
+    if (o.labelId) input.setAttribute('aria-labelledby', o.labelId);
+    if (o.ariaLabel) input.setAttribute('aria-label', o.ariaLabel);
+    input.value = o.value || '';
+
+    var dropdown = document.createElement('div');
+    dropdown.className = 'mat-dropdown';
+    dropdown.id = id + '-lista';
+    dropdown.setAttribute('role', 'listbox');
+    if (o.labelId) dropdown.setAttribute('aria-labelledby', o.labelId);
+    if (o.ariaLabel) dropdown.setAttribute('aria-label', o.ariaLabel);
+    dropdown.hidden = true;
+
+    wrap.appendChild(input);
+    var syncClear = attachComboClear(wrap, input, function () {
+      close();
+      if (o.onClear) o.onClear();
+    });
+    wrap.appendChild(dropdown);
+
+    var opts = [];
+    var items = [];
+    var hi = -1;
+    var touchingDrop = false;
+    var enterPicksFirst = o.enterPicksFirst !== false;
+
+    dropdown.addEventListener('touchstart', function () { touchingDrop = true; }, { passive: true });
+    dropdown.addEventListener('touchend', function () {
+      setTimeout(function () { touchingDrop = false; }, 180);
+    }, { passive: true });
+
+    function close() {
+      dropdown.hidden = true;
+      dropdown.innerHTML = '';
+      opts = [];
+      items = [];
+      hi = -1;
+      input.setAttribute('aria-expanded', 'false');
+      input.removeAttribute('aria-activedescendant');
+    }
+
+    function restore() {
+      if (!o.restore) return;
+      input.value = o.restore() || '';
+      syncClear();
+    }
+
+    function pick(item) {
+      input.value = item.nome;
+      syncClear();
+      close();
+      var sp = o.sparks ? o.sparks(item) : null;
+      if (sp && window.Forja) window.Forja.sparksAt(input, sp === 'purple' ? 'purple' : undefined);
+      o.onPick(item);
+    }
+
+    function highlight(idx) {
+      if (!opts.length) return;
+      if (hi >= 0 && opts[hi]) {
+        opts[hi].classList.remove('active');
+        opts[hi].setAttribute('aria-selected', 'false');
+      }
+      hi = (idx + opts.length) % opts.length;
+      opts[hi].classList.add('active');
+      opts[hi].setAttribute('aria-selected', 'true');
+      input.setAttribute('aria-activedescendant', opts[hi].id);
+      opts[hi].scrollIntoView({ block: 'nearest' });
+    }
+
+    function open(q) {
+      dropdown.innerHTML = '';
+      opts = [];
+      hi = -1;
+      input.removeAttribute('aria-activedescendant');
+      if (!normalizeSearch(q) && !o.openEmpty) { close(); return; }
+      items = o.search(q || '') || [];
+
+      if (!items.length) {
+        if (o.emptyText == null) { close(); return; }
+        var empty = document.createElement('div');
+        empty.className = 'mat-option-empty';
+        empty.textContent = o.emptyText;
+        dropdown.appendChild(empty);
+      } else {
+        var lastGroup = null;
+        items.forEach(function (it, k) {
+          var g = o.group ? o.group(it) : null;
+          if (g && g.key !== lastGroup) {
+            lastGroup = g.key;
+            var head = document.createElement('div');
+            head.className = 'mat-group-label';
+            head.setAttribute('role', 'presentation');
+            if (g.tier) head.dataset.tier = g.tier;
+            head.textContent = g.key;
+            dropdown.appendChild(head);
+          }
+          var row = document.createElement('div');
+          row.className = 'mat-option';
+          row.id = id + '-op-' + k;
+          row.setAttribute('role', 'option');
+          row.setAttribute('aria-selected', 'false');
+          var nm = document.createElement('span');
+          nm.className = 'mo-name';
+          nm.textContent = it.nome;
+          row.appendChild(nm);
+          var metaTxt = o.meta ? o.meta(it) : '';
+          if (metaTxt) {
+            var mt = document.createElement('span');
+            mt.className = 'mo-mult';
+            mt.textContent = metaTxt;
+            row.appendChild(mt);
+          }
+          row.addEventListener('mousedown', function (ev) { ev.preventDefault(); pick(it); });
+          dropdown.appendChild(row);
+          opts.push(row);
+        });
+      }
+      dropdown.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+    }
+
+    input.addEventListener('input', function () {
+      if (o.onInput && o.onInput(input.value) === false) { close(); return; }
+      open(input.value);
+    });
+    input.addEventListener('focus', function () {
+      if (o.selectOnFocus) input.select();
+      if (o.openOnFocus && (input.value || o.openEmpty)) open(input.value);
+    });
+    input.addEventListener('keydown', function (ev) {
+      if (ev.key === 'ArrowDown') {
+        ev.preventDefault();
+        if (dropdown.hidden && (input.value.trim() || o.openEmpty)) { open(input.value); highlight(0); }
+        else if (opts.length) highlight(hi < 0 ? 0 : hi + 1);
+      } else if (ev.key === 'ArrowUp') {
+        ev.preventDefault();
+        if (opts.length) highlight(hi <= 0 ? opts.length - 1 : hi - 1);
+      } else if (ev.key === 'Enter' && !dropdown.hidden && items.length) {
+        var alvo = hi >= 0 ? items[hi] : (enterPicksFirst || items.length === 1 ? items[0] : null);
+        if (alvo) { ev.preventDefault(); pick(alvo); }
+      } else if (ev.key === 'Escape') {
+        if (!dropdown.hidden) ev.preventDefault();
+        close();
+        restore();
+      }
+    });
+    input.addEventListener('blur', function () {
+      setTimeout(function () {
+        if (touchingDrop) return;
+        close();
+        restore();
+      }, 150);
+    });
+
+    wrap._input = input;
+    wrap._sync = function () { restore(); };
+    wrap._syncClear = syncClear;
+    wrap._close = close;
+    return wrap;
+  }
+  // Campo de preço com seletor PO/PP/PC ao lado. O estado guarda sempre PO;
+  // o campo mostra o valor na moeda escolhida (5 PC aparece como 5, não 0,05).
+  function campoMoeda(input, select) {
+    return {
+      lerPo: function () {
+        if (input.value === '') return '';
+        var m = moedaValida(select.value);
+        return m === 'po' ? input.value : String(paraPo(num(input.value, 0), m));
+      },
+      mostrar: function (po, moeda) {
+        var m = moedaValida(moeda);
+        select.value = m;
+        input.step = MOEDA_PASSO[m];
+        input.value = (po === '' || po == null) ? '' : dePo(num(po, 0), m);
+      }
+    };
+  }
+  // Veste um <select> nativo com um menu no tema do site (vestirSelect) ou com
+  // botões lado a lado (vestirSegmentado). O select continua no DOM, escondido,
+  // e segue sendo a fonte da verdade: quem escolhe no menu muda o select e
+  // dispara "change"; quem muda o select por código (sel.value = x) atualiza
+  // o menu, porque o setter de value e selectedIndex é observado.
+  var MSEL_DESC_VALUE = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+  var MSEL_DESC_INDEX = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'selectedIndex');
+  var mselAberto = null;
+
+  function mselEl(tag, cls, txt) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (txt != null) e.textContent = txt;
+    return e;
+  }
+
+  // Embrulha o select e liga o "sync" a toda mudança dele
+  function mselPreparar(sel, wrap, sync) {
+    if (!wrap.contains(sel)) {
+      if (sel.parentNode) sel.parentNode.insertBefore(wrap, sel);
+      wrap.appendChild(sel);
+    }
+    sel.classList.add('msel-nativo');
+    sel.tabIndex = -1;
+    sel.setAttribute('aria-hidden', 'true');
+    Object.defineProperty(sel, 'value', {
+      configurable: true,
+      get: function () { return MSEL_DESC_VALUE.get.call(sel); },
+      set: function (v) { MSEL_DESC_VALUE.set.call(sel, v); sync(); }
+    });
+    Object.defineProperty(sel, 'selectedIndex', {
+      configurable: true,
+      get: function () { return MSEL_DESC_INDEX.get.call(sel); },
+      set: function (v) { MSEL_DESC_INDEX.set.call(sel, v); sync(); }
+    });
+    sel.addEventListener('change', sync);
+    if (typeof MutationObserver !== 'undefined') {
+      new MutationObserver(sync).observe(sel, { attributes: true, attributeFilter: ['disabled', 'hidden', 'title'], childList: true, subtree: true });
+    }
+    // Clicar no <label> do select leva o foco para o controle visível
+    Array.prototype.forEach.call(sel.labels || [], function (lb) {
+      lb.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        var alvo = wrap.querySelector('.msel-btn, .msel-seg-btn[aria-checked="true"], .msel-seg-btn');
+        if (alvo) alvo.focus();
+      });
+    });
+    sync();
+  }
+
+  function mselEscolher(sel, valor) {
+    if (sel.value === valor) return;
+    sel.value = valor;
+    sel.dispatchEvent(new Event('input', { bubbles: true }));
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  function mselRotulo(sel) {
+    if (sel.getAttribute('aria-label')) return sel.getAttribute('aria-label');
+    var lb = sel.labels && sel.labels[0];
+    return lb ? lb.textContent.trim() : '';
+  }
+
+  function fecharMselAberto(devolverFoco) {
+    if (!mselAberto) return;
+    var m = mselAberto;
+    mselAberto = null;
+    m.menu.hidden = true;
+    m.wrap.classList.remove('is-aberto');
+    m.btn.setAttribute('aria-expanded', 'false');
+    if (devolverFoco) m.btn.focus();
+  }
+
+  // opts: classe (do wrap), wrap e botao (já existentes no HTML, que então
+  // cuidam do próprio texto), classeMenu e desenharOp(op, botaoDaOpcao).
+  function vestirSelect(sel, opts) {
+    var o = opts || {};
+    var wrap = o.wrap || mselEl('div', 'msel' + (o.classe ? ' ' + o.classe : ''));
+    var btn = o.botao;
+    var txt = null;
+    if (!btn) {
+      btn = mselEl('button', 'msel-btn');
+      btn.type = 'button';
+      txt = mselEl('span', 'msel-txt');
+      var seta = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      seta.setAttribute('class', 'msel-seta');
+      seta.setAttribute('viewBox', '0 0 24 24');
+      seta.setAttribute('aria-hidden', 'true');
+      seta.innerHTML = '<path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+      btn.appendChild(txt);
+      btn.appendChild(seta);
+      wrap.appendChild(btn);
+    }
+    btn.setAttribute('aria-haspopup', 'listbox');
+    btn.setAttribute('aria-expanded', 'false');
+    var menu = mselEl('div', 'msel-menu' + (o.classeMenu ? ' ' + o.classeMenu : ''));
+    menu.setAttribute('role', 'listbox');
+    menu.hidden = true;
+    wrap.appendChild(menu);
+
+    function sync() {
+      btn.disabled = sel.disabled;
+      wrap.hidden = sel.hidden;
+      if (mselAberto && mselAberto.sel === sel) renderMenu();
+      if (!txt) return;
+      var op = sel.options[MSEL_DESC_INDEX.get.call(sel)];
+      txt.textContent = op ? op.textContent : '';
+      btn.title = sel.title || '';
+      var r = mselRotulo(sel);
+      btn.setAttribute('aria-label', r ? r + ': ' + txt.textContent : txt.textContent);
+    }
+
+    function itens() {
+      return Array.prototype.slice.call(menu.querySelectorAll('.msel-op:not([disabled])'));
+    }
+
+    function renderMenu() {
+      menu.innerHTML = '';
+      menu.setAttribute('aria-label', mselRotulo(sel) || 'Opções');
+      Array.prototype.forEach.call(sel.children, function (filho) {
+        if (filho.tagName === 'OPTGROUP') {
+          menu.appendChild(mselEl('div', 'msel-grupo', filho.label));
+          Array.prototype.forEach.call(filho.children, addOp);
+        } else addOp(filho);
+      });
+    }
+
+    function addOp(op) {
+      if (op.hidden) return;
+      var b = mselEl('button', 'msel-op', op.textContent);
+      b.type = 'button';
+      b.tabIndex = -1;
+      b.setAttribute('role', 'option');
+      b.setAttribute('data-valor', op.value);
+      var marcado = op.value === sel.value;
+      b.setAttribute('aria-selected', marcado ? 'true' : 'false');
+      if (op.disabled) b.disabled = true;
+      if (o.desenharOp) o.desenharOp(op, b);
+      b.addEventListener('click', function () {
+        fecharMselAberto(true);
+        mselEscolher(sel, op.value);
+      });
+      menu.appendChild(b);
+    }
+
+    function abrir() {
+      if (btn.disabled) return;
+      if (mselAberto) fecharMselAberto(false);
+      renderMenu();
+      menu.hidden = false;
+      wrap.classList.add('is-aberto');
+      btn.setAttribute('aria-expanded', 'true');
+      mselAberto = { sel: sel, wrap: wrap, btn: btn, menu: menu };
+      // Abre para cima quando não cabe embaixo
+      menu.classList.remove('para-cima', 'para-esquerda');
+      // Dentro de um diálogo, o limite é a área que rola, não a janela
+      var area = btn.closest('.nov-body');
+      var lim = area ? area.getBoundingClientRect() : { top: 0, bottom: window.innerHeight, right: document.documentElement.clientWidth };
+      var r = menu.getBoundingClientRect();
+      if (r.bottom > lim.bottom - 8 && btn.getBoundingClientRect().top - lim.top > r.height + 16) menu.classList.add('para-cima');
+      if (r.right > lim.right - 8) menu.classList.add('para-esquerda');
+      var alvo = menu.querySelector('[aria-selected="true"]') || itens()[0];
+      if (alvo) { alvo.focus(); alvo.scrollIntoView({ block: 'nearest' }); }
+    }
+
+    btn.addEventListener('click', function () {
+      if (mselAberto && mselAberto.sel === sel) fecharMselAberto(true); else abrir();
+    });
+    btn.addEventListener('keydown', function (ev) {
+      if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); abrir(); }
+    });
+    menu.addEventListener('keydown', function (ev) {
+      var lista = itens();
+      var i = lista.indexOf(document.activeElement);
+      var prox = null;
+      if (ev.key === 'ArrowDown') prox = lista[(i + 1) % lista.length];
+      else if (ev.key === 'ArrowUp') prox = lista[(i - 1 + lista.length) % lista.length];
+      else if (ev.key === 'Home') prox = lista[0];
+      else if (ev.key === 'End') prox = lista[lista.length - 1];
+      else if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); fecharMselAberto(true); return; }
+      else if (ev.key === 'Tab') { fecharMselAberto(false); return; }
+      else if (ev.key.length === 1) {
+        // Digitar uma letra pula para a próxima opção que começa com ela
+        var k = ev.key.toLowerCase();
+        for (var n = 1; n <= lista.length; n++) {
+          var c = lista[(i + n) % lista.length];
+          if (c.textContent.trim().toLowerCase().indexOf(k) === 0) { prox = c; break; }
+        }
+      }
+      if (prox) { ev.preventDefault(); prox.focus(); }
+    });
+
+    mselPreparar(sel, wrap, sync);
+    return wrap;
+  }
+
+  // Poucas opções curtas (PO / PP / PC): botões lado a lado em vez de lista
+  function vestirSegmentado(sel, opts) {
+    var o = opts || {};
+    var wrap = mselEl('div', 'msel-seg' + (o.classe ? ' ' + o.classe : ''));
+    wrap.setAttribute('role', 'radiogroup');
+    var botoes = [];
+
+    function sync() {
+      if (botoes.length !== sel.options.length) montar();
+      var atual = sel.value;
+      botoes.forEach(function (b) {
+        var on = b.getAttribute('data-valor') === atual;
+        b.setAttribute('aria-checked', on ? 'true' : 'false');
+        b.classList.toggle('active', on);
+        b.tabIndex = on ? 0 : -1;
+        b.disabled = sel.disabled;
+      });
+      wrap.hidden = sel.hidden;
+      wrap.setAttribute('aria-label', mselRotulo(sel) || 'Opções');
+    }
+
+    function montar() {
+      botoes.forEach(function (b) { b.remove(); });
+      botoes = Array.prototype.map.call(sel.options, function (op) {
+        var b = mselEl('button', 'msel-seg-btn', op.textContent);
+        b.type = 'button';
+        b.setAttribute('role', 'radio');
+        b.setAttribute('data-valor', op.value);
+        b.addEventListener('click', function () { mselEscolher(sel, op.value); });
+        wrap.insertBefore(b, sel.parentNode === wrap ? sel : null);
+        return b;
+      });
+    }
+
+    wrap.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+      var i = botoes.indexOf(document.activeElement);
+      if (i < 0) return;
+      ev.preventDefault();
+      var prox = botoes[(i + (ev.key === 'ArrowRight' ? 1 : botoes.length - 1)) % botoes.length];
+      prox.focus();
+      prox.click();
+    });
+
+    montar();
+    mselPreparar(sel, wrap, sync);
+    return wrap;
+  }
+
+  document.addEventListener('pointerdown', function (ev) {
+    if (mselAberto && !mselAberto.wrap.contains(ev.target)) fecharMselAberto(false);
+  });
+  window.addEventListener('resize', function () { fecharMselAberto(false); });
+  // Formatação leve de anotações (Markdown compatível com Discord) + barra de edição e pré-visualização segura.
+  // Sem dependências de Forjador ou Cozinheiro — compartilhado entre as ferramentas.
+
+  function _escHtmlNota(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function _fmtInlineNota(escaped) {
+    // 1) Protege trechos de código inline para não formatar * ou ~ dentro deles
+    var codes = [];
+    var s = escaped.replace(/`([^`\n]+)`/g, function (_, inner) {
+      var idx = codes.length;
+      codes.push('<code>' + inner + '</code>');
+      return '\u0000CODE' + idx + '\u0000';
+    });
+    // 2) Negrito (**texto**), tachado (~~texto~~), itálico (*texto*)
+    s = s.replace(/\*\*([^\n*]+(?:\*(?!\*)[^\n*]*)*)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/~~([^\n~]+)~~/g, '<del>$1</del>');
+    s = s.replace(/(^|[^*])\*([^\n*]+)\*(?!\*)/g, '$1<em>$2</em>');
+    // 3) Restaura código inline
+    s = s.replace(/\u0000CODE(\d+)\u0000/g, function (_, idx) {
+      return codes[Number(idx)] || '';
+    });
+    return s;
+  }
+
+  function renderMarkdownNotas(raw) {
+    var txt = String(raw == null ? '' : raw).replace(/\r\n?/g, '\n');
+    if (!txt.trim()) {
+      return '<p class="notas-preview-empty">Nenhuma anotação ainda. Clique em <strong>Editar</strong> para escrever.</p>';
+    }
+    var lines = txt.split('\n');
+    var out = [];
+    var listType = ''; // 'ul' | 'ol' | ''
+    var para = [];
+
+    function flushPara() {
+      if (!para.length) return;
+      out.push('<p>' + para.map(function (l) { return _fmtInlineNota(_escHtmlNota(l)); }).join('<br>') + '</p>');
+      para = [];
+    }
+    function closeList() {
+      if (!listType) return;
+      out.push('</' + listType + '>');
+      listType = '';
+    }
+
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i];
+      var trimmed = line.trim();
+
+      if (!trimmed) {
+        flushPara();
+        closeList();
+        continue;
+      }
+
+      if (/^(-{3,}|\*{3,})$/.test(trimmed)) {
+        flushPara();
+        closeList();
+        out.push('<hr>');
+        continue;
+      }
+
+      var hMatch = line.match(/^(#{1,3})\s+(.+)$/);
+      if (hMatch) {
+        flushPara();
+        closeList();
+        var lvl = hMatch[1].length;
+        var tag = lvl === 1 ? 'h3' : (lvl === 2 ? 'h4' : 'h5');
+        out.push('<' + tag + '>' + _fmtInlineNota(_escHtmlNota(hMatch[2].trim())) + '</' + tag + '>');
+        continue;
+      }
+
+      var qMatch = line.match(/^>\s?(.*)$/);
+      if (qMatch) {
+        flushPara();
+        closeList();
+        out.push('<blockquote>' + _fmtInlineNota(_escHtmlNota(qMatch[1])) + '</blockquote>');
+        continue;
+      }
+
+      var ulMatch = line.match(/^\s*[-*•]\s+(.+)$/);
+      if (ulMatch) {
+        flushPara();
+        if (listType && listType !== 'ul') closeList();
+        if (!listType) { out.push('<ul>'); listType = 'ul'; }
+        out.push('<li>' + _fmtInlineNota(_escHtmlNota(ulMatch[1])) + '</li>');
+        continue;
+      }
+
+      var olMatch = line.match(/^\s*\d+[.)]\s+(.+)$/);
+      if (olMatch) {
+        flushPara();
+        if (listType && listType !== 'ol') closeList();
+        if (!listType) { out.push('<ol>'); listType = 'ol'; }
+        out.push('<li>' + _fmtInlineNota(_escHtmlNota(olMatch[1])) + '</li>');
+        continue;
+      }
+
+      closeList();
+      para.push(line);
+    }
+
+    flushPara();
+    closeList();
+    return out.join('');
+  }
+
+  function aplicarAcaoNota(ta, acao, onChange) {
+    if (!ta) return;
+    var val = ta.value || '';
+    var start = ta.selectionStart != null ? ta.selectionStart : val.length;
+    var end = ta.selectionEnd != null ? ta.selectionEnd : start;
+    var sel = val.slice(start, end);
+    var novoVal = val;
+    var novoStart = start;
+    var novoEnd = end;
+
+    function envolver(pre, pos, placeholder) {
+      var corpo = sel || placeholder;
+      novoVal = val.slice(0, start) + pre + corpo + pos + val.slice(end);
+      novoStart = start + pre.length;
+      novoEnd = novoStart + corpo.length;
+    }
+
+    function prefixarLinhas(fnPrefix) {
+      var lineStart = val.lastIndexOf('\n', start - 1) + 1;
+      var lineEnd = val.indexOf('\n', end);
+      if (lineEnd === -1) lineEnd = val.length;
+      var bloco = val.slice(lineStart, lineEnd);
+      var linhas = bloco.split('\n');
+      var transformadas = linhas.map(fnPrefix);
+      var joined = transformadas.join('\n');
+      novoVal = val.slice(0, lineStart) + joined + val.slice(lineEnd);
+      novoStart = lineStart;
+      novoEnd = lineStart + joined.length;
+    }
+
+    if (acao === 'bold') {
+      envolver('**', '**', 'negrito');
+    } else if (acao === 'italic') {
+      envolver('*', '*', 'itálico');
+    } else if (acao === 'strike') {
+      envolver('~~', '~~', 'tachado');
+    } else if (acao === 'code') {
+      envolver('`', '`', 'código');
+    } else if (acao === 'h1') {
+      prefixarLinhas(function (l) {
+        return /^#\s+/.test(l) ? l.replace(/^#\s+/, '') : ('# ' + (l.replace(/^#{2,3}\s+/, '') || 'Título'));
+      });
+    } else if (acao === 'heading') {
+      prefixarLinhas(function (l) {
+        return /^#{2,3}\s+/.test(l) ? l.replace(/^#{2,3}\s+/, '') : ('## ' + (l.replace(/^#\s+/, '') || 'Subtítulo'));
+      });
+    } else if (acao === 'ul') {
+      prefixarLinhas(function (l) {
+        return /^\s*[-*•]\s+/.test(l) ? l.replace(/^\s*[-*•]\s+/, '') : ('- ' + l);
+      });
+    } else if (acao === 'ol') {
+      prefixarLinhas(function (l, i) {
+        return /^\s*\d+[.)]\s+/.test(l) ? l.replace(/^\s*\d+[.)]\s+/, '') : ((i + 1) + '. ' + l);
+      });
+    } else if (acao === 'quote') {
+      prefixarLinhas(function (l) {
+        return /^>\s?/.test(l) ? l.replace(/^>\s?/, '') : ('> ' + l);
+      });
+    } else if (acao === 'hr') {
+      var sep = (start > 0 && val[start - 1] !== '\n' ? '\n' : '') + '---\n';
+      novoVal = val.slice(0, start) + sep + val.slice(end);
+      novoStart = novoEnd = start + sep.length;
+    } else if (acao === 'br') {
+      novoVal = val.slice(0, start) + '\n' + val.slice(end);
+      novoStart = novoEnd = start + 1;
+    } else {
+      return;
+    }
+
+    ta.value = novoVal;
+    ta.focus();
+    if (typeof ta.setSelectionRange === 'function') {
+      ta.setSelectionRange(novoStart, novoEnd);
+    }
+    if (typeof onChange === 'function') onChange();
+    else ta.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  function ligarEditorNotas(opts) {
+    if (!opts || !opts.textarea) return null;
+    var ta = opts.textarea;
+    var toolbar = opts.toolbar;
+    var preview = opts.preview;
+    var toggleBtn = opts.toggleBtn;
+    var modoPreview = false;
+
+    function atualizarPreview() {
+      if (preview) preview.innerHTML = renderMarkdownNotas(ta.value);
+    }
+
+    function setModoPreview(on) {
+      modoPreview = !!on;
+      if (modoPreview) atualizarPreview();
+      ta.hidden = modoPreview;
+      if (preview) preview.hidden = !modoPreview;
+      if (toolbar) {
+        var fmtBtns = toolbar.querySelectorAll('[data-nota-fmt]');
+        fmtBtns.forEach(function (b) { b.disabled = modoPreview; });
+      }
+      if (toggleBtn) {
+        toggleBtn.textContent = modoPreview ? 'Editar' : 'Visualizar';
+        toggleBtn.setAttribute('aria-pressed', modoPreview ? 'true' : 'false');
+      }
+    }
+
+    if (toolbar) {
+      toolbar.addEventListener('click', function (ev) {
+        var btn = ev.target && ev.target.closest ? ev.target.closest('[data-nota-fmt]') : null;
+        if (!btn || btn.disabled) return;
+        aplicarAcaoNota(ta, btn.getAttribute('data-nota-fmt'));
+      });
+    }
+
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', function () {
+        setModoPreview(!modoPreview);
+      });
+    }
+
+    ta.addEventListener('keydown', function (ev) {
+      var mod = ev.ctrlKey || ev.metaKey;
+      if (mod && !ev.altKey) {
+        var k = String(ev.key || '').toLowerCase();
+        if (k === 'b') { ev.preventDefault(); aplicarAcaoNota(ta, 'bold'); return; }
+        if (k === 'i') { ev.preventDefault(); aplicarAcaoNota(ta, 'italic'); return; }
+      }
+      // Enter inteligente em listas (- , 1. , > )
+      if (ev.key === 'Enter' && !ev.shiftKey && !mod && !ev.altKey) {
+        var pos = ta.selectionStart;
+        if (pos !== ta.selectionEnd) return;
+        var val = ta.value || '';
+        var lineStart = val.lastIndexOf('\n', pos - 1) + 1;
+        var line = val.slice(lineStart, pos);
+        var mUl = line.match(/^(\s*[-*•]\s+)(.*)$/);
+        var mOl = line.match(/^(\s*)(\d+)([.)]\s+)(.*)$/);
+        var mQt = line.match(/^(>\s+)(.*)$/);
+        if (mUl) {
+          ev.preventDefault();
+          if (!mUl[2].trim()) {
+            ta.value = val.slice(0, lineStart) + val.slice(pos);
+            ta.setSelectionRange(lineStart, lineStart);
+          } else {
+            var insUl = '\n' + mUl[1];
+            ta.value = val.slice(0, pos) + insUl + val.slice(pos);
+            ta.setSelectionRange(pos + insUl.length, pos + insUl.length);
+          }
+          ta.dispatchEvent(new Event('input', { bubbles: true }));
+        } else if (mOl) {
+          ev.preventDefault();
+          if (!mOl[4].trim()) {
+            ta.value = val.slice(0, lineStart) + val.slice(pos);
+            ta.setSelectionRange(lineStart, lineStart);
+          } else {
+            var prox = Number(mOl[2]) + 1;
+            var insOl = '\n' + mOl[1] + prox + mOl[3];
+            ta.value = val.slice(0, pos) + insOl + val.slice(pos);
+            ta.setSelectionRange(pos + insOl.length, pos + insOl.length);
+          }
+          ta.dispatchEvent(new Event('input', { bubbles: true }));
+        } else if (mQt) {
+          ev.preventDefault();
+          if (!mQt[2].trim()) {
+            ta.value = val.slice(0, lineStart) + val.slice(pos);
+            ta.setSelectionRange(lineStart, lineStart);
+          } else {
+            var insQt = '\n> ';
+            ta.value = val.slice(0, pos) + insQt + val.slice(pos);
+            ta.setSelectionRange(pos + insQt.length, pos + insQt.length);
+          }
+          ta.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      }
+    });
+
+    return {
+      syncPreview: function () { if (modoPreview) atualizarPreview(); },
+      setModoPreview: setModoPreview
+    };
+  }
+  // Troca de aba (Botica, Enfermaria, Doutorado); o teclado e a pílula ficam com ui/controles.js
+  (function () {
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('#abas [role="tab"]'));
+    var ABA_KEY = 'curandeiro-aba';
+
+    function abrir(id) {
+      tabs.forEach(function (t) {
+        var on = t.getAttribute('data-aba') === id;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById('painel-' + t.getAttribute('data-aba')).hidden = !on;
+      });
+      safeStorageSet(ABA_KEY, id);
+    }
+
+    tabs.forEach(function (t) {
+      t.addEventListener('click', function () { abrir(t.getAttribute('data-aba')); });
+    });
+
+    var salva = null;
+    try { salva = localStorage.getItem(ABA_KEY); } catch (e) {}
+    abrir(tabs.some(function (t) { return t.getAttribute('data-aba') === salva; }) ? salva : 'botica');
+  })();
+})();
+
+// Campos numéricos: valor negativo ou inválido ganha aviso junto ao campo
+(function () {
+  'use strict';
+  function check(input) {
+    var min = parseFloat(input.getAttribute('min'));
+    var raw = input.value, v = parseFloat(raw);
+    var bad = raw !== '' && (!isFinite(v) || (isFinite(min) && v < min));
+    input.setAttribute('aria-invalid', bad ? 'true' : 'false');
+    var group = input.closest('.field-group');
+    if (!group) { input.title = bad ? (min > 0 ? 'Use um número a partir de ' + min + '.' : 'O valor não pode ser negativo.') : ''; return; }
+    var msg = group.querySelector('.field-error');
+    if (bad && !msg) {
+      msg = document.createElement('p');
+      msg.className = 'field-error';
+      msg.id = (input.id || 'campo') + '-erro';
+      msg.textContent = min > 0 ? 'Use um número a partir de ' + min + '.' : 'O valor não pode ser negativo.';
+      group.appendChild(msg);
+      input.setAttribute('aria-describedby', ((input.getAttribute('aria-describedby') || '') + ' ' + msg.id).trim());
+    } else if (!bad && msg) {
+      var ids = (input.getAttribute('aria-describedby') || '').split(/\s+/).filter(function (x) { return x && x !== msg.id; });
+      msg.remove();
+      if (ids.length) input.setAttribute('aria-describedby', ids.join(' ')); else input.removeAttribute('aria-describedby');
+    }
+  }
+  document.addEventListener('input', function (e) {
+    if (e.target && e.target.matches && e.target.matches('input[type="number"][min]')) check(e.target);
+  }, true);
+  Array.prototype.forEach.call(document.querySelectorAll('input[type="number"][min]'), check);
+})();
+
+// Navegação por teclado nos botões segmentados e animação dos <details>
+(function () {
+  'use strict';
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var groups = document.querySelectorAll('.segmented[role="radiogroup"], .segmented[role="tablist"]');
+  var pillUpdaters = [];
+
+  Array.prototype.forEach.call(groups, function (group) {
+    var btns = Array.prototype.slice.call(group.querySelectorAll('[role="radio"], [role="tab"]'));
+    var pill = document.createElement('span');
+    pill.className = 'seg-pill no-anim';
+    pill.setAttribute('aria-hidden', 'true');
+    group.insertBefore(pill, group.firstChild);
+    group.classList.add('has-pill');
+    var skipNextAnim = true;
+
+    // Rádios marcam a escolha com aria-checked; abas, com aria-selected
+    function isOn(b) { return b.getAttribute('aria-checked') === 'true' || b.getAttribute('aria-selected') === 'true'; }
+
+    function updatePill(instant) {
+      var checked = btns.filter(isOn)[0] || btns[0];
+      if (!checked || !checked.offsetWidth) {
+        skipNextAnim = true;
+        return;
+      }
+      if (instant || skipNextAnim || reduce) {
+        pill.classList.add('no-anim');
+      } else {
+        pill.classList.remove('no-anim');
+      }
+      pill.style.width = checked.offsetWidth + 'px';
+      pill.style.height = checked.offsetHeight + 'px';
+      pill.style.transform = 'translate3d(' + checked.offsetLeft + 'px,' + checked.offsetTop + 'px,0)';
+      if (instant || skipNextAnim || reduce) {
+        void pill.offsetWidth;
+        pill.classList.remove('no-anim');
+      }
+      skipNextAnim = false;
+    }
+
+    function syncTabs() {
+      var checked = btns.filter(isOn)[0] || btns[0];
+      btns.forEach(function (b) { b.tabIndex = b === checked ? 0 : -1; });
+      updatePill(false);
+    }
+
+    group.addEventListener('keydown', function (ev) {
+      var i = btns.indexOf(document.activeElement);
+      if (i < 0) return;
+      var next = null;
+      if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') next = btns[(i + 1) % btns.length];
+      else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') next = btns[(i - 1 + btns.length) % btns.length];
+      else if (ev.key === 'Home') next = btns[0];
+      else if (ev.key === 'End') next = btns[btns.length - 1];
+      if (!next) return;
+      ev.preventDefault();
+      // Troca pelo teclado vai direto, sem animar
+      skipNextAnim = true;
+      next.click();
+      next.focus();
+    });
+
+    new MutationObserver(syncTabs).observe(group, { subtree: true, attributes: true, attributeFilter: ['aria-checked', 'aria-selected'] });
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(function () { updatePill(true); }).observe(group);
+    }
+    syncTabs();
+    pillUpdaters.push(function () { updatePill(true); });
+  });
+
+  window.addEventListener('resize', function () {
+    pillUpdaters.forEach(function (fn) { fn(); });
+  });
+  // Quando blocos ocultos (como #artesao-modo-wrap ou #peso-wrap) aparecem, reposiciona a pílula sem animar
+  new MutationObserver(function () {
+    pillUpdaters.forEach(function (fn) { fn(); });
+  }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
+
+  // Abre e fecha os <details> de forma suave
+  Array.prototype.forEach.call(document.querySelectorAll('details.mods, details.magicos, details.explain'), function (det) {
+    var sum = det.querySelector('summary');
+    if (!sum || !det.animate) return;
+    var anim = null;
+    sum.addEventListener('click', function (ev) {
+      if (reduce) return;
+      ev.preventDefault();
+      if (anim) { anim.cancel(); anim = null; }
+      var startH = det.offsetHeight;
+      var isClosing = det.open;
+      if (!isClosing) det.open = true;
+      var endH = isClosing ? sum.offsetHeight : det.scrollHeight;
+      det.style.overflow = 'hidden';
+      anim = det.animate(
+        [
+          { height: startH + 'px', opacity: isClosing ? 1 : 0.92 },
+          { height: endH + 'px', opacity: 1 }
+        ],
+        {
+          duration: isClosing ? 165 : 220,
+          easing: 'cubic-bezier(0.23, 1, 0.32, 1)'
+        }
+      );
+      anim.onfinish = function () {
+        if (isClosing) det.open = false;
+        det.style.height = '';
+        det.style.overflow = '';
+        anim = null;
+      };
+      anim.oncancel = function () {
+        det.style.height = '';
+        det.style.overflow = '';
+      };
+    });
+  });
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+  var btn = document.getElementById('theme-btn');
+  if (!btn) return;
+  var root = document.documentElement;
+  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  var themeMeta = document.querySelector('meta[name="theme-color"]');
+  // Cada app diz no <html> (data-tema-key) em que chave guarda o tema
+  var TEMA_KEY = root.getAttribute('data-tema-key') || 'tema';
+
+  function current() {
+    var forced = root.getAttribute('data-theme');
+    if (forced === 'light' || forced === 'dark') return forced;
+    return mq && mq.matches ? 'dark' : 'light';
+  }
+  function sync() {
+    var t = current();
+    btn.setAttribute('data-current', t);
+    var label = t === 'dark' ? 'Mudar para tema diurno' : 'Mudar para tema noturno';
+    btn.setAttribute('aria-label', label);
+    btn.title = label;
+    // A barra do navegador acompanha o fundo da aba e do tema atuais
+    var bg = getComputedStyle(root).getPropertyValue('--bg').trim();
+    if (themeMeta && bg) themeMeta.setAttribute('content', bg);
+  }
+  window.addEventListener('oficina-change', sync);
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function apply(next) {
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem(TEMA_KEY, next); } catch (e) {}
+    sync();
+  }
+
+  btn.addEventListener('click', function () {
+    var next = current() === 'dark' ? 'light' : 'dark';
+    if (!document.startViewTransition || reduce) { apply(next); return; }
+
+    // Calcula origem e raio da transição a partir do botão
+    var r = btn.getBoundingClientRect();
+    var x = r.left + r.width / 2, y = r.top + r.height / 2;
+    var raio = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    root.style.setProperty('--wave-x', x + 'px');
+    root.style.setProperty('--wave-y', y + 'px');
+    root.style.setProperty('--wave-max', Math.ceil(raio + 440) + 'px');
+    root.classList.add('theme-wave');
+    var transition = document.startViewTransition(function () { apply(next); });
+    function limpar() {
+      root.classList.remove('theme-wave');
+      ['--wave-x', '--wave-y', '--wave-max'].forEach(function (p) { root.style.removeProperty(p); });
+    }
+    transition.finished.then(limpar, limpar);
+  });
+  if (mq && mq.addEventListener) mq.addEventListener('change', sync);
+  sync();
+})();
+</script>
+
+<script>
+// Funciona sem internet quando servida pela web (GitHub Pages); aberta como arquivo, não precisa
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+</script>
+</body>
+</html>

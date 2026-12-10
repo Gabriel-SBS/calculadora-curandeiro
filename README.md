@@ -12,6 +12,17 @@ Ainda não tem versão para usar. Quando a primeira sair, ela fica em https://ga
 
 Personagens, Carteira, Backup e a Ponte com o Forjador e o Cozinheiro (Carteira, 8 Ramos e Regras de Economia) entram do mesmo jeito que nas outras duas. Nenhum botão rola dados: a tela mostra a fórmula e você anota o que tirou na mesa.
 
+## Como montar o arquivo e rodar os testes
+
+O `build.py` junta os módulos de `src/` no `index.html` único (`data/`, `core/`, `regras/` e `ui/`). Por enquanto a página só tem as três abas vazias.
+
+```bash
+python build.py
+node --test tests/curandeiro.test.js
+```
+
+Parte dos arquivos é cópia exata da Oficina do Forjador. Com as duas pastas lado a lado, um dos testes avisa se alguma cópia divergiu.
+
 ---
 
 Conteúdo de fã, não oficial. *Dungeons & Dragons* é marca da Wizards of the Coast. A classe O Curandeiro e as regras de Herbalismo são do *Guia de Xyleff Sualky para Coisas Impensáveis*, de Felix Klaus.

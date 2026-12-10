@@ -1,0 +1,61 @@
+"""Empacota src/ em um único index.html (GitHub Pages + uso offline por duplo-clique).
+
+Uso:
+  python build.py
+"""
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+SRC = ROOT / "src"
+
+# A ordem importa: todos os arquivos viram uma função só, então cada camada
+# só pode usar o que veio antes dela na hora de rodar.
+#   data/   catálogos do Guia (sem lógica)
+#   core/   utilitários sem regra de jogo (util.js não toca no DOM)
+#   regras/ contas puras sobre o estado; são estas que os testes chamam
+#   ui/     cada aba lê a tela, chama regras/ e desenha o resultado
+APP_PARTS = [
+    SRC / "data" / "ramos.js",
+    SRC / "data" / "herbalismo.js",
+    SRC / "core" / "util.js",
+    SRC / "core" / "icones.js",
+    SRC / "regras" / "estado.js",
+    SRC / "regras" / "comum.js",
+    SRC / "core" / "combo.js",
+    SRC / "core" / "campo-moeda.js",
+    SRC / "core" / "menu-sel.js",
+    SRC / "core" / "notas-md.js",
+    SRC / "ui" / "abas.js",
+]
+
+MARCADORES = ("{{STYLES}}", "{{APP_JS}}", "{{CONTROLES_JS}}", "{{TEMA_JS}}")
+
+
+def read(path: Path) -> str:
+    return path.read_text(encoding="utf-8")
+
+
+def build() -> Path:
+    template = read(SRC / "template.html")
+    app_js = "\n".join(read(p).rstrip("\n") for p in APP_PARTS)
+
+    out = (
+        template
+        .replace("/* {{STYLES}} */", read(SRC / "styles.css"), 1)
+        .replace("/* {{APP_JS}} */", app_js, 1)
+        .replace("/* {{CONTROLES_JS}} */", read(SRC / "ui" / "controles.js").rstrip("\n"), 1)
+        .replace("/* {{TEMA_JS}} */", read(SRC / "ui" / "tema.js").rstrip("\n"), 1)
+    )
+
+    for marker in MARCADORES:
+        if marker in out:
+            raise RuntimeError(f"Placeholder não substituído: {marker}")
+
+    target = ROOT / "index.html"
+    target.write_text(out, encoding="utf-8", newline="\n")
+    print(f"Gerado: {target} ({target.stat().st_size:,} bytes, {out.count(chr(10)) + 1} linhas)")
+    return target
+
+
+if __name__ == "__main__":
+    build()
