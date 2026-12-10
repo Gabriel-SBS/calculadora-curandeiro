@@ -1,7 +1,19 @@
   // "O que tem de novo". Nova versão: um objeto no topo da lista e NOVIDADES_VERSAO atualizado.
-  var NOVIDADES_VERSAO = 'v1.1';
+  var NOVIDADES_VERSAO = 'v1.2';
 
   var NOVIDADES = [
+    {
+      versao: 'v1.2',
+      titulo: 'Modo ervas e atalhos',
+      novo: [
+        "Modo ervas: no topo, ao lado do tema, liga folhas caindo na Botica, vapor na Enfermaria e gotas no Doutorado, atrás da página. Fica parado se o seu sistema pede menos movimento.",
+        "Atalhos de teclado, os mesmos da Oficina e da Cozinha: 1, 2 e 3 trocam de aba, / vai para a busca, Alt+F abre a Ficha, Alt+C lança na Carteira, Alt+S e Alt+L fazem os descansos e ? mostra a lista."
+      ],
+      alterado: [
+        "No celular, os botões ficaram maiores para acertar com o dedo.",
+        "O contraste das cores foi conferido nos dois temas e nas três abas."
+      ]
+    },
     {
       versao: 'v1.1',
       titulo: 'Mais leve e mais testada',

@@ -41,6 +41,8 @@ APP_PARTS = [
     SRC / "ui" / "dados.js",
     SRC / "ui" / "novidades.js",
     SRC / "ui" / "embed.js",
+    SRC / "ui" / "atalhos.js",
+    SRC / "ui" / "particulas.js",
 ]
 
 MARCADORES = ("{{STYLES}}", "{{APP_JS}}", "{{CONTROLES_JS}}", "{{TEMA_JS}}")

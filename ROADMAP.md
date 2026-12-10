@@ -49,12 +49,12 @@ Funcionalidade copiada das irmãs usa o mesmo nome, o mesmo lugar na tela e o me
 
   Pronto quando: um `npm test` roda tudo, inclusive os E2E, e passa limpo.
 
-- [ ] **v1.2: Design, celular e acessibilidade**
-  - [ ] Modo de partículas temático (ervas e vapor), com o mesmo interruptor do Modo fogão e do Modo forja, e desligado quando o sistema pede menos movimento.
-  - [ ] Lista de atalhos de teclado no rodapé, igual à das irmãs.
-  - [ ] As três abas usáveis só com teclado: foco visível, ordem lógica, `Esc` fecha menus e gavetas.
-  - [ ] Contraste conferido nos dois temas e nos três tons de aba.
-  - [ ] Revisão no celular: alvos de toque de 44 px, nada escondido atrás do teclado virtual.
+- [x] **v1.2: Design, celular e acessibilidade**
+  - [x] Modo de partículas temático (ervas e vapor), com o mesmo interruptor do Modo fogão e do Modo forja, e desligado quando o sistema pede menos movimento.
+  - [x] Lista de atalhos de teclado no rodapé, igual à das irmãs.
+  - [x] As três abas usáveis só com teclado: foco visível, ordem lógica, `Esc` fecha menus e gavetas.
+  - [x] Contraste conferido nos dois temas e nos três tons de aba.
+  - [x] Revisão no celular: alvos de toque de 44 px, nada escondido atrás do teclado virtual.
 
   Pronto quando: a auditoria de acessibilidade não acha nada grave e os prints batem com os das irmãs.
 

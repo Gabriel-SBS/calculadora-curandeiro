@@ -43,7 +43,7 @@ async function abrirFicha(page) { if (!(await page.evaluate(() => document.getEl
 (async () => {
   const browser = await abrirNavegador();
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
-  const page = await context.newPage();
+  let page = await context.newPage();
   page.setDefaultTimeout(8000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -220,8 +220,77 @@ async function abrirFicha(page) { if (!(await page.evaluate(() => document.getEl
     }
   });
 
+  await runStage('teclado', async () => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.click('body', { position: { x: 5, y: 5 } });
+    await page.keyboard.press('2');
+    assert.strictEqual(await page.getAttribute('html', 'data-oficina'), 'enfermaria', 'tecla 2 abre a Enfermaria');
+    await page.keyboard.press('1');
+    await page.keyboard.press('/');
+    assert.ok(await page.evaluate(() => document.activeElement.closest('#b-combo-wrap') !== null), '/ foca a busca da Botica');
+    await page.keyboard.press('Escape');
+    await page.click('body', { position: { x: 5, y: 5 } });
+    await page.keyboard.press('?');
+    assert.ok(await page.evaluate(() => document.getElementById('atalhos-dialog').open), '? abre os atalhos');
+    await page.keyboard.press('Escape');
+    assert.ok(!(await page.evaluate(() => document.getElementById('atalhos-dialog').open)), 'Esc fecha os atalhos');
+    await page.click('#b-estoque-details summary');
+    if (!(await page.evaluate(() => document.getElementById('b-estoque-details').open))) await page.click('#b-estoque-details summary');
+    await page.focus('[data-estoque="verde"]');
+    await page.keyboard.press('Escape');
+    assert.ok(!(await page.evaluate(() => document.getElementById('b-estoque-details').open)), 'Esc fecha a gaveta');
+    await page.keyboard.press('Alt+f');
+    assert.ok(await page.evaluate(() => document.getElementById('dados').open), 'Alt+F abre a Ficha');
+    // Foco visível: Tab chega num controle e ele ganha contorno
+    await page.keyboard.press('Tab');
+    const contorno = await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle);
+    assert.notStrictEqual(contorno, 'none', 'foco aparece ao navegar com Tab');
+  });
+
+  await runStage('ervas', async () => {
+    await page.click('#forja-switch');
+    assert.ok(await page.evaluate(() => document.documentElement.classList.contains('forja-on')), 'Modo ervas liga');
+    await page.reload();
+    assert.ok(await page.evaluate(() => document.documentElement.classList.contains('forja-on')), 'Modo ervas continua ligado');
+    for (const id of ['botica', 'enfermaria', 'doutorado']) await aba(page, id);
+    await page.click('#forja-switch');
+    assert.ok(!(await page.evaluate(() => document.documentElement.classList.contains('forja-on'))), 'Modo ervas desliga');
+  });
+
+  await runStage('contraste', async () => {
+    // Texto apagado sobre o cartão e texto do botão principal sobre o acento, nos dois temas e nas três abas
+    const ruins = await page.evaluate(() => {
+      const lum = (hex) => {
+        const c = document.createElement('i'); c.style.color = hex; document.body.appendChild(c);
+        const v = getComputedStyle(c).color.match(/[\d.]+/g).slice(0, 3).map(Number); c.remove();
+        return v.map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); })
+          .reduce((a, x, i) => a + x * [0.2126, 0.7152, 0.0722][i], 0);
+      };
+      const razao = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+      const out = [];
+      const root = document.documentElement;
+      const temaAntes = root.getAttribute('data-theme'), abaAntes = root.getAttribute('data-oficina');
+      for (const tema of ['light', 'dark']) for (const aba of ['botica', 'enfermaria', 'doutorado']) {
+        root.setAttribute('data-theme', tema); root.setAttribute('data-oficina', aba);
+        const v = (n) => getComputedStyle(root).getPropertyValue(n).trim();
+        const pares = [['--text-dim', '--surface'], ['--text', '--bg'], ['--accent-ink', '--accent'], ['--accent', '--surface']];
+        for (const [f, b] of pares) {
+          const r = razao(v(f), v(b));
+          if (r < 4.5) out.push(tema + '/' + aba + ' ' + f + ' sobre ' + b + ': ' + r.toFixed(2));
+        }
+      }
+      root.setAttribute('data-theme', temaAntes); root.setAttribute('data-oficina', abaAntes);
+      return out;
+    });
+    assert.deepStrictEqual(ruins, [], 'contraste mínimo de 4,5:1');
+  });
+
   await runStage('mobile', async () => {
-    await page.setViewportSize({ width: 390, height: 900 });
+    const cel = await browser.newContext({ viewport: { width: 390, height: 900 }, hasTouch: true, isMobile: true });
+    const celPage = await cel.newPage();
+    await celPage.goto(url(path.join(raiz, 'index.html')));
+    const pageAntes = page;
+    page = celPage;
     for (const id of ['botica', 'enfermaria', 'doutorado']) {
       await aba(page, id);
       const largos = await page.evaluate(() => {
@@ -232,7 +301,12 @@ async function abrirFicha(page) { if (!(await page.evaluate(() => document.getEl
         }).map((el) => el.tagName + '.' + el.className).slice(0, 5);
       });
       assert.deepStrictEqual(largos, [], 'nada passa da tela no celular (' + id + ')');
+      const pequenos = await page.evaluate(() => Array.from(document.querySelectorAll('.btn-ghost, .btn-chip, .seg-btn, .coz-bar-btn, .msel-btn'))
+        .filter((el) => el.offsetParent !== null && el.getBoundingClientRect().height < 44).map((el) => el.id || el.textContent.trim().slice(0, 20)).slice(0, 5));
+      assert.deepStrictEqual(pequenos, [], 'alvos de toque de 44 px no celular (' + id + ')');
     }
+    page = pageAntes;
+    await cel.close();
   });
 
   await browser.close();
