@@ -266,6 +266,290 @@ body {
       efeito: 'Por 1 hora, concede vantagem em Carisma (Persuasão) ao Influenciar Humanoide Indiferente a até 1,5 m.'
     }
   ];
+  // Classe O Curandeiro (Guia de Xyleff Sualky, p. 43 a 49)
+
+  var CURANDEIRO_INFO = {
+    dadoVida: 10, // p. 44: 10 + CON no 1º nível, 1d10 (ou 6) + CON depois
+    resistencias: ['sab', 'int'],
+    armaduras: 'Leves, médias e escudos',
+    armas: 'Adagas, dardos, fundas, bordões e bestas leves',
+    ferramentas: ['Kit de Herbalismo', 'Kit de Venenos'],
+    pericias: { escolhe: 2, de: ['Percepção', 'Intuição', 'Sobrevivência', 'Adestrar Animais', 'Natureza', 'Medicina', 'Investigação', 'Persuasão'] },
+    riquezaInicial: '5d4 × 10 PO',
+    ramosIniciais: { amarelo: 2, verde: 2, laranja: 2, roxo: 2 },
+    multiclasse: { requisito: '13 de Sabedoria ou 13 de Destreza', ganha: 'Armadura leve, uma perícia e uma ferramenta à escolha' }, // p. 6
+    pagina: 44
+  };
+
+  // Tabela O Curandeiro (p. 44). O arquétipo entra pelo Doutorado em Medicina.
+  var CURANDEIRO_PROGRESSAO = [
+    { nivel: 1, bp: 2, caracteristicas: ['Fundamentos da Medicina', 'Herbalismo', 'Toxicologia'] },
+    { nivel: 2, bp: 2, caracteristicas: ['Hemograma Completo', 'Índole', 'Trabalho Honesto'] },
+    { nivel: 3, bp: 2, caracteristicas: ['Doutorado em Medicina'] },
+    { nivel: 4, bp: 2, caracteristicas: ['Incremento no Valor de Habilidade', 'Consulta Grátis'] },
+    { nivel: 5, bp: 3, caracteristicas: ['Assistente de Campo'] },
+    { nivel: 6, bp: 3, caracteristicas: ['Doutorado em Medicina'] },
+    { nivel: 7, bp: 3, caracteristicas: ['Mão Firme', 'Síntese de Antídoto'] },
+    { nivel: 8, bp: 3, caracteristicas: ['Incremento no Valor de Habilidade', 'Síntese de Veneno'] },
+    { nivel: 9, bp: 4, caracteristicas: ['Reanimação'] },
+    { nivel: 10, bp: 4, caracteristicas: ['Incremento no Valor de Habilidade', 'Raiz'] },
+    { nivel: 11, bp: 4, caracteristicas: ['Doutorado em Medicina'] },
+    { nivel: 12, bp: 4, caracteristicas: ['Incremento no Valor de Habilidade', 'Tratamento Intensivo'] },
+    { nivel: 13, bp: 5, caracteristicas: ['Análise Crítica'] },
+    { nivel: 14, bp: 5, caracteristicas: ['Tratamento Especial'] },
+    { nivel: 15, bp: 5, caracteristicas: ['Reagente Saturado'] },
+    { nivel: 16, bp: 5, caracteristicas: ['Incremento no Valor de Habilidade', 'Poções Melhores'] },
+    { nivel: 17, bp: 6, caracteristicas: ['Socorrista'] },
+    { nivel: 18, bp: 6, caracteristicas: ['Doutorado em Medicina'] },
+    { nivel: 19, bp: 6, caracteristicas: ['Incremento no Valor de Habilidade', 'Check-Up Geral'] },
+    { nivel: 20, bp: 6, caracteristicas: ['Cafézinho'] }
+  ];
+
+  var DOUTORADO_NIVEIS = [3, 6, 11, 18]; // p. 47
+  var INDOLE_NIVEIS = [2, 7]; // p. 47: 2 perícias no 2º e mais 2 no 7º
+  var MAO_FIRME_NIVEL = 7; // p. 48: a partir daqui nenhuma habilidade gasta uso do kit
+
+  // Herbalismo do Curandeiro (p. 45) comparado ao de quem não é Curandeiro (p. 148 e 149)
+  var HERBALISMO_CURANDEIRO = {
+    pericia: 'Medicina',
+    ramosPorForrageio: 4, // os outros ganham 2
+    minutosPorItem: 1, // os outros levam 1 hora
+    minutosParaEnsinar: 1,
+    conheceTodas: true,
+    pagina: 45
+  };
+
+  // Raiz (p. 48): todo forrageio bem-sucedido também traz 1 ramo marrom, que substitui qualquer planta.
+  // confirmar: o texto deixa substituir também Branco e Preto (150 PO) por 1 PO, até a receita inteira.
+  var RAMO_MARROM = { id: 'marrom', nome: 'Marrom', preco: 1, podeComprar: false, nivel: 10, pagina: 48 };
+
+  // Trabalho Honesto (p. 47): 8 horas e 25 PO de material, paga conforme o nível
+  var TRABALHO_HONESTO = {
+    horas: 8,
+    custoMaterial: 25,
+    faixas: [
+      { de: 1, ate: 4, dados: '1d100' },
+      { de: 5, ate: 8, dados: '2d100' },
+      { de: 9, ate: 12, dados: '3d100' },
+      { de: 13, ate: 16, dados: '4d100' },
+      { de: 17, ate: 20, dados: '5d100' }
+    ],
+    pagina: 47
+  };
+
+  // Habilidades com custo ou limite que a Enfermaria controla.
+  // kit = usos do Kit de Primeiros Socorros (zerados pela Mão Firme no nível 7)
+  // ramos = ramos de qualquer cor; ramosDiferentes = precisa ser de cores diferentes
+  // limite: 'dia-criatura', 'dia', 'descanso-curto', 'descanso-curto-aliado', 'criatura-total'
+  var CURANDEIRO_HABILIDADES = [
+    { id: 'estabilizacao_rapida', nome: 'Estabilização Rápida', nivel: 1, kit: 1, ramos: 0, tempo: 'Ação bônus', cura: 'nivel', pagina: 45,
+      efeito: 'Estabiliza sem teste de Medicina. Gastando 1 uso do kit, a criatura recupera PV igual ao seu nível de Curandeiro.' },
+    { id: 'pre_medicacao', nome: 'Pré-Medicação', nivel: 1, kit: 1, ramos: 1, tempo: 'Ação bônus', bonusCura: 'nivel', pagina: 45,
+      efeito: 'Aliado a até 1,5 m: na próxima cura em até 1 minuto, recebe bônus igual ao seu nível de Curandeiro. Pode usar seguido.' },
+    { id: 'estimular_regeneracao', nome: 'Estimular Regeneração', nivel: 1, kit: 1, ramos: 1, tempo: 'Descanso curto', limite: 'dia-criatura', pagina: 45,
+      efeito: 'A criatura recupera o máximo de cada Dado de Vida gasto no descanso e perde 1 nível de exaustão.' },
+    { id: 'massagem_revitalizante', nome: 'Massagem Revitalizante', nivel: 1, kit: 2, ramos: 1, tempo: '1 minuto', pagina: 45,
+      efeito: 'A criatura gasta quantos Dados de Vida quiser para se curar, sem precisar descansar.' },
+    { id: 'acupuntura', nome: 'Acupuntura', nivel: 1, kit: 2, ramos: 1, tempo: '1 minuto', limite: 'dia-criatura', pagina: 45,
+      efeito: 'Recupera metade (para baixo) dos Dados de Vida que faltavam. Não cura PV na hora.' },
+    { id: 'consulta_gratis', nome: 'Consulta Grátis', nivel: 4, kit: 0, ramos: 0, tempo: 'Ação livre, 1 por turno', limite: 'criatura-total', usosPorCriatura: 3, pagina: 47,
+      efeito: 'Dê um palpite dos PV atuais de uma criatura que veja; o Mestre diz se é maior ou menor.' },
+    { id: 'reanimacao', nome: 'Reanimação', nivel: 9, kit: 2, ramos: 0, tempo: 'Ação (estabilizar)', limite: 'dia-criatura', pagina: 48,
+      efeito: 'Criatura morta há no máximo 1 minuto volta à vida estabilizada.' },
+    { id: 'tratamento_intensivo', nome: 'Tratamento Intensivo', nivel: 12, kit: 1, ramos: 0, tempo: 'Ação', limite: 'descanso-curto', pagina: 48,
+      efeito: 'A próxima cura que a criatura receber, mágica ou não, é dobrada.' },
+    { id: 'analise_critica', nome: 'Análise Crítica', nivel: 13, kit: 0, ramos: 0, tempo: 'Ação', limite: 'descanso-curto-aliado', pagina: 48,
+      efeito: 'Inimigo a até 15 m: o próximo ataque de um aliado contra ele neste turno é crítico se acertar. Um aliado por turno.' },
+    { id: 'tratamento_especial', nome: 'Tratamento Especial', nivel: 14, kit: 3, ramos: 3, ramosDiferentes: true, tempo: 'Descanso curto', limite: 'dia', pagina: 48,
+      efeito: 'O aliado tratado ganha os benefícios de um descanso longo; você ainda recebe os do descanso curto.' }
+  ];
+  // Receitas próprias do Curandeiro (Guia de Xyleff Sualky, p. 46 a 56).
+  // Mesmo formato do HERBAL_DB, mais: pagina, nivel, arquetipo, kit ('herbalismo' ou 'venenos')
+  // e base (id de outra receita, deste arquivo ou do HERBAL_DB, que entra como ingrediente).
+  // baseCategoria: a receita aceita qualquer poção de cura ('cura') ou qualquer veneno ('veneno').
+  // Ramo "qualquer cor": { qualquer: true, qtd }. Ramo "X ou Y": { opcoes: [ids], qtd }.
+  // preco null = o livro não dá preço de venda.
+
+  var CURANDEIRO_RECEITAS = [
+    // Fundamentos da Medicina: receitas exclusivas (p. 46).
+    // confirmar: a Cura Maior também aparece aqui como exclusiva, mas está nas receitas gerais (p. 149); fica só no HERBAL_DB.
+    // A "Poção específica" da mesma página não entra: receita e preço são a critério do Mestre.
+    { id: 'repouso_verde', nome: 'Repouso Verde', nivel: 1, kit: 'herbalismo', preco: 400, pagina: 46,
+      ramos: [{ id: 'verde', qtd: 3 }, { id: 'branco', qtd: 1 }, { id: 'preto', qtd: 1 }],
+      efeito: 'Pomada passada no cadáver: protege da decomposição por 5 dias e estende o prazo para trazê-lo de volta à vida. Pode ser reaplicada a cada 5 dias.' },
+    { id: 'folego', nome: 'Poção do Fôlego', nivel: 1, kit: 'herbalismo', preco: 300, pagina: 46,
+      ramos: [{ id: 'azul', qtd: 3 }],
+      efeito: 'Quem bebe pode prender a respiração por 1 hora.' },
+    // confirmar: o livro lista "1 Vermelho + 1 Azul + 1 Branco ou 1 Preto"; li como vermelho + azul + (branco ou preto).
+    { id: 'antidoto_petrificacao', nome: 'Antídoto de Petrificação', nivel: 1, kit: 'herbalismo', preco: 150, pagina: 46,
+      ramos: [{ id: 'vermelho', qtd: 1 }, { id: 'azul', qtd: 1 }, { opcoes: ['branco', 'preto'], qtd: 1 }],
+      efeito: 'Creme passado numa criatura petrificada: ela se despetrifica em 1d10 horas.' },
+    { id: 'item_falso', nome: 'Item Herbáceo Falso', nivel: 1, kit: 'herbalismo', preco: 5, pagina: 46,
+      ramos: [{ qualquer: true, qtd: 1 }],
+      efeito: 'Parece perfeitamente com qualquer item herbáceo, mas não produz efeito nenhum.' },
+
+    // Toxicologia (p. 46). Trocar o tipo de um veneno custa 1 ramo de qualquer cor e 1 minuto (VENENO_TIPOS).
+    { id: 'envenenamento', nome: 'Poção de Envenenamento', nivel: 1, kit: 'venenos', preco: 500, pagina: 46,
+      ramos: [{ qualquer: true, qtd: 1 }, { id: 'branco', qtd: 1 }, { id: 'preto', qtd: 1 }],
+      tipo: 'ingestao', dano: '3d6', cd: 13,
+      efeito: 'Parece uma poção de cura. Quem bebe sofre 3d6 de veneno e faz TR de Constituição CD 13 ou fica envenenado, sofrendo 3d6 por turno; cada sucesso reduz 1d6.' },
+    { id: 'diluido', nome: 'Frasco de Veneno Diluído', nivel: 1, kit: 'venenos', preco: null, precoRegra: 'metade do veneno usado', baseCategoria: 'veneno', pagina: 46,
+      ramos: [{ qualquer: true, qtd: 1 }],
+      efeito: 'Transforma 1 frasco de veneno em 2 do mesmo veneno, cada um com metade do dano.' },
+    { id: 'soro_verdade', nome: 'Soro da Verdade', nivel: 1, kit: 'venenos', preco: 250, pagina: 46,
+      ramos: [{ id: 'branco', qtd: 1 }, { id: 'azul', qtd: 1 }], tipo: 'ingestao', cd: '8 + proficiência em Medicina',
+      efeito: 'Quem bebe faz TR de Carisma; se falhar, não pode mentir deliberadamente por 1 minuto.' },
+
+    // Reagente Saturado (nível 15, p. 49)
+    { id: 'cura_melhorada', nome: 'Poção de Cura Melhorada', nivel: 15, kit: 'herbalismo', preco: null, baseCategoria: 'cura', pagina: 49,
+      ramos: [{ id: 'branco', qtd: 5 }, { id: 'vermelho', qtd: 5 }],
+      efeito: 'Os dados de cura da poção usada são dobrados. Depois, a criatura não consegue beber nenhuma poção por 24 horas.' },
+    { id: 'veneno_melhorado', nome: 'Veneno Melhorado', nivel: 15, kit: 'venenos', preco: null, baseCategoria: 'veneno', pagina: 49,
+      ramos: [{ id: 'preto', qtd: 5 }, { id: 'azul', qtd: 5 }],
+      efeito: 'Os dados de dano do veneno usado são dobrados. Depois, a criatura não sofre dano de nenhum outro veneno por 24 horas.' },
+
+    // Poções Melhores (nível 16, p. 49): cada cura pede a anterior como base
+    { id: 'cura_superior', nome: 'Poção de Cura Superior', nivel: 16, kit: 'herbalismo', preco: 1000, base: 'cura_maior', pagina: 49,
+      ramos: [{ id: 'branco', qtd: 1 }, { id: 'preto', qtd: 1 }, { id: 'vermelho', qtd: 1 }, { id: 'azul', qtd: 1 }],
+      efeito: 'Cura 8d4 + 8 pontos de vida.' },
+    { id: 'cura_suprema', nome: 'Poção de Cura Suprema', nivel: 16, kit: 'herbalismo', preco: 3000, base: 'cura_superior', pagina: 49,
+      ramos: [{ id: 'branco', qtd: 3 }, { id: 'preto', qtd: 3 }],
+      efeito: 'Cura 10d4 + 20 pontos de vida.' },
+    { id: 'cura_completa', nome: 'Poção de Cura Completa', nivel: 16, kit: 'herbalismo', preco: 6000, base: 'cura_suprema', pagina: 49,
+      ramos: [{ id: 'branco', qtd: 3 }, { id: 'preto', qtd: 3 }],
+      efeito: 'Cura 70 pontos de vida, cegueira, surdez e qualquer doença.' },
+    { id: 'vitalidade', nome: 'Poção de Vitalidade', nivel: 16, kit: 'herbalismo', preco: 8000, base: 'cura_completa', pagina: 49,
+      ramos: [{ id: 'branco', qtd: 3 }, { id: 'preto', qtd: 3 }],
+      efeito: 'Remove toda exaustão e cura doenças e venenos. Por 24 horas, cada Dado de Vida gasto cura o valor máximo.' },
+    { id: 'velocidade', nome: 'Poção de Velocidade', nivel: 16, kit: 'herbalismo', preco: 3000, pagina: 49,
+      ramos: [{ id: 'branco', qtd: 3 }, { id: 'preto', qtd: 3 }, { id: 'vermelho', qtd: 2 }, { id: 'azul', qtd: 2 }],
+      efeito: 'Efeitos da magia Velocidade por 1 minuto, sem concentração.' },
+
+    // Receitas de arquétipo. O livro não diz qual kit o Antídoto do Dr. Morte usa.
+    { id: 'antidoto_dr_morte', nome: 'Antídoto', nivel: 18, arquetipo: 'dr_morte', kit: null, preco: null, pagina: 52,
+      ramos: [{ id: 'branco', qtd: 1 }, { id: 'preto', qtd: 2 }, { id: 'azul', qtd: 3 }, { id: 'vermelho', qtd: 3 }, { id: 'roxo', qtd: 3 }],
+      efeito: 'Cura a doença do Dr. Morte para sempre. Curado, você pode trocar de arquétipo e perde as habilidades deste.' },
+    { id: 'anestesico', nome: 'Anestésico da Resistência Inabalável', nivel: 6, arquetipo: 'farmaceutico', kit: 'herbalismo', preco: null, pagina: 52,
+      ramos: [{ id: 'branco', qtd: 2 }, { opcoes: ['preto', 'verde', 'vermelho', 'azul', 'branco', 'roxo', 'amarelo', 'laranja'], qtd: 1 }],
+      efeito: 'Resistência ao tipo de dano do ramo extra (ANESTESICO_RAMOS) por 10 minutos; depois, vulnerabilidade a ele por 30 minutos, +30 a cada nova dose.' },
+    { id: 'cura_vital', nome: 'Cura Vital Ultrapoderosa', nivel: 11, arquetipo: 'farmaceutico', kit: 'herbalismo', preco: null, pagina: 53,
+      ramos: [{ id: 'verde', qtd: 1 }, { id: 'roxo', qtd: 1 }, { id: 'amarelo', qtd: 1 }],
+      efeito: 'Cura 3d8, 5d8, 7d8 ou 9d8, à escolha. Depois de 24 horas, a criatura sofre em dano o que curou, sem resistência.' },
+    // confirmar: nível 15 fica fora dos níveis do Doutorado (3, 6, 11, 18); mantido como está no livro.
+    { id: 'ultra_energetico', nome: 'Ultra Energético Incrível', nivel: 15, arquetipo: 'farmaceutico', kit: 'herbalismo', preco: null, pagina: 53,
+      ramos: [{ id: 'branco', qtd: 5 }, { id: 'vermelho', qtd: 3 }, { id: 'amarelo', qtd: 1 }, { id: 'verde', qtd: 1 }],
+      efeito: 'Por 5 minutos: +3 m de deslocamento, uma ação adicional por turno, vantagem em testes e TR de Destreza, +2 de CA. No fim, exaustão 2 (3 junto com Velocidade). Mais de 3 no mesmo dia mata.' },
+    { id: 'ultima_pocao', nome: 'Última Poção do Poder Supremo', nivel: 18, arquetipo: 'farmaceutico', kit: 'herbalismo', preco: null, pagina: 53,
+      ramos: [{ id: 'preto', qtd: 10 }, { id: 'branco', qtd: 10 }, { id: 'vermelho', qtd: 15 }, { id: 'azul', qtd: 15 }],
+      efeito: 'Por 10 minutos: vantagem em todos os ataques, resistência a todo dano, +5 em testes e TR, +6 m de deslocamento. No fim, 0 PV e 5 níveis de exaustão.' },
+    { id: 'substancia', nome: 'Substância', nivel: 3, arquetipo: 'medico_clandestino', kit: 'herbalismo', preco: 150, pagina: 54,
+      ramos: [{ id: 'verde', qtd: 3 }],
+      efeito: 'Inalada, deixa a pessoa calma, sem efeito relevante. Vende por 150 PO. Altamente viciante.' },
+    { id: 'shake', nome: 'Shake Proteico', nivel: 6, arquetipo: 'personal_trainer', kit: 'herbalismo', preco: null, pagina: 56,
+      ramos: [{ id: 'verde', qtd: 3 }, { id: 'vermelho', qtd: 1 }],
+      efeito: 'Vantagem para resistir a exaustão por 1 hora e permite fazer o Treinamento Intensivo durante o descanso curto sem perder o descanso.' },
+    { id: 'o_suco', nome: 'O Suco', nivel: 18, arquetipo: 'personal_trainer', kit: 'herbalismo', preco: null, pagina: 56,
+      ramos: [{ id: 'preto', qtd: 3 }, { id: 'branco', qtd: 3 }, { id: 'vermelho', qtd: 1 }, { id: 'laranja', qtd: 1 }],
+      efeito: 'Força máxima vira 24 e +4 de Força por 24 horas. Depois, desvantagem em testes e TR por tantos dias quanto as doses seguidas.' }
+  ];
+
+  var VENENO_TIPOS = ['contato', 'ingestao', 'inalacao', 'ferimento']; // p. 46
+
+  // Hemograma Completo (nível 2, p. 47): 1 minuto, 1 gota de sangue + 1 ramo da cor da análise
+  var HEMOGRAMA_ANALISES = [
+    { ramo: 'amarelo', revela: 'DNA, tipo sanguíneo, gravidez e raça' },
+    { ramo: 'verde', revela: 'Doenças, venenos, poções e drogas no organismo' },
+    { ramo: 'azul', revela: 'Maldições, nível de conjurador e efeitos mágicos' },
+    { ramo: 'preto', revela: 'Quantas vezes foi ressuscitado' },
+    { ramo: 'branco', revela: 'Resistências, imunidades e vulnerabilidades' },
+    { ramo: 'laranja', revela: 'Outras informações específicas' },
+    { ramo: 'vermelho', revela: 'Pontos de vida máximos e temporários' },
+    { ramo: 'roxo', revela: 'Tamanho, idade, tipo de criatura, região, linhagem e antepassados' }
+  ];
+  // Doutorado em Medicina: os 5 arquétipos (Guia de Xyleff Sualky, p. 50 a 56).
+  // As receitas de arquétipo ficam em CURANDEIRO_RECEITAS (campo arquetipo).
+
+  var CURANDEIRO_ARQUETIPOS = [
+    { id: 'hematologista', nome: 'Hematologista', pagina: 50, caracteristicas: [
+      { nivel: 3, nome: 'Controle Sanguíneo', pagina: 50, efeito: 'Truque Moldar Sangue (1 ação, 9 m): move ou coagula até 2 L de sangue, estabiliza uma criatura ou identifica o tipo sanguíneo.' },
+      { nivel: 6, nome: 'Transfusão Sanguínea', pagina: 50, efeito: 'Num descanso curto, troca PV entre até 5 criaturas compatíveis (COMPATIBILIDADE_SANGUINEA).' },
+      { nivel: 11, nome: 'Hemostasia', pagina: 50, efeito: 'Ação, 9 m: o alvo resiste a cortante, perfurante e concussão e é estabilizado se cair a 0 PV. Mantém gastando a ação.' },
+      { nivel: 18, nome: 'Hemorragia', pagina: 51, efeito: 'Ação, 9 m, alvo que sofreu dano cortante ou perfurante: sangra 1d6 por turno, +1d6 por ação gasta, até 5d6.' }
+    ] },
+    { id: 'dr_morte', nome: 'Dr. Morte', pagina: 51, caracteristicas: [
+      { nivel: 3, nome: 'Patologia Pestilenta', pagina: 51, efeito: 'Imune a doenças e venenos; desvantagem em Força (Atletismo). Tabela de sintomas só para interpretação.' },
+      { nivel: 6, nome: 'Hematologia Tóxica', pagina: 51, efeito: 'Cria venenos gastando PV (HEMATOLOGIA_TOXICA) + 1 ramo preto ou branco por frasco. Antitoxina por 5 PV + 1 uso do kit. Os PV só voltam com 3 L de água e um descanso curto; cair a 0 PV assim é morte.' },
+      { nivel: 11, nome: 'Arma Endógena', pagina: 52, efeito: 'Arma leve do próprio corpo por 5 PV: +1d8 de veneno que ignora resistência e imunidade (2d8 no 15º, 3d8 no 20º).' },
+      { nivel: 18, nome: 'Contágio Viral', pagina: 52, efeito: 'A arma endógena pode ser marcial; recupera PV igual à metade do dano de veneno causado e transmite a doença.' },
+      { nivel: 18, nome: 'Antídoto', pagina: 52, efeito: 'Receita que cura sua doença e permite trocar de arquétipo.' }
+    ] },
+    { id: 'farmaceutico', nome: 'Farmacêutico', pagina: 52, caracteristicas: [
+      { nivel: 3, nome: 'Efeito Placebo', pagina: 52, efeito: 'Depois de 2 doses do mesmo item herbáceo, a 3ª pode ser falsa e funciona igual.' },
+      { nivel: 6, nome: 'Anestésico da Resistência Inabalável', pagina: 52, efeito: 'Receita de resistência a um tipo de dano por 10 minutos.' },
+      { nivel: 11, nome: 'Cura Vital Ultrapoderosa', pagina: 53, efeito: 'Receita de cura de 3d8 a 9d8 que vira dano em 24 horas.' },
+      // confirmar: nível 15 fora dos níveis do Doutorado (3, 6, 11, 18), mas é o que o livro diz
+      { nivel: 15, nome: 'Ultra Energético Incrível', pagina: 53, efeito: 'Receita de velocidade por 5 minutos, com exaustão no fim.' },
+      { nivel: 18, nome: 'Última Poção de Poder Supremo', pagina: 53, efeito: 'Receita de 10 minutos de poder que termina em 0 PV e exaustão 5.' }
+    ] },
+    { id: 'medico_clandestino', nome: 'Médico Clandestino', pagina: 53, caracteristicas: [
+      { nivel: 3, nome: 'Na Margem da Lei', pagina: 53, efeito: 'Eu Conheço Um Cara (Trabalho Honesto por metade do ouro + 1 favor), Rede de Contatos, Medicina Rústica (kit de 1d10 usos, 1 vez por dia) e a receita Substância.' },
+      { nivel: 6, nome: 'Curandeiro do Submundo', pagina: 54, efeito: 'Medicina no lugar de Intimidação e Persuasão, Mercado Clandestino, Sangria Rápida (1d6), Acupuntura Agressiva (1d6) e Bálsamo de Risco (+BP de cura abaixo da metade dos PV).' },
+      { nivel: 11, nome: 'Fornecimento Ilícito', pagina: 54, efeito: 'Serviços pagos (SERVICOS_ILICITOS).' },
+      { nivel: 18, nome: 'Favor dos Grandes', pagina: 55, efeito: 'Uma vez por mês, um favor de um líder influente.' },
+      { nivel: 18, nome: 'Eu Conheço O Cara', pagina: 55, efeito: 'Uma única vez: um Campeão derrota uma criatura de ND até 30.' }
+    ] },
+    { id: 'personal_trainer', nome: 'Personal Trainer', pagina: 55, caracteristicas: [
+      { nivel: 3, nome: 'Treinamento Intensivo', pagina: 55, efeito: '1 hora de treino: proficiência ou especialização numa perícia por 24 horas, renovando todo dia.' },
+      { nivel: 6, nome: 'Motivar', pagina: 56, efeito: 'Ajudar a até 9 m e a receita Shake Proteico.' },
+      { nivel: 11, nome: 'Treino Inspirador', pagina: 56, efeito: '1 hora de treino: um talento por 24 horas. Uma vez por descanso longo.' },
+      { nivel: 18, nome: 'O Suco', pagina: 56, efeito: 'Receita de +4 de Força por 24 horas.' },
+      { nivel: 18, nome: 'Manual do Exercício', pagina: 56, efeito: '48 horas em até 7 dias: +2 num atributo (máximo 20), uma vez por atributo, como um manual ou tomo.' }
+    ] }
+  ];
+
+  // Transfusão Sanguínea (p. 50). O dado é o d8 para sortear o tipo.
+  var COMPATIBILIDADE_SANGUINEA = [
+    { dado: 1, tipo: 'A+', doaPara: ['A+', 'AB+'], recebeDe: ['A+', 'A-', 'O+', 'O-'] },
+    { dado: 2, tipo: 'A-', doaPara: ['A+', 'A-', 'AB+', 'AB-'], recebeDe: ['A-', 'O-'] },
+    { dado: 3, tipo: 'B+', doaPara: ['B+', 'AB+'], recebeDe: ['B+', 'B-', 'O+', 'O-'] },
+    { dado: 4, tipo: 'B-', doaPara: ['B+', 'B-', 'AB+', 'AB-'], recebeDe: ['B-', 'O-'] },
+    { dado: 5, tipo: 'AB+', doaPara: ['AB+'], recebeDe: ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] },
+    { dado: 6, tipo: 'AB-', doaPara: ['AB+', 'AB-'], recebeDe: ['AB-', 'A-', 'B-', 'O-'] },
+    { dado: 7, tipo: 'O+', doaPara: ['A+', 'B+', 'AB+', 'O+'], recebeDe: ['O+', 'O-'] },
+    { dado: 8, tipo: 'O-', doaPara: ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'], recebeDe: ['O-'] }
+  ];
+
+  // Hematologia Tóxica do Dr. Morte (p. 52): custo em PV, CD do TR de Constituição, dano e tempo
+  var HEMATOLOGIA_TOXICA = [
+    { pv: 5, cd: 12, dano: '1d4', tempo: '1 minuto' },
+    { pv: 10, cd: 13, dano: '2d4', tempo: '2 minutos' },
+    { pv: 30, cd: 14, dano: '3d6', tempo: '10 minutos' },
+    { pv: 60, cd: 15, dano: '6d6', tempo: '30 minutos' },
+    { pv: 90, cd: 16, dano: '9d6', tempo: '1 hora' },
+    { pv: 120, cd: 17, dano: '12d6', tempo: '8 horas' }
+  ];
+
+  // Anestésico do Farmacêutico (p. 52): ramo extra -> tipos de dano
+  var ANESTESICO_RAMOS = {
+    preto: ['Cortante', 'Perfurante', 'Concussão'],
+    verde: ['Ácido', 'Venenoso'],
+    vermelho: ['Fogo'],
+    azul: ['Frio', 'Elétrico'],
+    branco: ['Necrótico'],
+    roxo: ['Psíquico'],
+    amarelo: ['Radiante'],
+    laranja: ['Trovejante']
+  };
+
+  // Fornecimento Ilícito do Médico Clandestino (p. 54 e 55). custo null = a combinar com o Mestre.
+  var SERVICOS_ILICITOS = [
+    { id: 'entrega', nome: 'Entrega de itens', limite: 5000, frete: 0.25, efeito: 'Itens de até 5.000 PO no total, pagos depois, mais 1/4 do valor de frete.' },
+    { id: 'limpeza', nome: 'Limpeza', custo: null, efeito: 'Apaga rastros e provas do grupo.' },
+    { id: 'guarda_costas', nome: 'Guarda-costas', custoDia: 10, efeito: 'Criminosos de ND 1, quantos o Mestre permitir.' },
+    { id: 'esconderijo', nome: 'Esconderijo', custoDia: 250, efeito: 'Até 5 pessoas, com comida e água; maior ou especial é a combinar.' },
+    { id: 'lavagem', nome: 'Lavagem de dinheiro', rendimentoMes: 0.10, efeito: 'O dinheiro na conta da organização rende 10% ao mês.' },
+    { id: 'emprestimo', nome: 'Empréstimo', prazoMeses: 1, efeito: 'Qualquer quantia, para pagar em 1 mês; entradas na conta abatem a dívida.' }
+  ];
   var DIACRITICS_RE = new RegExp(String.fromCharCode(0x5b) + String.fromCharCode(0x0300) + '-' + String.fromCharCode(0x036f) + String.fromCharCode(0x5d), 'g');
 
   function normalizeSearch(s) {

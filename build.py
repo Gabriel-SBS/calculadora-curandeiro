@@ -17,6 +17,9 @@ SRC = ROOT / "src"
 APP_PARTS = [
     SRC / "data" / "ramos.js",
     SRC / "data" / "herbalismo.js",
+    SRC / "data" / "classe.js",
+    SRC / "data" / "receitas.js",
+    SRC / "data" / "arquetipos.js",
     SRC / "core" / "util.js",
     SRC / "core" / "icones.js",
     SRC / "regras" / "estado.js",
