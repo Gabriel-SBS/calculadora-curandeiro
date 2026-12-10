@@ -11,6 +11,7 @@
     var elEsc = document.getElementById('b-escolhas');
     var elDetalhe = document.getElementById('b-detalhe');
     var elCusto = document.getElementById('b-custo');
+    var elCustoRotulo = elCusto.parentNode.querySelector('.result-label');
     var elVazio = document.getElementById('b-vazio');
     var elVenda = document.getElementById('b-venda');
     var elVendaSub = document.getElementById('b-venda-sub');
@@ -58,7 +59,8 @@
         bases: ESTADO.bases,
         base: id ? ESTADO.bases[id] : undefined,
         marrom: ESTADO.ramoMarrom,
-        rc: ESTADO.regrasCasa
+        rc: ESTADO.regrasCasa,
+        artesao: ESTADO.artesao
       };
     }
 
@@ -177,7 +179,9 @@
       var r = atual && receitaById(atual);
       var livre = r && receitasDisponiveis(ESTADO.nivelCurandeiro, ESTADO.arquetipoCurandeiro).indexOf(r) >= 0;
       elAdd.disabled = elCriar.disabled = !r;
+      renderArtesao();
       if (!r) {
+        renderOrigem(null);
         elInfo.textContent = '';
         elEscWrap.hidden = true;
         elDetalhe.innerHTML = '<p class="mao-obra-note">Escolha uma receita na busca para ver os ramos e o efeito.</p>';
@@ -194,14 +198,17 @@
       elVazio.hidden = true;
       elRecibo.hidden = false;
       var c = custoReceita(r.id, opcoesCalculo(r.id));
-      var mult = getEconomiaMult(ESTADO.regrasCasa);
+      var mult = multCompra(opcoesCalculo(r.id));
       var info = [rotuloOrigem(r), r.kit === 'venenos' ? 'Kit de Venenos' : 'Kit de Herbalismo', r.pagina ? 'p. ' + r.pagina : 'p. 149 e 150'];
       if (!livre) info.unshift('Ainda bloqueada neste nível');
       elInfo.textContent = info.join(' · ');
       renderEscolhas(r);
 
       // Painel da direita
-      elCusto.innerHTML = htmlMoeda(c.custoPo * qtd);
+      var custo = custoPorOrigem(r, c.custoPo, qtd, ESTADO.origemRamos, mult);
+      if (custo === null) elCusto.textContent = 'sem preço no livro';
+      else elCusto.innerHTML = htmlMoeda(custo);
+      renderOrigem(r);
       if (r.preco) { elVenda.innerHTML = htmlMoeda(r.preco * qtd); elVendaSub.textContent = qtd > 1 ? '(' + qtd + ' unidades)' : ''; }
       else if (r.precoRegra) { elVenda.textContent = r.precoRegra; elVendaSub.textContent = ''; }
       else { elVenda.textContent = 'sem preço no livro'; elVendaSub.textContent = ''; }
@@ -234,22 +241,92 @@
       elDetalhe.innerHTML = '<h3 class="vant-nome">' + r.nome + '</h3><div class="b-pills">' + ing.join('') + '</div><p class="vant-efeito">' + r.efeito + '</p>';
     }
 
-    // Os campos do estoque são montados uma vez, para não perder o foco ao digitar
-    RAMOS_DB.forEach(function (r) {
-      var lb = document.createElement('label');
-      lb.className = 'estoque-item';
-      lb.innerHTML = pill(r.id) + '<input type="number" min="0" max="99999" step="1" inputmode="numeric" data-estoque="' + r.id + '">';
-      elEstoque.appendChild(lb);
-    });
-
+    // Estoque igual ao da Oficina e da Cozinha: − / + / +2 (forragear) por cor e filtros
+    var filtroEstoque = 'todos';
+    function mudarEstoque(cor, d) {
+      ESTADO.estoque[cor] = Math.max(0, Math.min(99999, (ESTADO.estoque[cor] || 0) + d));
+      salvarEstado();
+    }
     function renderEstoque() {
       var total = 0;
-      Array.prototype.forEach.call(elEstoque.querySelectorAll('input'), function (inp) {
-        var cor = inp.getAttribute('data-estoque');
-        total += ESTADO.estoque[cor];
-        if (document.activeElement !== inp) inp.value = ESTADO.estoque[cor];
+      var faltam = {};
+      if (filtroEstoque === 'faltam') {
+        listaCompras(ESTADO.lista, ESTADO.estoque, opcoesCalculo()).linhas.forEach(function (x) { if (x.falta) faltam[x.cor] = x.falta; });
+      }
+      var html = '';
+      RAMOS_DB.forEach(function (r) {
+        var v = ESTADO.estoque[r.id] || 0;
+        total += v;
+        if (filtroEstoque === 'mochila' && v <= 0) return;
+        if (filtroEstoque === 'faltam' && !faltam[r.id]) return;
+        html += '<div class="forj-ramo-stock"><span class="forj-ramo-stock-name"><span class="ramo-dot ramo-' + r.id + '"></span>' + r.nome + '</span>' +
+          '<span class="forj-ramo-stock-ctrl">' +
+          '<button type="button" class="li-qty-btn" data-est="' + r.id + '" data-d="-1" aria-label="Remover 1 ramo ' + r.nome + '"' + (v <= 0 ? ' disabled' : '') + '>−</button>' +
+          '<span class="forj-ramo-stock-val">' + v + '</span>' +
+          '<button type="button" class="li-qty-btn" data-est="' + r.id + '" data-d="1" aria-label="Adicionar 1 ramo ' + r.nome + '">+</button>' +
+          '<button type="button" class="li-qty-btn li-qty-btn-wide" data-est="' + r.id + '" data-d="2" title="Forragear: +2 ramos por sucesso (CD 14, p. 148)" aria-label="Forragear +2 ramos ' + r.nome + '">+2</button>' +
+          '</span></div>';
       });
-      elEstoqueTotal.textContent = total ? total + ' ramos' : '';
+      elEstoque.innerHTML = html || '<p class="mao-obra-note" style="grid-column:1/-1">' +
+        (filtroEstoque === 'mochila' ? 'Nenhum ramo na mochila ainda.' : 'Nenhum ramo faltando para a Lista.') + '</p>';
+      elEstoqueTotal.textContent = total + (total === 1 ? ' ramo' : ' ramos');
+    }
+    elEstoque.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-est]');
+      if (b) mudarEstoque(b.getAttribute('data-est'), Number(b.getAttribute('data-d')));
+    });
+    document.getElementById('b-estoque-chips').addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-herbf]');
+      if (!b) return;
+      filtroEstoque = b.getAttribute('data-herbf');
+      Array.prototype.forEach.call(this.querySelectorAll('[data-herbf]'), function (x) {
+        var on = x === b;
+        x.classList.toggle('active', on);
+        x.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      renderEstoque();
+    });
+    document.getElementById('b-estoque-zerar').addEventListener('click', function () {
+      if (!RAMOS_DB.some(function (r) { return ESTADO.estoque[r.id]; })) return;
+      guardarDesfazer('Zerou o estoque de ramos');
+      RAMOS_DB.forEach(function (r) { ESTADO.estoque[r.id] = 0; });
+      salvarEstado();
+    });
+
+    // Origem dos ramos
+    var elOrigem = document.getElementById('b-origem');
+    var elOrigemBar = document.getElementById('b-origem-bar');
+    var elOrigemMsg = document.getElementById('b-origem-msg');
+    var ROTULO_ORIGEM = { 'comprar-ramos': 'Custo dos ramos', forragear: 'Custo (ramos forrageados)', estoque: 'Custo (ramos do estoque)', 'comprar-pronto': 'Comprar pronto' };
+    elOrigem.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-origem]');
+      if (!b) return;
+      ESTADO.origemRamos = b.getAttribute('data-origem');
+      salvarEstado();
+    });
+    document.getElementById('b-descontar').addEventListener('click', function () { if (atual) criar({ id: atual, qtd: qtd }); });
+    var elArtesao = document.getElementById('b-artesao');
+    elArtesao.addEventListener('click', function () { ESTADO.artesao = !ESTADO.artesao; salvarEstado(); });
+    function renderArtesao() {
+      elArtesao.setAttribute('aria-checked', ESTADO.artesao ? 'true' : 'false');
+      document.getElementById('b-artesao-nome').textContent = 'Talento Artesão (−' + getArtesaoDesconto(ESTADO.regrasCasa) + '%)';
+    }
+
+    function renderOrigem(r) {
+      Array.prototype.forEach.call(elOrigem.querySelectorAll('[data-origem]'), function (b) {
+        var on = b.getAttribute('data-origem') === ESTADO.origemRamos;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-checked', on ? 'true' : 'false');
+      });
+      elCustoRotulo.textContent = ROTULO_ORIGEM[ESTADO.origemRamos];
+      elOrigemBar.hidden = !(r && ESTADO.origemRamos === 'estoque');
+      if (elOrigemBar.hidden) return;
+      var f = criarDoEstoque(ESTADO.estoque, { id: r.id, qtd: qtd }, opcoesCalculo()).faltando || [];
+      elOrigemBar.classList.toggle('is-warn', f.length > 0);
+      elOrigemMsg.textContent = f.length
+        ? (f.length === 1 && f[0].falta === 1 ? 'Falta ' : 'Faltam ') + f.map(function (x) { return x.falta + ' ' + RAMOS_MAP[x.cor].nome; }).join(', ') + ' no estoque.'
+        : 'O estoque tem os ramos para ' + qtd + '× ' + r.nome + '.';
+      document.getElementById('b-descontar').disabled = f.length > 0;
     }
 
     function renderCompras() {
@@ -451,14 +528,6 @@
     document.getElementById('b-limpar-lista').addEventListener('click', function () {
       if (!ESTADO.lista.length) return;
       ESTADO.lista = [];
-      salvarEstado();
-    });
-
-    elEstoque.addEventListener('change', function (ev) {
-      var cor = ev.target.getAttribute('data-estoque');
-      if (!cor) return;
-      ESTADO.estoque[cor] = Math.max(0, Math.min(99999, Math.floor(num(ev.target.value, 0))));
-      ev.target.value = ESTADO.estoque[cor];
       salvarEstado();
     });
 

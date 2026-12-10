@@ -155,9 +155,42 @@
           <button type="button" class="btn-chip" data-qtd="10">10</button>
         </div>
       </div>
+      <div class="field-group">
+        <span class="label" id="b-origem-label">Origem dos ramos</span>
+        <div class="segmented seg-4" id="b-origem" role="radiogroup" aria-labelledby="b-origem-label">
+          <button type="button" class="seg-btn" data-origem="comprar-ramos" role="radio" aria-checked="true">Comprar ramos</button>
+          <button type="button" class="seg-btn" data-origem="forragear" role="radio" aria-checked="false">Forrageados</button>
+          <button type="button" class="seg-btn" data-origem="estoque" role="radio" aria-checked="false">Do estoque</button>
+          <button type="button" class="seg-btn" data-origem="comprar-pronto" role="radio" aria-checked="false">Comprar pronto</button>
+        </div>
+        <div class="forj-estoque-bar" id="b-origem-bar" hidden>
+          <span id="b-origem-msg"></span>
+          <button type="button" class="btn-ghost" id="b-descontar">Descontar do estoque</button>
+        </div>
+      </div>
       <div class="field-group" id="b-escolhas-wrap" hidden>
         <span class="label">Escolhas da receita</span>
         <div class="b-escolhas" id="b-escolhas"></div>
+      </div>
+    </section>
+
+    <section class="form-section" aria-labelledby="b-sec-herbolario">
+      <header class="section-head">
+        <div>
+          <h2 id="b-sec-herbolario">O Herbolário</h2>
+          <p>Descontos na compra de ramos e itens prontos</p>
+        </div>
+      </header>
+      <div class="settings-list">
+        <div class="setting">
+          <div class="toggle-row">
+            <div class="toggle-label">
+              <span class="t-name" id="b-artesao-nome">Talento Artesão (−20%)</span>
+              <span class="t-sub">Desconto na compra de ramos ou itens herbáceos não-mágicos. A porcentagem é a das Regras da Casa.</span>
+            </div>
+            <button type="button" class="switch" id="b-artesao" role="switch" aria-checked="false" aria-labelledby="b-artesao-nome"><span class="knob"></span></button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -226,9 +259,18 @@
   </section>
 
   <details class="magicos" id="b-estoque-details" data-oficina-panel="botica">
-    <summary class="magicos-summary">Ramos <span class="magicos-sub">(estoque dos 8 ramos · p. 148)</span> <span class="mods-total" id="b-estoque-total"></span></summary>
+    <summary class="magicos-summary">Ramos <span class="magicos-sub">(estoque, forrageamento e o que falta para a Lista · p. 148)</span> <span class="mods-total" id="b-estoque-total"></span></summary>
     <div class="magicos-body">
-      <div class="estoque" id="b-estoque"></div>
+      <div class="label-row">
+        <span class="label">Ramos na mochila</span>
+        <button type="button" class="btn-reset" id="b-estoque-zerar">zerar estoque</button>
+      </div>
+      <div class="enc-flags" id="b-estoque-chips">
+        <button type="button" class="btn-chip active" data-herbf="todos" aria-pressed="true">Todos (8)</button>
+        <button type="button" class="btn-chip" data-herbf="mochila" aria-pressed="false">Na mochila</button>
+        <button type="button" class="btn-chip" data-herbf="faltam" aria-pressed="false">Faltam p/ Lista</button>
+      </div>
+      <div class="forj-estoque-grid" id="b-estoque"></div>
     </div>
   </details>
 

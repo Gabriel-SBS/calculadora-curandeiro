@@ -109,10 +109,26 @@
 
   // Custo em PO dos ramos comprados e quanto o ramo marrom economiza.
   // O marrom só entra com a Regra da Casa ligada (opts.marrom) e a Raiz (nível 10).
+  // Preço de compra de ramos e itens: economia da mesa e, com o talento Artesão, o desconto dele
+  function multCompra(opts) {
+    opts = opts || {};
+    return getEconomiaMult(opts.rc) * (opts.artesao ? 1 - getArtesaoDesconto(opts.rc) / 100 : 1);
+  }
+
+  var ORIGENS_RAMOS = ['comprar-ramos', 'forragear', 'estoque', 'comprar-pronto'];
+
+  // Quanto a receita custa conforme a origem: comprando os ramos, forrageando ou tirando do
+  // estoque (grátis), ou comprando o item pronto pelo preço do livro. null = sem preço no livro.
+  function custoPorOrigem(r, custoPo, qtd, origem, mult) {
+    if (origem === 'forragear' || origem === 'estoque') return 0;
+    if (origem === 'comprar-pronto') return r.preco ? r.preco * qtd * mult : null;
+    return custoPo * qtd;
+  }
+
   function custoReceita(id, opts) {
     opts = opts || {};
     var r = ramosDaReceita(id, opts);
-    var mult = getEconomiaMult(opts.rc);
+    var mult = multCompra(opts);
     var marrom = sanitizarRamoMarrom(opts.marrom);
     var usaMarrom = marrom.ativo && nivelCurandeiro(opts.nivel) >= RAMO_MARROM.nivel;
     var custo = 0;
@@ -217,7 +233,7 @@
         totais[cor] = (totais[cor] || 0) + r.ramos[cor] * Math.max(1, Math.floor(num(it.qtd, 1)));
       });
     });
-    var mult = getEconomiaMult(opts.rc);
+    var mult = multCompra(opts);
     var marrom = sanitizarRamoMarrom(opts.marrom);
     var usaMarrom = marrom.ativo && nivelCurandeiro(opts.nivel) >= RAMO_MARROM.nivel;
     var custoFalta = 0;

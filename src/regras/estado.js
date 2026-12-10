@@ -23,6 +23,8 @@
     escolhas: {}, // { idDaReceita: cor } para ramo "qualquer" ou "X ou Y"
     bases: {}, // { idDaReceita: idDaBase } para Diluído e Melhoradas
     filtro: 'todas',
+    artesao: false, // talento Artesão: desconto na compra de ramos e itens prontos
+    origemRamos: 'comprar-ramos', // de onde vêm os ramos da receita escolhida (como na Oficina e na Cozinha)
     // Enfermaria
     kitUsos: KIT_SOCORROS_USOS,
     pacientes: [], // [{ id, nome, consulta: { min, max, tentativas } }]
@@ -89,6 +91,8 @@
       });
     });
     e.filtro = ['todas', 'curandeiro', 'gerais'].indexOf(raw.filtro) >= 0 ? raw.filtro : 'todas';
+    e.artesao = raw.artesao === true;
+    e.origemRamos = ORIGENS_RAMOS.indexOf(raw.origemRamos) >= 0 ? raw.origemRamos : 'comprar-ramos';
     e.kitUsos = Math.max(0, Math.min(KIT_SOCORROS_USOS, Math.floor(num(raw.kitUsos, KIT_SOCORROS_USOS))));
     e.pacientes = (Array.isArray(raw.pacientes) ? raw.pacientes : []).filter(function (pc) {
       return pc && typeof pc.id === 'string' && /^[a-z0-9]{1,20}$/.test(pc.id) && typeof pc.nome === 'string';

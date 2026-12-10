@@ -2365,3 +2365,18 @@
   @media (max-width: 420px) { .vs-modo { display: none; } }
   /* 320 px (zoom de 400%): a barra quebra em duas linhas em vez de passar da tela */
   @media (max-width: 360px) { .view-bar { flex-wrap: wrap; } .view-bar .view-switch { flex: 1 1 100%; border-left: 0; justify-content: space-between; } }
+
+  /* Origem dos ramos e estoque com − / +, iguais aos da Oficina e da Cozinha */
+  .segmented.seg-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .segmented.seg-4 .seg-btn { white-space: normal; line-height: 1.2; padding-inline: 6px; text-align: center; }
+  @media (max-width: 560px) { .segmented.seg-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .forj-estoque-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 10px; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); font-size: 13px; color: var(--text); }
+  .forj-estoque-bar.is-warn { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); background: color-mix(in srgb, var(--accent) 8%, var(--surface-2)); }
+  .forj-estoque-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin: 8px 0 4px; }
+  @media (max-width: 420px) { .forj-estoque-grid { grid-template-columns: 1fr; } }
+  .forj-ramo-stock { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); font-size: 13px; }
+  .forj-ramo-stock-name { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; min-width: 0; }
+  .forj-ramo-stock-ctrl { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .forj-ramo-stock-val { min-width: 24px; text-align: center; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 600; font-size: 13px; }
+  .li-qty-btn-wide { width: auto; padding-inline: 8px; }
+  .enc-flags { display: flex; flex-wrap: wrap; gap: 6px; }

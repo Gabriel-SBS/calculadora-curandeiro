@@ -676,7 +676,7 @@ test('v1.8: mesas, homebrew e Modo Editor', () => {
 
 // Formato dos dados congelado na v2.0: mudar a lista abaixo exige migração e teste novo
 const CAMPOS_ESTADO_V2 = ['aba', 'nomePersonagem', 'nivelCurandeiro', 'arquetipoCurandeiro', 'modoProgressao', 'orcamento', 'sessao', 'carteira',
-  'favoritos', 'grupo', 'caderno', 'diario', 'regrasCasa', 'ramoMarrom', 'estoque', 'lista', 'escolhas', 'bases', 'filtro', 'kitUsos',
+  'favoritos', 'grupo', 'caderno', 'diario', 'regrasCasa', 'ramoMarrom', 'estoque', 'lista', 'escolhas', 'bases', 'filtro', 'artesao', 'origemRamos', 'kitUsos',
   'pacientes', 'pacienteAtual', 'usos', 'doutorado'];
 
 test('v1.9: formato congelado e migração a partir da v1.0', () => {
@@ -707,6 +707,8 @@ test('v1.9: formato congelado e migração a partir da v1.0', () => {
   assert.equal(e.doutorado.treinos[0].aluno, 'Lia');
   // O que nasceu depois da v1.0 entra com o padrão
   assert.equal(e.orcamento, 0);
+  assert.equal(e.origemRamos, 'comprar-ramos');
+  assert.equal(e.artesao, false);
   assert.equal(e.sessao, null);
   assert.equal(e.favoritos.receitas.length, 0);
   assert.equal(e.grupo.length, 0);
@@ -732,4 +734,27 @@ test('nenhum efeito mostra nome de constante do código ao jogador', () => {
   );
   const vazou = textos.filter(t => /[A-Z]{3,}_[A-Z_]+/.test(t || ''));
   assert.deepEqual(JSON.parse(JSON.stringify(vazou)), []);
+});
+
+test('origem dos ramos muda o custo da receita', () => {
+  const r = app.receitaById('folego');
+  assert.equal(app.custoPorOrigem(r, 150, 2, 'comprar-ramos', 1), 300);
+  assert.equal(app.custoPorOrigem(r, 150, 2, 'forragear', 1), 0);
+  assert.equal(app.custoPorOrigem(r, 150, 2, 'estoque', 1), 0);
+  assert.equal(app.custoPorOrigem(r, 150, 2, 'comprar-pronto', 1.5), r.preco * 2 * 1.5);
+  assert.equal(app.custoPorOrigem({ preco: null }, 150, 1, 'comprar-pronto', 1), null);
+  assert.equal(app.carregarEstado({ origemRamos: 'roubar' }).origemRamos, 'comprar-ramos');
+  assert.equal(app.carregarEstado({ origemRamos: 'forragear' }).origemRamos, 'forragear');
+});
+
+test('talento Artesão tira 20% (ou o das Regras da Casa) da compra de ramos', () => {
+  const sem = app.custoReceita('folego', {});
+  const com = app.custoReceita('folego', { artesao: true });
+  assert.equal(com.custoPo, sem.custoPo * 0.8);
+  assert.equal(app.multCompra({ artesao: true, rc: { artesaoDesconto: 30 } }), 0.7);
+  const est = { amarelo: 0, verde: 0, laranja: 0, roxo: 0, vermelho: 0, azul: 0, branco: 0, preto: 0 };
+  const l1 = app.listaCompras([{ id: 'folego', qtd: 1 }], est, {});
+  const l2 = app.listaCompras([{ id: 'folego', qtd: 1 }], est, { artesao: true });
+  assert.equal(l2.custoFalta, l1.custoFalta * 0.8);
+  assert.equal(app.carregarEstado({ artesao: 'sim' }).artesao, false);
 });

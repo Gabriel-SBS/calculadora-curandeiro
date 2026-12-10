@@ -6,7 +6,7 @@ Ela fica em https://gabriel-sbs.github.io/calculadora-curandeiro/, num único `i
 
 ## O que tem na página
 
-- **Botica:** você escolhe uma receita na busca, a quantidade e as cores de ramo, e o custo aparece à direita somando a cadeia inteira (a Cura Completa puxa a Suprema, a Superior, a Maior e a Menor). Abaixo ficam a lista de compras com o que falta e quantos dias leva, o estoque dos 8 ramos e o Hemograma. Vender lança o dinheiro na Carteira.
+- **Botica:** você escolhe uma receita na busca, a quantidade e as cores de ramo, e o custo aparece à direita somando a cadeia inteira (a Cura Completa puxa a Suprema, a Superior, a Maior e a Menor). Abaixo ficam a lista de compras com o que falta e quantos dias leva, o estoque dos 8 ramos e o Hemograma. Vender lança o dinheiro na Carteira. A origem dos ramos (comprar, forrageados, do estoque ou comprar pronto) e o talento Artesão mudam o custo, como na Oficina e na Cozinha.
 - **Enfermaria:** você escolhe o paciente e o tratamento e aperta Usar. O kit e os ramos saem sozinhos, e os limites por criatura, por dia e por descanso ficam marcados. Também tem a Consulta Grátis, que estreita a faixa de PV a cada resposta do Mestre, e o Trabalho Honesto.
 - **Doutorado:** um painel por arquétipo. Tabela de sangue e Hemorragia do Hematologista, venenos pagos com PV do Dr. Morte, doses do Anestésico e do Ultra Energético do Farmacêutico, favores e serviços do Médico Clandestino, treinos do Personal Trainer.
 
