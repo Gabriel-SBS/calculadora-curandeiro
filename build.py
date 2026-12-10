@@ -20,6 +20,7 @@ APP_PARTS = [
     SRC / "data" / "classe.js",
     SRC / "data" / "receitas.js",
     SRC / "data" / "arquetipos.js",
+    SRC / "data" / "novidades.js",
     SRC / "core" / "util.js",
     SRC / "core" / "icones.js",
     SRC / "regras" / "estado.js",
@@ -38,6 +39,8 @@ APP_PARTS = [
     SRC / "ui" / "enfermaria.js",
     SRC / "ui" / "doutorado.js",
     SRC / "ui" / "dados.js",
+    SRC / "ui" / "novidades.js",
+    SRC / "ui" / "embed.js",
 ]
 
 MARCADORES = ("{{STYLES}}", "{{APP_JS}}", "{{CONTROLES_JS}}", "{{TEMA_JS}}")

@@ -1,0 +1,17 @@
+  // "O que tem de novo". Nova versão: um objeto no topo da lista e NOVIDADES_VERSAO atualizado.
+  var NOVIDADES_VERSAO = 'v1.0';
+
+  var NOVIDADES = [
+    {
+      versao: 'v1.0',
+      titulo: 'Primeira versão da Enfermaria',
+      novo: [
+        'Botica: todas as receitas que o seu Curandeiro conhece no nível e no Doutorado dele, com o custo dos ramos somando a cadeia inteira de poções, a página do livro e a escolha de cor ou de base quando a receita pede.',
+        'Estoque dos 8 ramos, lista de compras que mostra o que falta e o botão Criar, que só desconta se houver ramo para tudo. "Comprar o que falta" paga pela Carteira.',
+        'Enfermaria: os tratamentos com custo em kit e ramos, a cura pelo nível e os limites por criatura, por dia e por descanso. Mão Firme no 7º nível, Consulta Grátis e Trabalho Honesto lançado na Carteira.',
+        'Doutorado: um painel para cada arquétipo, com tabela de sangue, venenos pagos com PV, doses do Anestésico e do Ultra Energético, serviços do submundo e treinos do Personal Trainer.',
+        'Vários personagens, Carteira em PO/PP/PC, Backup .json e a Ponte com a Oficina do Forjador e a Cozinha do Cozinheiro.',
+        'Ramo marrom como Regra da Casa: desligado por padrão; a mesa escolhe o preço e quais cores ele troca.'
+      ]
+    }
+  ];

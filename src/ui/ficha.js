@@ -64,9 +64,14 @@
       selArq.value = ESTADO.arquetipoCurandeiro;
       selArq.disabled = ESTADO.nivelCurandeiro < DOUTORADO_NIVEIS[0];
       document.getElementById('f-excluir').disabled = PERFIS.perfis.length < 2;
-      elBp.textContent = 'Proficiência +' + bpCurandeiro(ESTADO.nivelCurandeiro) +
-        (selArq.disabled ? ' · o Doutorado chega no 3º nível' : '');
-      elCarteira.innerHTML = 'Carteira: ' + (totalPcCarteira(ESTADO.carteira) ? htmlMoeda(totalPcCarteira(ESTADO.carteira) / 100) : '0 PO');
+      elBp.textContent = 'BP +' + bpCurandeiro(ESTADO.nivelCurandeiro);
+      document.getElementById('f-dica').textContent = selArq.disabled ? 'O Doutorado chega no 3º nível.' : '';
+      var nome = ESTADO.nomePersonagem || nomePerfil(perfilAtivo(), PERFIS.perfis.indexOf(perfilAtivo()));
+      var arq = arquetipoById(ESTADO.arquetipoCurandeiro);
+      document.getElementById('f-dot').textContent = nome.charAt(0).toUpperCase();
+      document.getElementById('pers-btn-nome').textContent = nome;
+      document.getElementById('pers-btn-meta').textContent = 'Nv ' + ESTADO.nivelCurandeiro + (arq ? ' · ' + arq.nome : '');
+      elCarteira.textContent = fmtMoeda(totalPcCarteira(ESTADO.carteira) / 100);
     }
 
     selPerfil.addEventListener('change', function () { trocarPerfil(selPerfil.value); });
@@ -88,7 +93,11 @@
       PERFIS.perfis.splice(i, 1);
       trocarPerfil(PERFIS.perfis[0].id);
     });
-    elCarteira.addEventListener('click', function () { document.getElementById('dados').open = true; });
+    document.getElementById('ficha-btn').addEventListener('click', function () {
+      var d = document.getElementById('dados');
+      d.open = true;
+      d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
     selNivel.addEventListener('change', function () {
       ESTADO.nivelCurandeiro = nivelCurandeiro(selNivel.value);
       salvarEstado();

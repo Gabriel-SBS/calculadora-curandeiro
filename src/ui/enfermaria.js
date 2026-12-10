@@ -1,16 +1,27 @@
-  // Aba Enfermaria: tratamentos, kit, pacientes, descansos, Consulta Grátis e Trabalho Honesto.
+  // Aba Enfermaria: um tratamento por vez (busca, paciente), kit e cura no painel da direita,
+  // pacientes, Consulta Grátis e Trabalho Honesto. Descansos ficam na barra do personagem.
   // Nomes de paciente são digitados pela pessoa: sempre passam por esc() antes de ir para o HTML.
   (function () {
+    var elAtalhos = document.getElementById('e-atalhos');
+    var elInfo = document.getElementById('e-info');
     var elPaciente = document.getElementById('e-paciente');
-    var elHabs = document.getElementById('e-habilidades');
+    var elDetalhe = document.getElementById('e-detalhe');
+    var elKitNum = document.getElementById('e-kit-num');
+    var elKitNota = document.getElementById('e-kit-nota');
+    var elCuraLabel = document.getElementById('e-cura-label');
+    var elCura = document.getElementById('e-cura');
+    var elCuraSub = document.getElementById('e-cura-sub');
+    var elProps = document.getElementById('e-props');
+    var elUsar = document.getElementById('e-usar');
+    var elGastar = document.getElementById('e-gastar');
+    var elRepor = document.getElementById('e-repor');
     var elAviso = document.getElementById('e-aviso');
-    var elKit = document.getElementById('e-kit');
     var elPacientes = document.getElementById('e-pacientes');
     var elForm = document.getElementById('e-novo-paciente');
     var elNome = document.getElementById('e-nome-paciente');
-    var elConsultaBloco = document.getElementById('e-consulta-bloco');
     var elConsulta = document.getElementById('e-consulta');
     var elTrabalho = document.getElementById('e-trabalho');
+    var SEL_KEY = 'curandeiro-enfermaria-sel';
 
     var JANELAS = {
       'dia-criatura': '1 vez por dia em cada criatura',
@@ -20,6 +31,17 @@
       'criatura-total': '3 vezes na mesma criatura'
     };
     var trabalho = { rolagem: '', favor: false }; // não é salvo: vale só para a conta da vez
+    var atual = null;
+    try { atual = localStorage.getItem(SEL_KEY); } catch (e) {}
+
+    function tratamentos() {
+      return habilidadesDisponiveis(ESTADO.nivelCurandeiro).filter(function (h) { return h.id !== 'consulta_gratis'; });
+    }
+
+    function habAtual() {
+      var h = atual && habilidadeById(atual);
+      return h && tratamentos().indexOf(h) >= 0 ? h : null;
+    }
 
     function pacienteAtual() {
       return ESTADO.pacientes.filter(function (p) { return p.id === ESTADO.pacienteAtual; })[0] || null;
@@ -31,121 +53,166 @@
 
     function avisar(txt) { elAviso.textContent = txt; }
 
+    function propChip(k, v) {
+      return '<span class="prop-chip"><span class="p-k">' + k + '</span><span class="p-v">' + v + '</span></span>';
+    }
+
+    function escolher(id) {
+      atual = id;
+      safeStorageSet(SEL_KEY, id || '');
+      avisar('');
+      render();
+    }
+
+    var combo = createCombo({
+      placeholder: 'Buscar tratamento (ex.: acupuntura, estancar, sutura)',
+      labelId: 'e-combo-label',
+      openOnFocus: true,
+      openEmpty: true,
+      search: function (q) {
+        var nq = normalizeSearch(q);
+        return tratamentos().filter(function (h) { return !nq || normalizeSearch(h.nome + ' ' + h.efeito).indexOf(nq) >= 0; });
+      },
+      meta: function (h) { return h.nivel + 'º nível · ' + h.tempo; },
+      emptyText: 'Nenhum tratamento com esse nome neste nível.',
+      restore: function () { var h = habAtual(); return h ? h.nome : ''; },
+      onPick: function (h) { escolher(h.id); },
+      onClear: function () { escolher(null); }
+    });
+    document.getElementById('e-combo-wrap').appendChild(combo);
+
+    function renderAtalhos() {
+      elAtalhos.innerHTML = tratamentos().slice(0, 5).map(function (h) {
+        return '<button type="button" class="btn-chip' + (h.id === atual ? ' active' : '') + '" data-pick="' + h.id + '">' + h.nome + '</button>';
+      }).join('');
+    }
+
     function renderPacienteSelect() {
       elPaciente.innerHTML = '<option value="">Nenhum escolhido</option>' + ESTADO.pacientes.map(function (p) {
         return '<option value="' + p.id + '"' + (p.id === ESTADO.pacienteAtual ? ' selected' : '') + '>' + esc(p.nome) + '</option>';
       }).join('');
     }
 
-    function renderHabilidades() {
-      var pac = pacienteAtual();
+    function renderTratamento() {
       var maoFirme = ESTADO.nivelCurandeiro >= MAO_FIRME_NIVEL;
-      elHabs.innerHTML = habilidadesDisponiveis(ESTADO.nivelCurandeiro).filter(function (h) {
-        return h.id !== 'consulta_gratis'; // tem rastreador próprio ao lado
-      }).map(function (h) {
-        var custo = custoHabilidade(h, ESTADO.nivelCurandeiro);
-        var itens = [];
-        if (h.kit) itens.push(maoFirme ? '<span class="fraco">Kit: não gasta (Mão Firme)</span>' : '<span>Kit: ' + custo.kit + (custo.kit > 1 ? ' usos' : ' uso') + '</span>');
-        if (h.ramos) itens.push('<span>Ramos: ' + h.ramos + (h.ramosDiferentes ? ' de cores diferentes' : ' de qualquer cor') + '</span>');
-        if (custo.cura) itens.push('<span>Cura ' + custo.cura + ' PV</span>');
-        if (custo.bonusCura) itens.push('<span>Bônus de cura +' + custo.bonusCura + '</span>');
-        if (temBalsamo() && (custo.cura || custo.bonusCura)) itens.push('<span>+' + bpCurandeiro(ESTADO.nivelCurandeiro) + ' se o alvo estiver abaixo da metade dos PV (Bálsamo de Risco)</span>');
+      elKitNum.textContent = maoFirme ? '∞' : ESTADO.kitUsos;
+      elKitNota.textContent = maoFirme
+        ? 'Mão Firme (p. 48): as habilidades não gastam mais usos do kit. Só precisa ter um com você.'
+        : 'de ' + KIT_SOCORROS_USOS + ' usos. O Guia não diz quantos usos o kit tem; os 10 são do Livro do Jogador.';
+      elGastar.hidden = elRepor.hidden = maoFirme;
+      elGastar.disabled = !ESTADO.kitUsos;
 
-        var restam = usosRestantes(h, ESTADO.usos, pac ? pac.id : '');
-        var limite = '';
-        if (h.limite) {
-          var quem = habPorCriatura(h) ? (pac ? ' para ' + esc(pac.nome) : '; escolha um paciente') : '';
-          var mostraRestam = !habPorCriatura(h) || pac;
-          limite = '<span class="restam' + (mostraRestam && restam === 0 ? ' zero' : '') + '">' + JANELAS[h.limite] +
-            (mostraRestam ? ' · restam ' + restam : '') + quem + '</span>';
-        }
-        var bloqueado = restam === 0 && (!habPorCriatura(h) || pac);
-        return '<li class="receita">' +
-          '<div class="rc-topo"><h3>' + h.nome + '</h3><span class="rc-meta">' + h.nivel + 'º nível · ' + h.tempo + ' · p. ' + h.pagina + '</span></div>' +
-          '<p class="rc-efeito">' + h.efeito + '</p>' +
-          '<div class="rc-rodape"><div class="rc-custo">' + itens.join('') + limite + '</div>' +
-          '<button type="button" class="btn" data-usar="' + h.id + '"' + (bloqueado ? ' disabled' : '') + '>Usar</button></div>' +
-          '</li>';
-      }).join('');
-    }
-
-    function renderKit() {
-      if (ESTADO.nivelCurandeiro >= MAO_FIRME_NIVEL) {
-        elKit.innerHTML = '<p class="nota">Mão Firme (p. 48): suas habilidades não gastam mais usos do kit. Só precisa ter um com você.</p>';
+      var h = habAtual();
+      var pac = pacienteAtual();
+      elUsar.disabled = !h;
+      if (!h) {
+        elInfo.textContent = '';
+        elCura.textContent = '—';
+        elCuraSub.textContent = '';
+        elProps.innerHTML = '';
+        elDetalhe.innerHTML = '<p class="mao-obra-note">Escolha um tratamento na busca para ver o custo, a cura e o limite de usos.</p>';
         return;
       }
-      elKit.innerHTML = '<p><span class="kit-num">' + ESTADO.kitUsos + '</span> de ' + KIT_SOCORROS_USOS + ' usos</p>' +
-        '<div class="botoes"><button type="button" class="btn btn-sm" data-kit="-1"' + (ESTADO.kitUsos ? '' : ' disabled') + '>Gastar 1</button>' +
-        '<button type="button" class="btn btn-sm" data-kit="repor">Kit novo (' + KIT_SOCORROS_USOS + ')</button></div>' +
-        '<p class="nota">O Guia não diz quantos usos o kit tem; os 10 são do Livro do Jogador.</p>';
+      elInfo.textContent = h.nivel + 'º nível · ' + h.tempo + ' · p. ' + h.pagina;
+      var custo = custoHabilidade(h, ESTADO.nivelCurandeiro);
+      elCuraLabel.textContent = custo.bonusCura ? 'Bônus de cura' : 'Cura';
+      elCura.textContent = custo.cura ? custo.cura + ' PV' : custo.bonusCura ? '+' + custo.bonusCura : '—';
+      elCuraSub.textContent = temBalsamo() && (custo.cura || custo.bonusCura) ? '(+' + bpCurandeiro(ESTADO.nivelCurandeiro) + ' abaixo da metade dos PV)' : '';
+
+      var props = [];
+      if (h.kit) props.push(propChip('Kit', maoFirme ? 'não gasta' : custo.kit + (custo.kit > 1 ? ' usos' : ' uso')));
+      if (h.ramos) props.push(propChip('Ramos', h.ramos + (h.ramosDiferentes ? ' de cores diferentes' : ' de qualquer cor')));
+      if (h.limite) {
+        var porCriatura = habPorCriatura(h);
+        var restam = usosRestantes(h, ESTADO.usos, pac ? pac.id : '');
+        props.push(propChip('Limite', JANELAS[h.limite]));
+        props.push(propChip('Restam', porCriatura && !pac ? 'escolha o paciente' : restam + (porCriatura ? ' para ' + esc(pac.nome) : '')));
+        if (restam === 0 && (!porCriatura || pac)) elUsar.disabled = true;
+      }
+      elProps.innerHTML = props.join('');
+      elDetalhe.innerHTML = '<h3 class="vant-nome">' + h.nome + '</h3><p class="vant-efeito">' + h.efeito + '</p>';
     }
 
     function renderPacientes() {
       if (!ESTADO.pacientes.length) {
-        elPacientes.innerHTML = '<li class="vazio">Ninguém cadastrado ainda.</li>';
+        elPacientes.innerHTML = '<li class="mao-obra-note">Ninguém cadastrado ainda.</li>';
         return;
       }
       elPacientes.innerHTML = ESTADO.pacientes.map(function (p) {
-        return '<li class="compra"><span class="compra-nome">' + esc(p.nome) + '</span>' +
-          '<button type="button" class="btn btn-sm btn-x" data-tirar="' + p.id + '" aria-label="Tirar ' + esc(p.nome) + '">×</button></li>';
+        var on = p.id === ESTADO.pacienteAtual;
+        return '<li class="lista-item">' +
+          '<button type="button" class="li-check' + (on ? ' checked' : '') + '" data-pac="' + p.id + '" aria-pressed="' + on + '" aria-label="Tratar ' + esc(p.nome) + '">' + (on ? ICON_CHECK : '') + '</button>' +
+          '<div class="li-info"><span class="li-nome">' + esc(p.nome) + '</span>' +
+          '<span class="li-sub">' + (on ? 'Recebendo o tratamento' : 'Toque no círculo para tratar') + '</span></div>' +
+          '<div class="li-nums"></div>' +
+          '<button type="button" class="btn-remove" data-tirar="' + p.id + '" aria-label="Tirar ' + esc(p.nome) + '">' + ICON_X + '</button></li>';
       }).join('');
     }
 
     function renderConsulta() {
       var hab = habilidadeById('consulta_gratis');
-      elConsultaBloco.hidden = ESTADO.nivelCurandeiro < hab.nivel;
-      if (elConsultaBloco.hidden) return;
+      if (ESTADO.nivelCurandeiro < hab.nivel) {
+        elConsulta.innerHTML = '<p class="mao-obra-note">A Consulta Grátis chega no ' + hab.nivel + 'º nível.</p>';
+        return;
+      }
       var pac = pacienteAtual();
       if (!pac) {
-        elConsulta.innerHTML = '<p class="nota">Escolha um paciente (ou um inimigo cadastrado) para palpitar os PV dele.</p>';
+        elConsulta.innerHTML = '<p class="mao-obra-note">Escolha um paciente (ou um inimigo cadastrado) para palpitar os PV dele.</p>';
         return;
       }
       var c = pac.consulta;
       var faixa = c.max == null ? 'pelo menos ' + c.min : c.min === c.max ? 'exatamente ' + c.min : 'entre ' + c.min + ' e ' + c.max;
       var sugestao = c.max == null ? '' : palpiteConsulta(c.min, c.max);
       var acabou = c.tentativas >= 3;
-      elConsulta.innerHTML = '<p class="consulta-faixa">PV de ' + esc(pac.nome) + ': <strong>' + faixa + '</strong></p>' +
-        '<p class="restam' + (acabou ? ' zero' : '') + '">Palpites usados: ' + c.tentativas + ' de 3, um por turno, como ação livre</p>' +
+      elConsulta.innerHTML = '<div class="b-row b-final"><span class="b-label">PV de ' + esc(pac.nome) + '</span><span class="b-value">' + faixa + '</span></div>' +
+        '<p class="mao-obra-note">Palpites usados: ' + c.tentativas + ' de 3, um por turno, como ação livre.</p>' +
         (acabou ? '' :
-          '<div class="linha"><label class="campo">Seu palpite<input type="number" id="e-palpite" min="0" step="1" inputmode="numeric" value="' + sugestao + '"></label></div>' +
-          '<div class="botoes"><button type="button" class="btn btn-sm" data-consulta="menor">O Mestre disse: menor</button>' +
-          '<button type="button" class="btn btn-sm" data-consulta="maior">O Mestre disse: maior</button></div>') +
-        '<p class="nota">Se a criatura sofrer dano ou for curada, a faixa fica velha: <button type="button" class="btn btn-sm btn-x" data-consulta="limpar">limpar faixa</button></p>';
+          '<div class="field-group"><label for="e-palpite">Seu palpite</label><input type="number" id="e-palpite" min="0" step="1" inputmode="numeric" value="' + sugestao + '"></div>' +
+          '<div class="result-actions"><button type="button" class="btn-ghost" data-consulta="menor">O Mestre disse: menor</button>' +
+          '<button type="button" class="btn-ghost" data-consulta="maior">O Mestre disse: maior</button></div>') +
+        '<p class="mao-obra-note">Se a criatura sofrer dano ou for curada, a faixa fica velha. <button type="button" class="btn-reset" data-consulta="limpar">limpar faixa</button></p>';
     }
 
     function renderTrabalho() {
       var t = trabalhoHonesto(ESTADO.nivelCurandeiro, trabalho.favor);
       var podeFavor = ESTADO.arquetipoCurandeiro === 'medico_clandestino' && ESTADO.nivelCurandeiro >= 3;
       if (!podeFavor) trabalho.favor = false;
-      var html = '<p>' + t.horas + ' horas e ' + t.custo + ' PO de material numa vila ou cidade. Role <strong>' + t.dados + '</strong> e digite o total.</p>' +
-        '<div class="linha"><label class="campo">Total dos dados<input type="number" id="e-rolagem" min="' + t.qtdD100 + '" max="' + t.qtdD100 * 100 + '" step="1" inputmode="numeric" value="' + esc(trabalho.rolagem) + '"></label></div>';
+      var html = '<p class="mao-obra-note">' + t.horas + ' horas e ' + t.custo + ' PO de material numa vila ou cidade. Role <strong>' + t.dados + '</strong> e digite o total.</p>' +
+        '<div class="field-group"><label for="e-rolagem">Total dos dados</label><input type="number" id="e-rolagem" min="' + t.qtdD100 + '" max="' + t.qtdD100 * 100 + '" step="1" inputmode="numeric" value="' + esc(trabalho.rolagem) + '"></div>';
       if (podeFavor) html += '<label class="check"><input type="checkbox" id="e-favor"' + (trabalho.favor ? ' checked' : '') + '> Eu Conheço Um Cara: metade do ouro e 1 favor</label>';
       if (trabalho.rolagem !== '') {
         var g = ganhoTrabalho(ESTADO.nivelCurandeiro, trabalho.rolagem, trabalho.favor);
         html += g.valido
-          ? '<p class="total">Recebe ' + htmlMoeda(g.bruto) + ', menos ' + htmlMoeda(t.custo) + ' de material: <strong>' + (g.liquido < 0 ? 'prejuízo de ' + htmlMoeda(-g.liquido) : htmlMoeda(g.liquido) + ' de lucro') + '</strong>' + (trabalho.favor ? ' e um NPC passa a lhe dever um favor.' : '') + '</p>' +
-            '<div class="botoes"><button type="button" class="btn btn-sm" data-lancar="1">Lançar na Carteira</button></div>'
-          : '<p class="alerta">Com ' + t.dados + ' o total vai de ' + g.minimo + ' a ' + g.maximo + '.</p>';
+          ? '<div class="breakdown">' +
+              '<div class="b-row"><span class="b-label">Recebe</span><span class="b-value">' + fmtMoeda(g.bruto) + '</span></div>' +
+              '<div class="b-row"><span class="b-label">Material</span><span class="b-value">−' + fmtMoeda(t.custo) + '</span></div>' +
+              '<div class="b-row b-final"><span class="b-label">' + (g.liquido < 0 ? 'Prejuízo' : 'Lucro') + (trabalho.favor ? ' (e 1 favor)' : '') + '</span><span class="b-value">' + fmtMoeda(Math.abs(g.liquido)) + '</span></div></div>' +
+            '<div class="result-actions"><button type="button" class="btn-ghost btn-strong" data-lancar="1">Lançar na Carteira</button></div>'
+          : '<p class="aviso">Com ' + t.dados + ' o total vai de ' + g.minimo + ' a ' + g.maximo + '.</p>';
       }
       elTrabalho.innerHTML = html;
     }
 
-    function renderTudo() {
+    function render() {
+      renderAtalhos();
+      combo._sync();
       renderPacienteSelect();
-      renderHabilidades();
-      renderKit();
+      renderTratamento();
       renderPacientes();
       renderConsulta();
       renderTrabalho();
     }
 
     // Eventos
+    elAtalhos.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-pick]');
+      if (b) escolher(b.getAttribute('data-pick'));
+    });
     elPaciente.addEventListener('change', function () { ESTADO.pacienteAtual = elPaciente.value; salvarEstado(); });
 
-    elHabs.addEventListener('click', function (ev) {
-      var b = ev.target.closest('[data-usar]');
-      if (!b) return;
-      var h = habilidadeById(b.getAttribute('data-usar'));
+    elUsar.addEventListener('click', function () {
+      var h = habAtual();
+      if (!h) return;
       var pac = pacienteAtual();
       var r = usarHabilidade(ESTADO, h, pac ? pac.id : '');
       if (!r.ok) {
@@ -169,12 +236,8 @@
       salvarEstado();
     });
 
-    elKit.addEventListener('click', function (ev) {
-      var b = ev.target.closest('[data-kit]');
-      if (!b) return;
-      ESTADO.kitUsos = b.getAttribute('data-kit') === 'repor' ? KIT_SOCORROS_USOS : Math.max(0, ESTADO.kitUsos - 1);
-      salvarEstado();
-    });
+    elGastar.addEventListener('click', function () { ESTADO.kitUsos = Math.max(0, ESTADO.kitUsos - 1); salvarEstado(); });
+    elRepor.addEventListener('click', function () { ESTADO.kitUsos = KIT_SOCORROS_USOS; salvarEstado(); });
 
     document.getElementById('e-curto').addEventListener('click', function () {
       ESTADO.usos = aplicarDescanso(ESTADO.usos, 'curto');
@@ -200,6 +263,13 @@
     });
 
     elPacientes.addEventListener('click', function (ev) {
+      var pick = ev.target.closest('[data-pac]');
+      if (pick) {
+        var pid = pick.getAttribute('data-pac');
+        ESTADO.pacienteAtual = ESTADO.pacienteAtual === pid ? '' : pid;
+        salvarEstado();
+        return;
+      }
       var b = ev.target.closest('[data-tirar]');
       if (!b) return;
       var id = b.getAttribute('data-tirar');
@@ -243,6 +313,6 @@
       renderTrabalho();
     });
 
-    aoMudarEstado(renderTudo);
-    renderTudo();
+    aoMudarEstado(render);
+    render();
   })();

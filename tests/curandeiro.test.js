@@ -13,6 +13,7 @@ const ARQUIVOS = [
   'data/classe.js',
   'data/receitas.js',
   'data/arquetipos.js',
+  'data/novidades.js',
   'core/util.js',
   'core/notas-md.js',
   'regras/estado.js',
@@ -64,7 +65,7 @@ test('Arquivos compartilhados continuam iguais aos do Forjador', { skip: !fs.exi
 
 test('build.py junta todos os arquivos de src/ que existem', () => {
   const build = fs.readFileSync(path.join(__dirname, '..', 'build.py'), 'utf8');
-  for (const f of ['data/ramos.js', 'data/herbalismo.js', 'data/classe.js', 'data/receitas.js', 'data/arquetipos.js', 'regras/estado.js', 'regras/curandeiro.js', 'regras/carteira.js', 'regras/bancada-ponte.js', 'regras/perfis.js', 'ui/abas.js', 'ui/ficha.js', 'ui/botica.js', 'ui/enfermaria.js', 'ui/doutorado.js', 'ui/dados.js']) {
+  for (const f of ['data/ramos.js', 'data/herbalismo.js', 'data/classe.js', 'data/receitas.js', 'data/arquetipos.js', 'regras/estado.js', 'regras/curandeiro.js', 'regras/carteira.js', 'regras/bancada-ponte.js', 'regras/perfis.js', 'ui/abas.js', 'ui/ficha.js', 'ui/botica.js', 'ui/enfermaria.js', 'ui/doutorado.js', 'ui/dados.js', 'ui/novidades.js', 'ui/embed.js', 'data/novidades.js']) {
     const [pasta, nome] = f.split('/');
     assert.ok(build.includes(`SRC / "${pasta}" / "${nome}"`), `build.py não inclui ${f}`);
   }
@@ -464,4 +465,16 @@ test('Ponte: o pacote do Curandeiro volta igual e soma ou substitui', () => {
   const troca = app.aplicarPacoteBancada(atual, v, 'replace');
   assert.equal(troca.carteira.po, 10);
   assert.equal(troca.estoqueRamos.azul, undefined);
+});
+
+test('v1.0: versão, cache do service worker e resumo para a Bancada', () => {
+  assert.equal(app.NOVIDADES_VERSAO, app.NOVIDADES[0].versao);
+  const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
+  assert.ok(sw.includes("'curandeiro-" + app.NOVIDADES_VERSAO.replace(/\./g, '-') + "'"), 'cache do sw.js acompanha a versão');
+  const e = app.carregarEstado({ nomePersonagem: 'Ilsa', nivelCurandeiro: 6, arquetipoCurandeiro: 'farmaceutico', carteira: { po: 12, pp: 5 }, estoque: { verde: 3 }, kitUsos: 4 });
+  const r = app.resumoBancada(e);
+  assert.equal(r.ouroPo, 12.5);
+  assert.equal(r.ramos, 3);
+  assert.equal(r.resumoMestre, 'Ilsa, Curandeiro 6 (Farmacêutico): 12 PO 5 PP, 3 ramos, kit com 4 usos.');
+  assert.ok(app.resumoBancada(app.estadoPadrao()).resumoMestre.startsWith('Curandeiro de nível 1:'));
 });

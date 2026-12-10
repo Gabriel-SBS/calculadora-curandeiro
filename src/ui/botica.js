@@ -1,18 +1,45 @@
-  // Aba Botica: receitas, estoque de ramos, lista de compras, Hemograma e ramo marrom.
-  // O HTML montado aqui só usa textos dos arquivos de dados, nunca o que a pessoa digita.
+  // Aba Botica: uma receita por vez (busca, quantidade, escolhas), custo no painel da direita,
+  // lista de compras, estoque, Hemograma e ramo marrom. O HTML montado aqui só usa textos dos
+  // arquivos de dados, nunca o que a pessoa digita.
   (function () {
-    var elBusca = document.getElementById('b-busca');
+    var elAtalhos = document.getElementById('b-atalhos');
+    var elInfo = document.getElementById('b-info');
     var elFiltro = document.getElementById('b-filtro');
-    var elReceitas = document.getElementById('b-receitas');
+    var elQtd = document.getElementById('b-qtd');
+    var elEscWrap = document.getElementById('b-escolhas-wrap');
+    var elEsc = document.getElementById('b-escolhas');
+    var elDetalhe = document.getElementById('b-detalhe');
+    var elCusto = document.getElementById('b-custo');
+    var elVazio = document.getElementById('b-vazio');
+    var elVenda = document.getElementById('b-venda');
+    var elVendaSub = document.getElementById('b-venda-sub');
+    var elProps = document.getElementById('b-props');
+    var elConta = document.getElementById('b-conta');
+    var elRecibo = elConta.parentNode;
+    var elAdd = document.getElementById('b-add');
+    var elCriar = document.getElementById('b-criar');
+    var elAviso = document.getElementById('b-aviso');
     var elEstoque = document.getElementById('b-estoque');
+    var elEstoqueTotal = document.getElementById('b-estoque-total');
     var elCompras = document.getElementById('b-compras');
     var elTotal = document.getElementById('b-compras-total');
-    var elAviso = document.getElementById('b-aviso');
     var mAtivo = document.getElementById('m-ativo');
+    var mConfig = document.getElementById('m-config');
     var mPreco = document.getElementById('m-preco');
     var mTroca = document.getElementById('m-troca');
     var mRaiz = document.getElementById('m-raiz');
     var TODAS_CORES = RAMOS_DB.map(function (r) { return r.id; });
+    var SEL_KEY = 'curandeiro-botica-sel';
+    var REC_KEY = 'curandeiro-botica-recentes';
+
+    var atual = null;
+    var qtd = 1;
+    var recentes = [];
+    try {
+      atual = localStorage.getItem(SEL_KEY);
+      recentes = JSON.parse(localStorage.getItem(REC_KEY) || '[]').filter(function (id) { return receitaById(id); }).slice(0, 5);
+    } catch (e) {}
+    if (!receitaById(atual)) atual = null;
 
     function opcoesCalculo(id) {
       return {
@@ -25,142 +52,221 @@
       };
     }
 
-    function chip(cor, qtd) {
-      return '<span class="ramo" data-cor="' + cor + '"><i aria-hidden="true"></i>' + (qtd ? qtd + '× ' : '') + RAMOS_MAP[cor].nome + '</span>';
+    function pill(cor, n) {
+      return '<span class="ramo-pill"><span class="ramo-dot ramo-' + cor + '"></span>' + (n ? n + '× ' : '') + RAMOS_MAP[cor].nome + '</span>';
     }
 
     function ehDoCurandeiro(r) { return CURANDEIRO_RECEITAS.indexOf(r) >= 0; }
 
-    function ingredientesHtml(r) {
-      var partes = r.ramos.map(function (ing) {
-        if (ing.id && ing.id !== 'qualquer') return chip(ing.id, ing.qtd);
+    function rotuloOrigem(r) {
+      if (r.arquetipo) return arquetipoById(r.arquetipo).nome;
+      return ehDoCurandeiro(r) ? 'Curandeiro' : 'Herbalismo geral';
+    }
+
+    function disponiveis() {
+      return receitasDisponiveis(ESTADO.nivelCurandeiro, ESTADO.arquetipoCurandeiro).filter(function (r) {
+        if (ESTADO.filtro === 'curandeiro') return ehDoCurandeiro(r);
+        if (ESTADO.filtro === 'gerais') return !ehDoCurandeiro(r);
+        return true;
+      });
+    }
+
+    function escolher(id) {
+      atual = id;
+      safeStorageSet(SEL_KEY, id || '');
+      if (id) {
+        recentes = [id].concat(recentes.filter(function (x) { return x !== id; })).slice(0, 5);
+        safeStorageSet(REC_KEY, JSON.stringify(recentes));
+      }
+      avisar('');
+      render();
+    }
+
+    var combo = createCombo({
+      placeholder: 'Buscar receita (ex.: fôlego, cura, veneno, antídoto)',
+      labelId: 'b-combo-label',
+      openOnFocus: true,
+      openEmpty: true,
+      search: function (q) {
+        var nq = normalizeSearch(q);
+        return disponiveis().filter(function (r) {
+          return !nq || normalizeSearch(r.nome + ' ' + r.efeito + ' ' + (r.categoria || '')).indexOf(nq) >= 0;
+        });
+      },
+      group: function (r) {
+        return { key: rotuloOrigem(r), tier: r.arquetipo ? 'A' : ehDoCurandeiro(r) ? 'B' : 'C' };
+      },
+      meta: function (r) {
+        var c = custoReceita(r.id, opcoesCalculo(r.id));
+        return fmtMoeda(c.custoPo) + (r.nivel > 1 ? ' · ' + r.nivel + 'º nível' : '');
+      },
+      emptyText: 'Nenhuma receita com esse nome neste nível.',
+      restore: function () { return atual ? receitaById(atual).nome : ''; },
+      onPick: function (r) { escolher(r.id); },
+      onClear: function () { escolher(null); }
+    });
+    document.getElementById('b-combo-wrap').appendChild(combo);
+
+    // Escolhas da receita: cor de "qualquer"/"X ou Y" e a base do Diluído e das Melhoradas
+    function renderEscolhas(r) {
+      var html = [];
+      r.ramos.forEach(function (ing) {
+        if (ing.id && ing.id !== 'qualquer') return;
         var possiveis = ing.opcoes || TODAS_CORES;
-        var atual = possiveis.indexOf(ESTADO.escolhas[r.id]) >= 0 ? ESTADO.escolhas[r.id] : ramoMaisBarato(possiveis);
+        var sel = possiveis.indexOf(ESTADO.escolhas[r.id]) >= 0 ? ESTADO.escolhas[r.id] : ramoMaisBarato(possiveis);
         var ops = possiveis.map(function (c) {
           var rotulo = RAMOS_MAP[c].nome + (r.id === 'anestesico' ? ' (' + ANESTESICO_RAMOS[c].join(', ') + ')' : '');
-          return '<option value="' + c + '"' + (c === atual ? ' selected' : '') + '>' + rotulo + '</option>';
+          return '<option value="' + c + '"' + (c === sel ? ' selected' : '') + '>' + rotulo + '</option>';
         }).join('');
-        return '<label class="escolha"><span>' + ing.qtd + '× ' + (ing.label ? ing.label.replace(/^\d+ /, '') : ing.opcoes ? 'à escolha' : 'qualquer cor') + '</span>' +
-          '<select data-escolha="' + r.id + '">' + ops + '</select></label>';
+        html.push('<div class="field-group"><label>' + ing.qtd + '× ' + (ing.label ? ing.label.replace(/^\d+ /, '') : ing.opcoes ? 'ramo à escolha' : 'ramo de qualquer cor') + '</label>' +
+          '<select data-escolha="' + r.id + '">' + ops + '</select></div>');
       });
-      var base = r.base || BASE_HERBAL[r.id];
-      if (base) partes.push('<span class="base">+ ' + receitaById(base).nome + '</span>');
-      else if (r.extraText) partes.push('<span class="base">' + r.extraText + '</span>');
       if (r.baseCategoria) {
         var ops = basesPossiveis(r.baseCategoria, ESTADO.nivelCurandeiro, ESTADO.arquetipoCurandeiro).map(function (b) {
           return '<option value="' + b.id + '"' + (ESTADO.bases[r.id] === b.id ? ' selected' : '') + '>' + b.nome + '</option>';
         }).join('');
-        partes.push('<label class="escolha"><span>+ ' + (r.baseCategoria === 'cura' ? 'poção de cura' : 'veneno') + '</span>' +
-          '<select data-base="' + r.id + '"><option value="">Escolha…</option>' + ops + '</select></label>');
+        html.push('<div class="field-group"><label>' + (r.baseCategoria === 'cura' ? 'Poção de cura usada como base' : 'Veneno usado como base') + '</label>' +
+          '<select data-base="' + r.id + '"><option value="">Escolha…</option>' + ops + '</select></div>');
       }
-      return partes.join(' ');
+      elEsc.innerHTML = html.join('');
+      elEscWrap.hidden = !html.length;
+      Array.prototype.forEach.call(elEsc.querySelectorAll('select'), function (s) { vestirSelect(s); });
     }
 
-    function custoHtml(r) {
-      var c = custoReceita(r.id, opcoesCalculo(r.id));
-      var partes = ['<span>Ramos ' + htmlMoeda(c.custoPo) + '</span>'];
-      if (r.preco) partes.push('<span>Vende por ' + htmlMoeda(r.preco) + '</span>');
-      else if (r.precoRegra) partes.push('<span>Vende por ' + r.precoRegra + '</span>');
-      else partes.push('<span class="fraco">Sem preço no livro</span>');
-      if (c.marromMax) partes.push('<span>Com marrom ' + htmlMoeda(c.custoComMarrom) + ' (' + c.marromMax + ' ramos)</span>');
-      if (c.baseIndefinida) partes.push('<span class="alerta">Escolha a base para somar o custo dela</span>');
-      if (c.cadeia.length > 1) partes.push('<span class="fraco">Cadeia: ' + c.cadeia.slice(1).map(function (id) { return receitaById(id).nome; }).join(' ← ') + '</span>');
-      return partes.join('');
+    function renderAtalhos() {
+      var ids = recentes.length ? recentes : disponiveis().slice(0, 4).map(function (r) { return r.id; });
+      elAtalhos.innerHTML = ids.map(function (id) {
+        return '<button type="button" class="btn-chip' + (id === atual ? ' active' : '') + '" data-pick="' + id + '">' + receitaById(id).nome + '</button>';
+      }).join('');
     }
 
-    function rotuloOrigem(r) {
-      if (r.arquetipo) return arquetipoById(r.arquetipo).nome;
-      return ehDoCurandeiro(r) ? 'Curandeiro' : r.categoria;
-    }
-
-    function renderReceitas() {
-      var termo = normalizeSearch(elBusca.value || '');
-      var lista = receitasDisponiveis(ESTADO.nivelCurandeiro, ESTADO.arquetipoCurandeiro).filter(function (r) {
-        if (ESTADO.filtro === 'curandeiro' && !ehDoCurandeiro(r)) return false;
-        if (ESTADO.filtro === 'gerais' && ehDoCurandeiro(r)) return false;
-        return !termo || normalizeSearch(r.nome + ' ' + r.efeito).indexOf(termo) >= 0;
+    function renderFiltro() {
+      Array.prototype.forEach.call(elFiltro.querySelectorAll('[data-filtro]'), function (b) {
+        var on = b.getAttribute('data-filtro') === ESTADO.filtro;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-checked', on ? 'true' : 'false');
       });
-      if (!lista.length) {
-        elReceitas.innerHTML = '<li class="vazio">Nenhuma receita com esse nome neste nível.</li>';
+    }
+
+    function propChip(k, v) {
+      return '<span class="prop-chip"><span class="p-k">' + k + '</span><span class="p-v">' + v + '</span></span>';
+    }
+
+    function bRow(label, valor, total) {
+      return '<div class="b-row' + (total ? ' b-final' : '') + '"><span class="b-label">' + label + '</span><span class="b-value">' + valor + '</span></div>';
+    }
+
+    function renderReceita() {
+      var r = atual && receitaById(atual);
+      var livre = r && receitasDisponiveis(ESTADO.nivelCurandeiro, ESTADO.arquetipoCurandeiro).indexOf(r) >= 0;
+      elAdd.disabled = elCriar.disabled = !r;
+      if (!r) {
+        elInfo.textContent = '';
+        elEscWrap.hidden = true;
+        elDetalhe.innerHTML = '<p class="mao-obra-note">Escolha uma receita na busca para ver os ramos e o efeito.</p>';
+        elCusto.innerHTML = htmlMoeda(0);
+        elVazio.textContent = 'Nenhuma receita escolhida.';
+        elVazio.hidden = false;
+        elVenda.textContent = '—';
+        elVendaSub.textContent = '';
+        elProps.innerHTML = '';
+        elConta.innerHTML = '';
+        elRecibo.hidden = true;
         return;
       }
-      elReceitas.innerHTML = lista.map(function (r) {
-        var meta = [rotuloOrigem(r)];
-        if (r.nivel > 1) meta.push(r.nivel + 'º nível');
-        if (r.kit === 'venenos') meta.push('Kit de Venenos');
-        meta.push(r.pagina ? 'p. ' + r.pagina : 'p. 149 e 150');
-        return '<li class="receita">' +
-          '<div class="rc-topo"><h3>' + r.nome + '</h3><span class="rc-meta">' + meta.join(' · ') + '</span></div>' +
-          '<div class="rc-ramos">' + ingredientesHtml(r) + '</div>' +
-          '<p class="rc-efeito">' + r.efeito + '</p>' +
-          '<div class="rc-rodape"><div class="rc-custo">' + custoHtml(r) + '</div>' +
-          '<button type="button" class="btn" data-add="' + r.id + '">Pôr na lista</button></div>' +
-          '</li>';
-      }).join('');
+      elVazio.hidden = true;
+      elRecibo.hidden = false;
+      var c = custoReceita(r.id, opcoesCalculo(r.id));
+      var mult = getEconomiaMult(ESTADO.regrasCasa);
+      var info = [rotuloOrigem(r), r.kit === 'venenos' ? 'Kit de Venenos' : 'Kit de Herbalismo', r.pagina ? 'p. ' + r.pagina : 'p. 149 e 150'];
+      if (!livre) info.unshift('Ainda bloqueada neste nível');
+      elInfo.textContent = info.join(' · ');
+      renderEscolhas(r);
+
+      // Painel da direita
+      elCusto.innerHTML = htmlMoeda(c.custoPo * qtd);
+      if (r.preco) { elVenda.innerHTML = htmlMoeda(r.preco * qtd); elVendaSub.textContent = qtd > 1 ? '(' + qtd + ' unidades)' : ''; }
+      else if (r.precoRegra) { elVenda.textContent = r.precoRegra; elVendaSub.textContent = ''; }
+      else { elVenda.textContent = 'sem preço no livro'; elVendaSub.textContent = ''; }
+      var props = [propChip('Ramos', c.totalRamos * qtd), propChip('Nível', r.nivel + 'º')];
+      if (r.tipo) props.push(propChip('Tipo', r.tipo));
+      if (r.cd) props.push(propChip('CD', r.cd));
+      if (c.marromMax) props.push(propChip('Com marrom', fmtMoeda(c.custoComMarrom * qtd)));
+      elProps.innerHTML = props.join('');
+
+      var linhas = Object.keys(c.ramos).map(function (cor) {
+        var n = c.ramos[cor] * qtd;
+        return bRow(n + '× ' + RAMOS_MAP[cor].nome + ' (' + fmtMoeda(RAMOS_MAP[cor].preco * mult) + ' cada)', fmtMoeda(n * RAMOS_MAP[cor].preco * mult));
+      });
+      if (c.cadeia.length > 1) linhas.push(bRow('Inclui a base', c.cadeia.slice(1).map(function (id) { return receitaById(id).nome; }).join(' ← ')));
+      if (c.marromMax) linhas.push(bRow('Trocando ' + c.marromMax * qtd + ' ramos pelo marrom', fmtMoeda(c.custoComMarrom * qtd)));
+      linhas.push(bRow('Total em ramos', fmtMoeda(c.custoPo * qtd), true));
+      elConta.innerHTML = linhas.join('') + (c.baseIndefinida ? '<p class="mao-obra-note">Escolha a base para somar o custo dela.</p>' : '');
+
+      // Detalhe abaixo do painel
+      var ing = r.ramos.map(function (x) {
+        if (x.id && x.id !== 'qualquer') return pill(x.id, x.qtd);
+        var cor = (x.opcoes || TODAS_CORES).indexOf(ESTADO.escolhas[r.id]) >= 0 ? ESTADO.escolhas[r.id] : ramoMaisBarato(x.opcoes || TODAS_CORES);
+        return pill(cor, x.qtd);
+      });
+      var base = r.base || BASE_HERBAL[r.id] || (r.baseCategoria && ESTADO.bases[r.id]);
+      if (base) ing.push('<span class="ramo-pill">+ ' + receitaById(base).nome + '</span>');
+      else if (r.extraText) ing.push('<span class="ramo-pill">' + r.extraText + '</span>');
+      elDetalhe.innerHTML = '<h3 class="vant-nome">' + r.nome + '</h3><div class="b-pills">' + ing.join('') + '</div><p class="vant-efeito">' + r.efeito + '</p>';
     }
 
     // Os campos do estoque são montados uma vez, para não perder o foco ao digitar
     RAMOS_DB.forEach(function (r) {
       var lb = document.createElement('label');
       lb.className = 'estoque-item';
-      lb.innerHTML = '<span class="ramo" data-cor="' + r.id + '"><i aria-hidden="true"></i>' + r.nome + '</span>' +
-        '<input type="number" min="0" max="99999" step="1" inputmode="numeric" data-estoque="' + r.id + '">';
+      lb.innerHTML = pill(r.id) + '<input type="number" min="0" max="99999" step="1" inputmode="numeric" data-estoque="' + r.id + '">';
       elEstoque.appendChild(lb);
     });
 
     function renderEstoque() {
+      var total = 0;
       Array.prototype.forEach.call(elEstoque.querySelectorAll('input'), function (inp) {
-        if (document.activeElement !== inp) inp.value = ESTADO.estoque[inp.getAttribute('data-estoque')];
+        var cor = inp.getAttribute('data-estoque');
+        total += ESTADO.estoque[cor];
+        if (document.activeElement !== inp) inp.value = ESTADO.estoque[cor];
       });
+      elEstoqueTotal.textContent = total ? total + ' ramos' : '';
     }
 
     function renderCompras() {
       if (!ESTADO.lista.length) {
-        elCompras.innerHTML = '<li class="vazio">Nada na lista. Use "Pôr na lista" numa receita.</li>';
+        elCompras.innerHTML = '<li class="mao-obra-note">Nada na lista. Escolha uma receita e use "Adicionar à lista".</li>';
         elTotal.innerHTML = '';
         return;
       }
       elCompras.innerHTML = ESTADO.lista.map(function (it, i) {
-        return '<li class="compra">' +
-          '<input type="number" min="1" max="999" step="1" inputmode="numeric" value="' + it.qtd + '" data-qtd="' + i + '" aria-label="Quantidade de ' + receitaById(it.id).nome + '">' +
-          '<span class="compra-nome">' + receitaById(it.id).nome + '</span>' +
-          '<button type="button" class="btn btn-sm" data-criar="' + i + '">Criar</button>' +
-          '<button type="button" class="btn btn-sm btn-x" data-rem="' + i + '" aria-label="Tirar ' + receitaById(it.id).nome + ' da lista">×</button>' +
+        var r = receitaById(it.id);
+        var c = custoReceita(it.id, opcoesCalculo(it.id));
+        return '<li class="lista-item">' +
+          '<button type="button" class="li-check" data-criar="' + i + '" aria-label="Criar ' + r.nome + ' com os ramos do estoque" title="Criar do estoque"></button>' +
+          '<div class="li-info"><span class="li-nome">' + r.nome + '</span>' +
+          '<span class="li-sub">' + c.totalRamos * it.qtd + ' ramos · ' + rotuloOrigem(r) + '</span>' +
+          '<span class="li-qty"><button type="button" class="li-qty-btn" data-menos="' + i + '" aria-label="Menos uma"' + (it.qtd <= 1 ? ' disabled' : '') + '>−</button>' +
+          '<span class="li-qty-val">' + it.qtd + '</span>' +
+          '<button type="button" class="li-qty-btn" data-mais="' + i + '" aria-label="Mais uma"' + (it.qtd >= 999 ? ' disabled' : '') + '>+</button></span></div>' +
+          '<div class="li-nums"><span class="li-valor">' + fmtMoeda(c.custoPo * it.qtd) + '</span></div>' +
+          '<button type="button" class="btn-remove" data-rem="' + i + '" aria-label="Tirar ' + r.nome + ' da lista">' + ICON_X + '</button>' +
           '</li>';
       }).join('');
       var l = listaCompras(ESTADO.lista, ESTADO.estoque, opcoesCalculo());
-      elTotal.innerHTML = '<table class="tabela"><thead><tr><th>Ramo</th><th>Precisa</th><th>Tem</th><th>Falta</th></tr></thead><tbody>' +
-        l.linhas.map(function (x) {
-          return '<tr' + (x.falta ? ' class="falta"' : '') + '><td>' + chip(x.cor) + '</td><td>' + x.precisa + '</td><td>' + x.tem + '</td><td>' + x.falta + '</td></tr>';
-        }).join('') + '</tbody></table>' +
-        '<p class="total">Para comprar o que falta: ' + (l.custoFalta ? htmlMoeda(l.custoFalta) : 'nada, o estoque cobre tudo') + '</p>' +
-        (l.custoFalta ? '<div class="botoes"><button type="button" class="btn btn-sm" id="b-comprar">Comprar o que falta</button></div>' : '') +
-        (l.baseIndefinida ? '<p class="alerta">Alguma receita da lista ainda está sem base escolhida.</p>' : '');
+      var faltam = l.linhas.filter(function (x) { return x.falta; });
+      elTotal.innerHTML = '<span class="lt-label">Para comprar o que falta</span><span class="lt-valor">' + fmtMoeda(l.custoFalta) + '</span>' +
+        '<span class="lt-horas">' + (faltam.length ? 'Falta: ' + faltam.map(function (x) { return x.falta + ' ' + RAMOS_MAP[x.cor].nome; }).join(', ') : 'O estoque cobre tudo.') + '</span>' +
+        (l.baseIndefinida ? '<span class="lt-horas">Alguma receita da lista ainda está sem base escolhida.</span>' : '');
     }
-
-    elTotal.addEventListener('click', function (ev) {
-      if (ev.target.id !== 'b-comprar') return;
-      var r = comprarFaltantes(ESTADO, opcoesCalculo());
-      if (!r.ok) {
-        avisar(r.motivo === 'saldo' ? 'A Carteira não tem ' + fmtMoeda(r.custo) + '. Lance uma entrada em "Carteira, backup e Ponte".' : 'Nada a comprar.');
-        return;
-      }
-      ESTADO.estoque = r.estoque;
-      ESTADO.carteira = r.carteira;
-      avisar('Comprados ' + r.comprados.map(function (x) { return x.falta + ' ' + RAMOS_MAP[x.cor].nome; }).join(', ') + ' por ' + fmtMoeda(r.custo) + '.');
-      salvarEstado();
-    });
 
     function renderMarrom() {
       var rm = ESTADO.ramoMarrom;
-      mAtivo.checked = rm.ativo;
+      mAtivo.setAttribute('aria-checked', rm.ativo ? 'true' : 'false');
+      mConfig.hidden = !rm.ativo;
       if (document.activeElement !== mPreco) mPreco.value = rm.preco;
-      mPreco.disabled = !rm.ativo;
-      Array.prototype.forEach.call(mTroca.querySelectorAll('input'), function (inp) {
-        inp.checked = rm.troca.indexOf(inp.value) >= 0;
-        inp.disabled = !rm.ativo;
-      });
-      mRaiz.textContent = rm.ativo && ESTADO.nivelCurandeiro < RAMO_MARROM.nivel
+      Array.prototype.forEach.call(mTroca.querySelectorAll('input'), function (inp) { inp.checked = rm.troca.indexOf(inp.value) >= 0; });
+      mRaiz.textContent = ESTADO.nivelCurandeiro < RAMO_MARROM.nivel
         ? 'Seu Curandeiro ainda não tem a Raiz; o desconto aparece a partir do 10º nível.' : '';
     }
 
@@ -171,9 +277,11 @@
       mTroca.appendChild(lb);
     });
 
-    function renderTudo() {
-      elFiltro.value = ESTADO.filtro;
-      renderReceitas();
+    function render() {
+      renderFiltro();
+      renderAtalhos();
+      combo._sync();
+      renderReceita();
       renderEstoque();
       renderCompras();
       renderMarrom();
@@ -182,10 +290,29 @@
     function avisar(txt) { elAviso.textContent = txt; }
 
     // Eventos
-    elBusca.addEventListener('input', renderReceitas);
-    elFiltro.addEventListener('change', function () { ESTADO.filtro = elFiltro.value; salvarEstado(); });
+    elAtalhos.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-pick]');
+      if (b) escolher(b.getAttribute('data-pick'));
+    });
+    elFiltro.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-filtro]');
+      if (!b) return;
+      ESTADO.filtro = b.getAttribute('data-filtro');
+      salvarEstado();
+    });
+    function mudarQtd(v) {
+      qtd = Math.max(1, Math.min(999, Math.floor(num(v, 1))));
+      elQtd.value = qtd;
+      renderReceita();
+    }
+    elQtd.addEventListener('change', function () { mudarQtd(elQtd.value); });
+    document.getElementById('b-qtd-presets').addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-qtd]');
+      if (b) mudarQtd(b.getAttribute('data-qtd'));
+    });
+    document.getElementById('b-limpar').addEventListener('click', function () { qtd = 1; elQtd.value = 1; escolher(null); });
 
-    elReceitas.addEventListener('change', function (ev) {
+    elEsc.addEventListener('change', function (ev) {
       var t = ev.target;
       if (t.hasAttribute('data-escolha')) ESTADO.escolhas[t.getAttribute('data-escolha')] = t.value;
       else if (t.hasAttribute('data-base')) {
@@ -195,14 +322,44 @@
       salvarEstado();
     });
 
-    elReceitas.addEventListener('click', function (ev) {
-      var b = ev.target.closest('[data-add]');
-      if (!b) return;
-      var id = b.getAttribute('data-add');
-      var it = ESTADO.lista.filter(function (x) { return x.id === id; })[0];
-      if (it) it.qtd = Math.min(999, it.qtd + 1);
-      else ESTADO.lista.push({ id: id, qtd: 1 });
-      avisar(receitaById(id).nome + ' entrou na lista.');
+    elAdd.addEventListener('click', function () {
+      if (!atual) return;
+      var it = ESTADO.lista.filter(function (x) { return x.id === atual; })[0];
+      if (it) it.qtd = Math.min(999, it.qtd + qtd);
+      else ESTADO.lista.push({ id: atual, qtd: qtd });
+      avisar(qtd + '× ' + receitaById(atual).nome + ' entrou na lista.');
+      salvarEstado();
+    });
+
+    function criar(item, depois) {
+      var nome = receitaById(item.id).nome;
+      if (ramosDaReceita(item.id, opcoesCalculo(item.id)).baseIndefinida) { avisar('Escolha a base de ' + nome + ' antes de criar.'); return; }
+      var res = criarDoEstoque(ESTADO.estoque, item, opcoesCalculo());
+      if (!res.ok) {
+        avisar('Faltam ramos para ' + nome + ': ' + res.faltando.map(function (f) { return f.falta + ' ' + RAMOS_MAP[f.cor].nome; }).join(', ') + '.');
+        return;
+      }
+      ESTADO.estoque = res.estoque;
+      if (depois) depois();
+      avisar(item.qtd + '× ' + nome + ' criado. Os ramos saíram do estoque.');
+      salvarEstado();
+    }
+    elCriar.addEventListener('click', function () { if (atual) criar({ id: atual, qtd: qtd }); });
+
+    document.getElementById('b-comprar').addEventListener('click', function () {
+      var r = comprarFaltantes(ESTADO, opcoesCalculo());
+      if (!r.ok) {
+        avisar(r.motivo === 'saldo' ? 'A Carteira não tem ' + fmtMoeda(r.custo) + '. Lance uma entrada na Ficha.' : 'Nada a comprar.');
+        return;
+      }
+      ESTADO.estoque = r.estoque;
+      ESTADO.carteira = r.carteira;
+      avisar('Comprados ' + r.comprados.map(function (x) { return x.falta + ' ' + RAMOS_MAP[x.cor].nome; }).join(', ') + ' por ' + fmtMoeda(r.custo) + '.');
+      salvarEstado();
+    });
+    document.getElementById('b-limpar-lista').addEventListener('click', function () {
+      if (!ESTADO.lista.length) return;
+      ESTADO.lista = [];
       salvarEstado();
     });
 
@@ -214,42 +371,24 @@
       salvarEstado();
     });
 
-    elCompras.addEventListener('change', function (ev) {
-      var i = ev.target.getAttribute('data-qtd');
-      if (i == null || !ESTADO.lista[i]) return;
-      ESTADO.lista[i].qtd = Math.max(1, Math.min(999, Math.floor(num(ev.target.value, 1))));
-      salvarEstado();
-    });
-
     elCompras.addEventListener('click', function (ev) {
-      var rem = ev.target.closest('[data-rem]');
-      var criar = ev.target.closest('[data-criar]');
-      if (rem) {
-        ESTADO.lista.splice(+rem.getAttribute('data-rem'), 1);
+      var b = ev.target.closest('button');
+      if (!b) return;
+      var i;
+      if (b.hasAttribute('data-rem')) { ESTADO.lista.splice(+b.getAttribute('data-rem'), 1); salvarEstado(); return; }
+      if (b.hasAttribute('data-mais') || b.hasAttribute('data-menos')) {
+        i = +(b.getAttribute('data-mais') || b.getAttribute('data-menos'));
+        ESTADO.lista[i].qtd = Math.max(1, Math.min(999, ESTADO.lista[i].qtd + (b.hasAttribute('data-mais') ? 1 : -1)));
         salvarEstado();
         return;
       }
-      if (!criar) return;
-      var i = +criar.getAttribute('data-criar');
-      var it = ESTADO.lista[i];
-      if (!it) return;
-      var nome = receitaById(it.id).nome;
-      if (ramosDaReceita(it.id, opcoesCalculo(it.id)).baseIndefinida) {
-        avisar('Escolha a base de ' + nome + ' antes de criar.');
-        return;
+      if (b.hasAttribute('data-criar')) {
+        i = +b.getAttribute('data-criar');
+        if (ESTADO.lista[i]) criar(ESTADO.lista[i], function () { ESTADO.lista.splice(i, 1); });
       }
-      var res = criarDoEstoque(ESTADO.estoque, it, opcoesCalculo());
-      if (!res.ok) {
-        avisar('Faltam ramos para ' + nome + ': ' + res.faltando.map(function (f) { return f.falta + ' ' + RAMOS_MAP[f.cor].nome; }).join(', ') + '.');
-        return;
-      }
-      ESTADO.estoque = res.estoque;
-      ESTADO.lista.splice(i, 1);
-      avisar(it.qtd + '× ' + nome + ' criado. Os ramos saíram do estoque.');
-      salvarEstado();
     });
 
-    mAtivo.addEventListener('change', function () { ESTADO.ramoMarrom.ativo = mAtivo.checked; salvarEstado(); });
+    mAtivo.addEventListener('click', function () { ESTADO.ramoMarrom.ativo = !ESTADO.ramoMarrom.ativo; salvarEstado(); });
     mPreco.addEventListener('change', function () {
       ESTADO.ramoMarrom = sanitizarRamoMarrom(Object.assign({}, ESTADO.ramoMarrom, { preco: mPreco.value }));
       salvarEstado();
@@ -261,10 +400,10 @@
     });
 
     // Hemograma: tabela fixa
-    document.getElementById('b-hemograma').innerHTML = '<tbody>' + HEMOGRAMA_ANALISES.map(function (h) {
-      return '<tr><td>' + chip(h.ramo, 1) + '</td><td>' + h.revela + '</td></tr>';
-    }).join('') + '</tbody>';
+    document.getElementById('b-hemograma').innerHTML = HEMOGRAMA_ANALISES.map(function (h) {
+      return bRow(pill(h.ramo, 1), h.revela);
+    }).join('');
 
-    aoMudarEstado(renderTudo);
-    renderTudo();
+    aoMudarEstado(render);
+    render();
   })();

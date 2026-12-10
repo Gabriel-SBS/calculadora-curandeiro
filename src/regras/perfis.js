@@ -71,3 +71,21 @@
     });
     return { dados: { ativo: dados.ativo, perfis: perfis }, entraram: entraram, sobraram: novos.length - entraram };
   }
+
+  // O que o site da Bancada recebe no Modo Embutido (bancada:pronto e bancada:resumo)
+  function resumoBancada(e) {
+    var arq = arquetipoById(e.arquetipoCurandeiro);
+    var ramos = Object.keys(e.estoque).reduce(function (t, c) { return t + e.estoque[c]; }, 0);
+    var resumo = (e.nomePersonagem ? e.nomePersonagem + ', Curandeiro ' : 'Curandeiro de nível ') + e.nivelCurandeiro + (arq ? ' (' + arq.nome + ')' : '') +
+      ': ' + fmtMoeda(totalPcCarteira(e.carteira) / 100 || 0) + ', ' + ramos + ' ramos' +
+      (e.nivelCurandeiro < MAO_FIRME_NIVEL ? ', kit com ' + e.kitUsos + ' usos' : '') + '.';
+    return {
+      personagem: e.nomePersonagem || 'Curandeiro',
+      nivel: e.nivelCurandeiro,
+      arquetipo: e.arquetipoCurandeiro || '',
+      ouroPo: totalPcCarteira(e.carteira) / 100,
+      kitUsos: e.kitUsos,
+      ramos: ramos,
+      resumoMestre: resumo
+    };
+  }

@@ -7,215 +7,404 @@
   try {
     var tema = localStorage.getItem(document.documentElement.getAttribute('data-tema-key') || 'tema');
     if (tema === 'light' || tema === 'dark') document.documentElement.setAttribute('data-theme', tema);
+    var aba = localStorage.getItem('curandeiro-aba');
+    if (aba === 'botica' || aba === 'enfermaria' || aba === 'doutorado') document.documentElement.setAttribute('data-oficina', aba);
   } catch (e) {}
 </script>
 <title>Enfermaria do Curandeiro · Segredos do Multiverso</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f4efe6">
+<meta name="theme-color" content="#1f7a5a">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Work+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* {{STYLES}} */
 </style>
 </head>
 <body>
+<div class="forge-glow" aria-hidden="true"></div>
 <div class="page">
   <header class="hero">
-    <div>
+    <div class="hero-text">
       <p class="hero-kicker">Segredos do Multiverso</p>
-      <h1>Enfermaria do Curandeiro</h1>
-      <p class="hero-sub">Guia de Xyleff Sualky para Coisas Impensáveis, p. 43 a 56</p>
+      <div class="hero-title-row">
+        <span class="hero-mark" aria-hidden="true">
+          <svg class="mark-ico mark-botica" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11h17a8.5 8.5 0 0 1-17 0z"/><path d="M9 19.2 8 21h8l-1-1.8"/><path d="M13.5 11 19 3.5"/></svg>
+          <svg class="mark-ico mark-enfermaria" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M12 10.5v6M9 13.5h6"/></svg>
+          <svg class="mark-ico mark-doutorado" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7.4 15h9.2"/></svg>
+        </span>
+        <h1 id="hero-title">Enfermaria do Curandeiro</h1>
+        <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
+          <span class="nov-dot" aria-hidden="true"></span>
+          <span>Novidades</span>
+          <span class="nov-btn-ver" id="novidades-ver">v1.0</span>
+        </button>
+      </div>
+      <p class="sub" id="hero-sub">Receitas da Botica, tratamentos e o Doutorado em Medicina do Guia de Xyleff Sualky (p. 43–56).</p>
     </div>
-    <button type="button" class="theme-btn" id="theme-btn" aria-label="Mudar para tema noturno" title="Mudar para tema noturno">
-      <svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-      <svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg>
-    </button>
+    <div class="view-bar" role="group" aria-label="Exibição">
+      <button type="button" class="theme-btn" id="theme-btn" aria-label="Mudar para tema noturno" title="Mudar para tema noturno">
+        <svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg>
+      </button>
+    </div>
   </header>
 
-  <section class="ficha" aria-label="Personagem">
-    <label class="campo">Personagem
-      <select id="f-perfil"></select>
-    </label>
-    <label class="campo">Nome
-      <input type="text" id="f-nome" maxlength="40" autocomplete="off" placeholder="Sem nome">
-    </label>
-    <div class="botoes ficha-botoes">
-      <button type="button" class="btn btn-sm" id="f-novo">Novo</button>
-      <button type="button" class="btn btn-sm btn-x" id="f-excluir">Excluir</button>
+  <nav class="oficina-nav" aria-label="Abas do Curandeiro">
+    <div class="segmented seg-3 oficina-tabs" id="abas" role="tablist" aria-label="Escolha a aba">
+      <button type="button" class="seg-btn active" id="tab-botica" data-aba="botica" role="tab" aria-selected="true" aria-controls="painel-botica">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11h17a8.5 8.5 0 0 1-17 0z"/><path d="M13.5 11 19 3.5"/></svg>
+        <span>Botica</span>
+      </button>
+      <button type="button" class="seg-btn" id="tab-enfermaria" data-aba="enfermaria" role="tab" aria-selected="false" aria-controls="painel-enfermaria" tabindex="-1">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M12 10.5v6M9 13.5h6"/></svg>
+        <span>Enfermaria</span>
+      </button>
+      <button type="button" class="seg-btn" id="tab-doutorado" data-aba="doutorado" role="tab" aria-selected="false" aria-controls="painel-doutorado" tabindex="-1">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/></svg>
+        <span>Doutorado</span>
+      </button>
     </div>
-    <label class="campo">Nível
-      <select id="f-nivel"></select>
-    </label>
-    <label class="campo">Doutorado em Medicina
-      <select id="f-arquetipo"></select>
-    </label>
-    <p class="ficha-bp" id="f-bp"></p>
-    <a href="#dados" class="ficha-carteira" id="f-carteira"></a>
-  </section>
-
-  <nav class="segmented" id="abas" role="tablist" aria-label="Abas da Enfermaria">
-    <button type="button" role="tab" id="tab-botica" data-aba="botica" aria-controls="painel-botica" aria-selected="true">Botica</button>
-    <button type="button" role="tab" id="tab-enfermaria" data-aba="enfermaria" aria-controls="painel-enfermaria" aria-selected="false" tabindex="-1">Enfermaria</button>
-    <button type="button" role="tab" id="tab-doutorado" data-aba="doutorado" aria-controls="painel-doutorado" aria-selected="false" tabindex="-1">Doutorado</button>
   </nav>
 
-  <main>
-    <section class="painel" id="painel-botica" role="tabpanel" aria-labelledby="tab-botica">
-      <div class="botica">
-        <div class="botica-receitas">
-          <div class="filtros">
-            <label class="campo campo-busca">Buscar receita
-              <input type="search" id="b-busca" autocomplete="off" placeholder="Nome ou efeito">
-            </label>
-            <label class="campo">Mostrar
-              <select id="b-filtro">
-                <option value="todas">Todas</option>
-                <option value="curandeiro">Só do Curandeiro</option>
-                <option value="gerais">Herbalismo geral</option>
-              </select>
-            </label>
-          </div>
-          <ul class="receitas" id="b-receitas"></ul>
-        </div>
+  <section class="coz-quick-perfil" id="ficha-barra" aria-label="Personagem">
+    <div class="perfil-sel" id="f-perfil-wrap">
+      <button type="button" class="pers-pill-btn" id="pers-btn" title="Trocar de personagem">
+        <span class="pers-dot" id="f-dot" aria-hidden="true">C</span>
+        <span class="pers-pill-txt">
+          <span class="pers-pill-nome" id="pers-btn-nome">Curandeiro</span>
+          <span class="pers-pill-meta" id="pers-btn-meta">Nv 1</span>
+        </span>
+        <svg class="pers-pill-seta" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <label class="sr-only" for="f-perfil">Personagem</label>
+      <select id="f-perfil"></select>
+    </div>
+    <div class="coz-qp-item">
+      <label for="f-nivel">Nível</label>
+      <select id="f-nivel"></select>
+    </div>
+    <div class="coz-qp-item coz-qp-arq">
+      <label for="f-arquetipo">Doutorado</label>
+      <select id="f-arquetipo"></select>
+    </div>
+    <span class="coz-qp-bp" id="f-bp">BP +2</span>
+    <button type="button" class="btn-ghost coz-bar-btn" id="e-curto" title="Zera os limites por descanso curto">Descanso curto</button>
+    <button type="button" class="btn-ghost coz-bar-btn" id="e-longo" title="Zera os limites diários e de descanso; vale como um dia novo">Descanso longo (+1d)</button>
+    <button type="button" class="btn-ghost btn-strong coz-bar-btn" id="ficha-btn" title="Ficha: personagem, Carteira, backup e Ponte">Ficha <span class="ficha-btn-ouro" id="f-carteira">0 PO</span></button>
+    <span class="coz-qp-hint" id="f-dica"></span>
+  </section>
 
-        <aside class="botica-lado">
-          <section class="bloco">
-            <h2>Estoque de ramos</h2>
-            <div class="estoque" id="b-estoque"></div>
-          </section>
-          <section class="bloco">
-            <h2>Lista de compras</h2>
-            <ul class="compras" id="b-compras"></ul>
-            <div id="b-compras-total"></div>
-            <p class="aviso" id="b-aviso" role="status" aria-live="polite"></p>
-          </section>
-          <details class="bloco">
-            <summary>Hemograma Completo <span class="pag">p. 47</span></summary>
-            <p class="nota">1 minuto, 1 gota de sangue e 1 ramo da cor da análise.</p>
-            <table class="tabela" id="b-hemograma"></table>
-          </details>
-          <details class="bloco" id="b-marrom">
-            <summary>Regra da Casa: ramo marrom <span class="pag">p. 48</span></summary>
-            <p class="nota">A Raiz (nível 10) traz um ramo marrom a cada forrageio. Quanto ele vale e quais cores troca fica a critério da mesa. Ligado sem mudar nada, segue o livro: 1 PO e troca qualquer cor.</p>
-            <label class="check"><input type="checkbox" id="m-ativo"> Usar o ramo marrom</label>
-            <label class="campo">Preço do ramo marrom (PO)
+  <main class="conteudo" id="conteudo">
+
+  <!-- Aba 1: Botica -->
+  <section class="panel" id="painel-botica" data-oficina-panel="botica" role="tabpanel" aria-labelledby="tab-botica">
+    <section class="form-section" aria-labelledby="b-sec-receita">
+      <header class="section-head">
+        <div>
+          <h2 id="b-sec-receita">Receita</h2>
+          <p>Escolha uma receita do Curandeiro ou do Herbalismo geral</p>
+        </div>
+        <button type="button" class="btn-reset section-action" id="b-limpar">limpar receita</button>
+      </header>
+      <div class="field-group">
+        <span class="label" id="b-combo-label">Receita do Guia</span>
+        <div class="lucro-presets" id="b-atalhos" role="group" aria-label="Receitas frequentes"></div>
+        <div id="b-combo-wrap"></div>
+        <p class="equip-info" id="b-info"></p>
+      </div>
+      <div class="field-group">
+        <span class="label" id="b-filtro-label">Buscar entre</span>
+        <div class="segmented seg-3" id="b-filtro" role="radiogroup" aria-labelledby="b-filtro-label">
+          <button type="button" class="seg-btn" data-filtro="todas" role="radio" aria-checked="true">Todas</button>
+          <button type="button" class="seg-btn" data-filtro="curandeiro" role="radio" aria-checked="false">Do Curandeiro</button>
+          <button type="button" class="seg-btn" data-filtro="gerais" role="radio" aria-checked="false">Herbalismo geral</button>
+        </div>
+      </div>
+      <div class="field-group">
+        <label for="b-qtd">Quantidade</label>
+        <input id="b-qtd" type="number" min="1" max="999" step="1" value="1" inputmode="numeric">
+        <div class="lucro-presets" id="b-qtd-presets" role="group" aria-label="Atalhos de quantidade">
+          <button type="button" class="btn-chip" data-qtd="1">1</button>
+          <button type="button" class="btn-chip" data-qtd="3">3</button>
+          <button type="button" class="btn-chip" data-qtd="5">5</button>
+          <button type="button" class="btn-chip" data-qtd="10">10</button>
+        </div>
+      </div>
+      <div class="field-group" id="b-escolhas-wrap" hidden>
+        <span class="label">Escolhas da receita</span>
+        <div class="b-escolhas" id="b-escolhas"></div>
+      </div>
+    </section>
+
+    <section class="form-section" aria-labelledby="b-sec-casa">
+      <header class="section-head">
+        <div>
+          <h2 id="b-sec-casa">Regras da Casa</h2>
+          <p>O ramo marrom da Raiz (p. 48) fica a critério da mesa</p>
+        </div>
+      </header>
+      <div class="settings-list">
+        <div class="setting">
+          <div class="toggle-row">
+            <div class="toggle-label">
+              <span class="t-name">Usar o ramo marrom</span>
+              <span class="t-sub">A Raiz (nível 10) traz um ramo marrom a cada forrageio. Ligado sem mudar nada, segue o livro: 1 PO e troca qualquer cor.</span>
+            </div>
+            <button type="button" class="switch" id="m-ativo" role="switch" aria-checked="false" aria-label="Usar o ramo marrom"><span class="knob"></span></button>
+          </div>
+          <div class="setting-sub" id="m-config">
+            <div class="field-group">
+              <label for="m-preco">Preço do ramo marrom (PO)</label>
               <input type="number" id="m-preco" min="0" max="1000" step="1" inputmode="numeric">
-            </label>
+            </div>
             <fieldset class="m-troca">
               <legend>Cores que ele pode trocar</legend>
               <div id="m-troca"></div>
             </fieldset>
-            <p class="nota" id="m-raiz"></p>
-          </details>
-        </aside>
-      </div>
-    </section>
-    <section class="painel" id="painel-enfermaria" role="tabpanel" aria-labelledby="tab-enfermaria" hidden>
-      <div class="botica">
-        <div class="botica-receitas">
-          <div class="filtros">
-            <label class="campo">Paciente
-              <select id="e-paciente"></select>
-            </label>
-            <p class="nota e-paciente-nota">Os limites "por criatura" contam para o paciente escolhido.</p>
+            <p class="field-hint" id="m-raiz"></p>
           </div>
-          <ul class="receitas" id="e-habilidades"></ul>
-          <p class="aviso" id="e-aviso" role="status" aria-live="polite"></p>
         </div>
-
-        <aside class="botica-lado">
-          <section class="bloco">
-            <h2>Kit de Primeiros Socorros</h2>
-            <div id="e-kit"></div>
-          </section>
-          <section class="bloco">
-            <h2>Descansos</h2>
-            <p class="nota">Zeram os limites de uso. O longo vale como um dia novo.</p>
-            <div class="botoes">
-              <button type="button" class="btn" id="e-curto">Descanso curto</button>
-              <button type="button" class="btn" id="e-longo">Descanso longo</button>
-            </div>
-          </section>
-          <section class="bloco">
-            <h2>Pacientes</h2>
-            <form class="linha" id="e-novo-paciente">
-              <label class="campo campo-busca">Nome do aliado ou criatura
-                <input type="text" id="e-nome-paciente" maxlength="40" autocomplete="off">
-              </label>
-              <button type="submit" class="btn">Adicionar</button>
-            </form>
-            <ul class="compras" id="e-pacientes"></ul>
-          </section>
-          <section class="bloco" id="e-consulta-bloco">
-            <h2>Consulta Grátis <span class="pag">p. 47</span></h2>
-            <div id="e-consulta"></div>
-          </section>
-          <section class="bloco">
-            <h2>Trabalho Honesto <span class="pag">p. 47</span></h2>
-            <div id="e-trabalho"></div>
-          </section>
-        </aside>
       </div>
     </section>
-    <section class="painel" id="painel-doutorado" role="tabpanel" aria-labelledby="tab-doutorado" hidden>
+  </section>
+
+  <section class="vantagens" id="b-detalhe-section" data-oficina-panel="botica">
+    <h2 class="vantagens-title">Ingredientes e efeito da receita</h2>
+    <div id="b-detalhe"></div>
+  </section>
+
+  <section class="lista" id="b-lista-section" data-oficina-panel="botica" aria-labelledby="b-lista-title">
+    <div class="lista-head">
+      <div class="lista-title-wrap">
+        <h2 class="lista-title" id="b-lista-title">Lista de compras</h2>
+        <span class="mao-obra-note" style="margin:0">Receitas para preparar; criar desconta os ramos do estoque</span>
+      </div>
+      <div class="lista-actions">
+        <button type="button" class="btn-ghost" id="b-comprar">Comprar o que falta</button>
+        <button type="button" class="btn-reset" id="b-limpar-lista">limpar</button>
+      </div>
+    </div>
+    <ul class="lista-items" id="b-compras"></ul>
+    <div class="lista-total" id="b-compras-total"></div>
+  </section>
+
+  <details class="magicos" id="b-estoque-details" data-oficina-panel="botica">
+    <summary class="magicos-summary">Ramos <span class="magicos-sub">(estoque dos 8 ramos · p. 148)</span> <span class="mods-total" id="b-estoque-total"></span></summary>
+    <div class="magicos-body">
+      <div class="estoque" id="b-estoque"></div>
+    </div>
+  </details>
+
+  <details class="magicos" data-oficina-panel="botica">
+    <summary class="magicos-summary">Hemograma Completo <span class="magicos-sub">(1 minuto, 1 gota de sangue e 1 ramo da cor da análise · p. 47)</span></summary>
+    <div class="magicos-body">
+      <div class="breakdown" id="b-hemograma"></div>
+    </div>
+  </details>
+
+  <!-- Aba 2: Enfermaria -->
+  <section class="panel" id="painel-enfermaria" data-oficina-panel="enfermaria" role="tabpanel" aria-labelledby="tab-enfermaria" hidden>
+    <section class="form-section" aria-labelledby="e-sec-trat">
+      <header class="section-head">
+        <div>
+          <h2 id="e-sec-trat">Tratamento</h2>
+          <p>Escolha uma habilidade do Curandeiro e o paciente</p>
+        </div>
+      </header>
+      <div class="field-group">
+        <span class="label" id="e-combo-label">Habilidade</span>
+        <div class="lucro-presets" id="e-atalhos" role="group" aria-label="Habilidades frequentes"></div>
+        <div id="e-combo-wrap"></div>
+        <p class="equip-info" id="e-info"></p>
+      </div>
+      <div class="field-group">
+        <label for="e-paciente">Paciente</label>
+        <select id="e-paciente"></select>
+        <p class="field-hint">Os limites "por criatura" contam para o paciente escolhido.</p>
+      </div>
+    </section>
+    <section class="form-section" aria-labelledby="e-sec-pac">
+      <header class="section-head">
+        <div>
+          <h2 id="e-sec-pac">Pacientes</h2>
+          <p>Aliados e criaturas que você trata ou examina</p>
+        </div>
+      </header>
+      <form class="input-acao" id="e-novo-paciente">
+        <label class="sr-only" for="e-nome-paciente">Nome do aliado ou criatura</label>
+        <input type="text" id="e-nome-paciente" maxlength="40" autocomplete="off" placeholder="Nome do aliado ou criatura">
+        <button type="submit" class="btn-ghost">Adicionar</button>
+      </form>
+      <ul class="lista-items" id="e-pacientes"></ul>
+    </section>
+  </section>
+
+  <section class="vantagens" id="e-detalhe-section" data-oficina-panel="enfermaria" hidden>
+    <h2 class="vantagens-title">Efeito do tratamento</h2>
+    <div id="e-detalhe"></div>
+  </section>
+
+  <details class="magicos" id="e-consulta-bloco" data-oficina-panel="enfermaria" hidden>
+    <summary class="magicos-summary">Consulta Grátis <span class="magicos-sub">(palpite os PV de uma criatura · 4º nível · p. 47)</span></summary>
+    <div class="magicos-body" id="e-consulta"></div>
+  </details>
+
+  <details class="magicos" data-oficina-panel="enfermaria" hidden>
+    <summary class="magicos-summary">Trabalho Honesto <span class="magicos-sub">(8 horas numa vila ou cidade · p. 47)</span></summary>
+    <div class="magicos-body" id="e-trabalho"></div>
+  </details>
+
+  <!-- Aba 3: Doutorado -->
+  <section class="panel" id="painel-doutorado" data-oficina-panel="doutorado" role="tabpanel" aria-labelledby="tab-doutorado" hidden>
+    <section class="form-section" aria-labelledby="d-titulo">
+      <header class="section-head">
+        <div>
+          <h2 id="d-titulo">Doutorado em Medicina</h2>
+          <p id="d-sub"></p>
+        </div>
+      </header>
       <div id="d-painel"></div>
       <p class="aviso" id="d-aviso" role="status" aria-live="polite"></p>
     </section>
+  </section>
+
+  <div class="d-gavetas" id="d-gavetas" data-oficina-panel="doutorado" hidden></div>
+
+  <aside class="side" id="side">
+    <section class="result" id="b-result" data-oficina-panel="botica">
+      <div class="kpi-main">
+        <h2 class="result-label">Custo dos ramos</h2>
+        <p class="result-value" id="b-custo">0</p>
+      </div>
+      <p class="result-empty" id="b-vazio"></p>
+      <div class="kpi-time">
+        <span class="kpi-time-label">Vende por</span>
+        <span class="kpi-time-value"><span id="b-venda">—</span> <span id="b-venda-sub"></span></span>
+      </div>
+      <div class="result-props" id="b-props"></div>
+      <div class="result-actions">
+        <button type="button" class="btn-ghost btn-strong" id="b-add"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg> Adicionar à lista</button>
+        <button type="button" class="btn-ghost" id="b-criar">Criar do estoque</button>
+      </div>
+      <p class="aviso" id="b-aviso" role="status" aria-live="polite"></p>
+      <div class="receipt">
+        <h3 class="receipt-title">A conta</h3>
+        <div class="breakdown" id="b-conta"></div>
+      </div>
+    </section>
+
+    <section class="result" id="e-result" data-oficina-panel="enfermaria" hidden>
+      <div class="kpi-main">
+        <h2 class="result-label">Kit de Primeiros Socorros</h2>
+        <p class="result-value" id="e-kit-num">10</p>
+      </div>
+      <p class="mao-obra-note" id="e-kit-nota"></p>
+      <div class="kpi-time">
+        <span class="kpi-time-label" id="e-cura-label">Cura</span>
+        <span class="kpi-time-value"><strong id="e-cura">—</strong> <span id="e-cura-sub"></span></span>
+      </div>
+      <div class="result-props" id="e-props"></div>
+      <div class="result-actions">
+        <button type="button" class="btn-ghost btn-strong" id="e-usar">Usar</button>
+        <button type="button" class="btn-ghost" id="e-gastar">Gastar 1 do kit</button>
+        <button type="button" class="btn-ghost" id="e-repor">Kit novo</button>
+      </div>
+      <p class="aviso" id="e-aviso" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="result" id="d-lado" data-oficina-panel="doutorado" hidden></section>
+  </aside>
+
   </main>
 
-  <details class="bloco dados" id="dados">
-    <summary>Carteira, backup e Ponte</summary>
-    <div class="dados-grid">
-      <section>
-        <h2>Carteira</h2>
-        <p class="total" id="x-saldo"></p>
-        <form id="x-lancar">
-          <div class="linha">
-            <label class="campo">Valor
-              <input type="number" id="x-valor" min="0" step="0.01" inputmode="decimal" required>
-            </label>
-            <label class="campo">Moeda
-              <select id="x-moeda"><option value="po">PO</option><option value="pp">PP</option><option value="pc">PC</option></select>
-            </label>
+  <details class="magicos" id="dados">
+    <summary class="magicos-summary">Ficha do Curandeiro <span class="magicos-sub">(personagem, Carteira, backup e Ponte)</span></summary>
+    <div class="magicos-body">
+      <div class="dados-grid">
+        <section class="magicos-block">
+          <h3 class="vantagens-title">Personagem</h3>
+          <div class="field-group">
+            <label for="f-nome">Nome</label>
+            <input type="text" id="f-nome" maxlength="40" autocomplete="off" placeholder="Sem nome">
           </div>
-          <label class="campo">Motivo
-            <input type="text" id="x-motivo" maxlength="80" autocomplete="off" placeholder="Ex.: venda de 2 Poções do Fôlego">
-          </label>
-          <div class="botoes">
-            <button type="submit" class="btn btn-sm" data-sinal="1">Entrada</button>
-            <button type="submit" class="btn btn-sm btn-x" data-sinal="-1">Saída</button>
+          <div class="result-actions">
+            <button type="button" class="btn-ghost" id="f-novo">Novo personagem</button>
+            <button type="button" class="btn-ghost" id="f-excluir">Excluir este</button>
           </div>
-        </form>
-        <ul class="compras" id="x-hist"></ul>
-      </section>
-      <section>
-        <h2>Backup</h2>
-        <p class="nota">Um arquivo .json com todos os personagens deste navegador. Importar só acrescenta personagens; nada é apagado.</p>
-        <div class="botoes">
-          <button type="button" class="btn btn-sm" id="x-exportar">Baixar backup</button>
-          <label class="btn btn-sm btn-arquivo">Importar backup<input type="file" id="x-importar" accept=".json,application/json" hidden></label>
-        </div>
-      </section>
-      <section>
-        <h2>Ponte com a Oficina e a Cozinha</h2>
-        <p class="nota">Leva a Carteira, os 8 ramos e o multiplicador de economia do personagem ativo para o Forjador ou o Cozinheiro, e traz de lá.</p>
-        <div class="botoes">
-          <button type="button" class="btn btn-sm" id="x-ponte-exportar">Baixar pacote</button>
-          <label class="btn btn-sm btn-arquivo">Importar pacote<input type="file" id="x-ponte-importar" accept=".json,application/json" hidden></label>
-        </div>
-        <fieldset class="m-troca">
-          <legend>Ao importar</legend>
-          <label class="check"><input type="radio" name="x-modo" value="merge" checked> Somar ao que já tenho</label>
-          <label class="check"><input type="radio" name="x-modo" value="replace"> Substituir pelo do pacote</label>
-        </fieldset>
-      </section>
+        </section>
+        <section class="magicos-block">
+          <h3 class="vantagens-title">Carteira</h3>
+          <p class="x-saldo" id="x-saldo"></p>
+          <form id="x-lancar">
+            <div class="field-group">
+              <label for="x-valor">Valor</label>
+              <div class="input-moeda">
+                <input type="number" id="x-valor" min="0" step="0.01" inputmode="decimal" required>
+                <select id="x-moeda" aria-label="Moeda"><option value="po">PO</option><option value="pp">PP</option><option value="pc">PC</option></select>
+              </div>
+            </div>
+            <div class="field-group">
+              <label for="x-motivo">Motivo</label>
+              <input type="text" id="x-motivo" maxlength="80" autocomplete="off" placeholder="Ex.: venda de 2 Poções do Fôlego">
+            </div>
+            <div class="result-actions">
+              <button type="submit" class="btn-ghost btn-strong" data-sinal="1">Entrada</button>
+              <button type="submit" class="btn-ghost" data-sinal="-1">Saída</button>
+            </div>
+          </form>
+          <ul class="lista-items" id="x-hist"></ul>
+        </section>
+        <section class="magicos-block">
+          <h3 class="vantagens-title">Backup</h3>
+          <p class="mao-obra-note">Um arquivo .json com todos os personagens deste navegador. Importar só acrescenta personagens; nada é apagado.</p>
+          <div class="result-actions">
+            <button type="button" class="btn-ghost" id="x-exportar">Baixar backup</button>
+            <label class="btn-ghost">Importar backup<input type="file" id="x-importar" accept=".json,application/json" hidden></label>
+          </div>
+          <h3 class="vantagens-title">Ponte com a Oficina e a Cozinha</h3>
+          <p class="mao-obra-note">Leva a Carteira, os 8 ramos e o multiplicador de economia do personagem ativo para o Forjador ou o Cozinheiro, e traz de lá.</p>
+          <div class="result-actions">
+            <button type="button" class="btn-ghost" id="x-ponte-exportar">Baixar pacote</button>
+            <label class="btn-ghost">Importar pacote<input type="file" id="x-ponte-importar" accept=".json,application/json" hidden></label>
+          </div>
+          <fieldset class="m-troca">
+            <legend>Ao importar</legend>
+            <label class="check"><input type="radio" name="x-modo" value="merge" checked> Somar ao que já tenho</label>
+            <label class="check"><input type="radio" name="x-modo" value="replace"> Substituir pelo do pacote</label>
+          </fieldset>
+        </section>
+      </div>
+      <p class="aviso" id="x-aviso" role="status" aria-live="polite"></p>
     </div>
-    <p class="aviso" id="x-aviso" role="status" aria-live="polite"></p>
   </details>
 
-  <footer class="rodape">
-    Conteúdo de fã, não oficial. <em>Dungeons &amp; Dragons</em> é marca da Wizards of the Coast. A classe O Curandeiro é do <em>Guia de Xyleff Sualky para Coisas Impensáveis</em>, de Felix Klaus.
+  <footer class="foot">
+    <div>
+      <p>Conteúdo de fã, não oficial. Dungeons &amp; Dragons é marca da Wizards of the Coast. A classe O Curandeiro é do Guia de Xyleff Sualky para Coisas Impensáveis, de Felix Klaus.</p>
+      <p class="foot-credit">Criado por <a href="https://github.com/Gabriel-SBS" target="_blank" rel="noopener">Gabriel Sena</a> · Segredos do Multiverso</p>
+    </div>
+    <div class="foot-actions">
+      <button type="button" class="btn-reset" id="novidades-foot-btn">o que tem de novo</button>
+    </div>
   </footer>
 </div>
+
+<dialog class="nov-dialog" id="novidades-dialog" aria-labelledby="novidades-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="novidades-title">O que tem de novo</h2>
+        <p class="nov-sub">Histórico de atualizações da Enfermaria do Curandeiro</p>
+      </div>
+      <button type="button" class="nov-close" id="novidades-close" aria-label="Fechar novidades" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body" id="novidades-body"></div>
+  </div>
+</dialog>
 
 <script>
 (function () {
