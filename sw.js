@@ -1,4 +1,4 @@
-const CACHE = 'curandeiro-v1-4';
+const CACHE = 'curandeiro-v1-5';
 const PAGINA = './index.html';
 const PRECACHE = [PAGINA, './manifest.webmanifest'];
 

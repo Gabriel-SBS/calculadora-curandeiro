@@ -39,7 +39,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v1.4</span>
+          <span class="nov-btn-ver" id="novidades-ver">v1.5</span>
         </button>
       </div>
       <p class="sub" id="hero-sub">Receitas da Botica, tratamentos e o Doutorado em Medicina do Guia de Xyleff Sualky (p. 43–56).</p>
@@ -106,6 +106,7 @@
     <button type="button" class="btn-ghost coz-bar-btn" id="e-curto" title="Zera os limites por descanso curto">Descanso curto</button>
     <button type="button" class="btn-ghost coz-bar-btn" id="e-longo" title="Zera os limites diários e de descanso; vale como um dia novo">Descanso longo (+1d)</button>
     <button type="button" class="btn-ghost btn-strong coz-bar-btn" id="ficha-btn" title="Ficha: personagem, Carteira, backup e Ponte">Ficha <span class="ficha-btn-ouro" id="f-carteira">0 PO</span></button>
+    <button type="button" class="btn-ghost coz-bar-btn" id="resumo-mestre-btn" title="Copiar resumo do Curandeiro para o Discord ou o Mestre (Alt+R)">Resumo p/ Mestre</button>
     <span class="coz-qp-hint" id="f-dica"></span>
   </section>
 
@@ -196,6 +197,9 @@
       </div>
       <div class="lista-actions">
         <button type="button" class="btn-ghost" id="b-comprar">Comprar o que falta</button>
+        <button type="button" class="btn-ghost" id="b-lista-copiar" title="Copia a lista no formato do Discord">Copiar lista</button>
+        <button type="button" class="btn-ghost" id="b-lista-csv">CSV</button>
+        <button type="button" class="btn-ghost" id="b-lista-share">Compartilhar</button>
         <button type="button" class="btn-reset" id="b-limpar-lista">limpar</button>
       </div>
     </div>
@@ -204,7 +208,7 @@
     <div class="b-plano" id="b-plano" hidden>
       <div class="field-group">
         <label for="b-orcamento">Orçamento (PO)</label>
-        <input type="number" id="b-orcamento" min="0" step="1" inputmode="decimal" placeholder="Sem orçamento: compara com a Carteira">
+        <input type="number" id="b-orcamento" min="0" step="1" inputmode="decimal" placeholder="Vazio: usa a Carteira">
       </div>
       <p class="mao-obra-note" id="b-orc-txt"></p>
       <p class="mao-obra-note" id="b-dias"></p>
@@ -310,6 +314,8 @@
         <button type="button" class="btn-ghost" id="b-criar">Criar do estoque</button>
         <button type="button" class="btn-ghost" id="b-link">Copiar link</button>
         <button type="button" class="btn-ghost" id="b-comparar">Comparar A vs B</button>
+        <button type="button" class="btn-ghost" id="b-vender">Vender</button>
+        <button type="button" class="btn-ghost" id="b-cartao">Cartão PNG</button>
       </div>
       <p class="aviso" id="b-aviso" role="status" aria-live="polite"></p>
       <div class="receipt">
@@ -334,6 +340,7 @@
         <button type="button" class="btn-ghost" id="e-gastar">Gastar 1 do kit</button>
         <button type="button" class="btn-ghost" id="e-repor">Kit novo</button>
         <button type="button" class="btn-ghost" id="e-link">Copiar link</button>
+        <button type="button" class="btn-ghost" id="e-cartao">Cartão PNG</button>
       </div>
       <p class="aviso" id="e-aviso" role="status" aria-live="polite"></p>
     </section>
@@ -454,6 +461,7 @@
         <div class="diag-row"><span>Focar a busca da aba ativa</span><strong>/</strong></div>
         <div class="diag-row"><span>Abrir a Ficha do Curandeiro</span><strong>Alt + F</strong></div>
         <div class="diag-row"><span>Lançar na Carteira</span><strong>Alt + C</strong></div>
+        <div class="diag-row"><span>Copiar o Resumo p/ Mestre</span><strong>Alt + R</strong></div>
         <div class="diag-row"><span>Descanso curto · Descanso longo</span><strong>Alt + S · Alt + L</strong></div>
         <div class="diag-row"><span>Abrir esta janela de atalhos</span><strong>?</strong></div>
         <div class="diag-row"><span>Fechar janela ou menu aberto</span><strong>Esc</strong></div>
@@ -476,6 +484,50 @@
     <div class="nov-body">
       <div class="result-actions"><button type="button" class="btn-ghost" id="comp-fixar-a">Fixar a receita atual como A</button></div>
       <div class="comp-grid" id="comp-grid"></div>
+    </div>
+  </div>
+</dialog>
+<dialog class="nov-dialog" id="cartao-dialog" aria-labelledby="cartao-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="cartao-title">Cartão PNG 2× HD</h2>
+        <p class="nov-sub">Escolha tema e cor para baixar, colar no Discord ou levar para o VTT</p>
+      </div>
+      <button type="button" class="nov-close" id="cartao-close" aria-label="Fechar cartão" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div class="coz-downtime-bar" id="cartao-temas">
+        <span class="coz-downtime-lbl">Tema:</span>
+        <button type="button" class="btn-chip" data-cartao-tema="botica">Botica</button>
+        <button type="button" class="btn-chip" data-cartao-tema="enfermaria">Enfermaria</button>
+        <button type="button" class="btn-chip" data-cartao-tema="doutorado">Doutorado</button>
+        <button type="button" class="btn-chip" data-cartao-tema="pergaminho">Pergaminho</button>
+        <button type="button" class="btn-chip" data-cartao-tema="mitica">Carta Mítica</button>
+      </div>
+      <div class="coz-downtime-bar" id="cartao-cores">
+        <span class="coz-downtime-lbl">Destaque:</span>
+        <button type="button" class="cartao-cor-btn" data-cartao-cor="#1f7a5a" style="--c:#1f7a5a" aria-label="Jade"></button>
+        <button type="button" class="cartao-cor-btn" data-cartao-cor="#2c8c8c" style="--c:#2c8c8c" aria-label="Verde-água"></button>
+        <button type="button" class="cartao-cor-btn" data-cartao-cor="#4f7a3a" style="--c:#4f7a3a" aria-label="Verde-garrafa"></button>
+        <button type="button" class="cartao-cor-btn" data-cartao-cor="#b23a48" style="--c:#b23a48" aria-label="Carmim"></button>
+        <button type="button" class="cartao-cor-btn" data-cartao-cor="#c07a1a" style="--c:#c07a1a" aria-label="Dourado"></button>
+        <button type="button" class="cartao-cor-btn" data-cartao-cor="#7b4fa8" style="--c:#7b4fa8" aria-label="Roxo"></button>
+      </div>
+      <div class="coz-inline-form">
+        <input id="cartao-sub-input" type="text" maxlength="50" placeholder="Assinatura opcional no rodapé (ex.: Lia · Mesa do Norte)" autocomplete="off" aria-label="Assinatura opcional no rodapé do cartão">
+      </div>
+      <div class="cartao-preview-wrap"><canvas id="cartao-canvas" width="1080" height="1360"></canvas></div>
+      <div class="result-actions">
+        <button type="button" class="btn-ghost btn-strong" id="cartao-baixar">Baixar PNG</button>
+        <button type="button" class="btn-ghost" id="cartao-copiar">Copiar imagem</button>
+        <button type="button" class="btn-ghost" id="cartao-vtt">JSON (VTT)</button>
+        <button type="button" class="btn-ghost" id="cartao-roll20">Macro Roll20</button>
+        <button type="button" class="btn-ghost" id="cartao-foundry">Macro Foundry</button>
+      </div>
+      <p class="aviso" id="cartao-aviso" role="status" aria-live="polite"></p>
     </div>
   </div>
 </dialog>

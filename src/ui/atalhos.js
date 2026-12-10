@@ -31,6 +31,7 @@
       if (ev.altKey) {
         var k = ev.key.toLowerCase();
         var acao = { f: function () { abrirFicha(); }, c: function () { abrirFicha('x-valor'); },
+          r: function () { document.getElementById('resumo-mestre-btn').click(); },
           s: function () { document.getElementById('e-curto').click(); }, l: function () { document.getElementById('e-longo').click(); } }[k];
         if (acao) { ev.preventDefault(); acao(); }
         return;

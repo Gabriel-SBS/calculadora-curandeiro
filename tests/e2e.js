@@ -6,6 +6,7 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
+const http = require('http');
 
 const onlyArg = process.argv.find((a) => a.startsWith('--only='));
 const onlySet = onlyArg ? new Set(onlyArg.slice(7).split(',').map((s) => s.trim()).filter(Boolean)) : null;
@@ -19,6 +20,18 @@ async function runStage(nome, fn) {
 
 const raiz = path.resolve(__dirname, '..');
 const url = (p) => 'file:///' + p.replace(/\\/g, '/');
+
+// Servidor local mínimo: o Modo Embutido precisa de duas origens (o site da Bancada e a calculadora)
+function servir(rotas) {
+  return new Promise((ok) => {
+    const srv = http.createServer((req, res) => {
+      const corpo = rotas(req.url.split('?')[0]);
+      if (corpo == null) { res.writeHead(404); res.end(); return; }
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      res.end(corpo);
+    }).listen(0, '127.0.0.1', () => ok(srv));
+  });
+}
 
 async function abrirNavegador() {
   // Chrome se houver; senão o Edge que vem no Windows
@@ -391,6 +404,68 @@ async function abrirFicha(page) { if (!(await page.evaluate(() => document.getEl
     await page.dispatchEvent('#rc-economia', 'change');
     assert.match(await texto(page, '#b-custo'), /^300\s?PO$/, 'economia ×2 dobra o preço dos ramos');
     assert.strictEqual(await page.locator('#t-niveis tbody tr').count(), 20);
+    await page.evaluate(() => localStorage.clear());
+    await page.goto(base);
+    await page.reload();
+  });
+
+  await runStage('embutido', async () => {
+    const html = fs.readFileSync(path.join(raiz, 'index.html'), 'utf8');
+    const app = await servir((u) => (u === '/' || u === '/index.html' ? html : null));
+    const urlApp = 'http://127.0.0.1:' + app.address().port + '/?embed=1';
+    const mae = await servir(() => '<!doctype html><meta charset="utf-8"><iframe id="f" src="' + urlApp + '" width="1100" height="900"></iframe>' +
+      '<script>window.msgs = []; addEventListener("message", (e) => window.msgs.push(e.data));' +
+      'function mandar(m) { document.getElementById("f").contentWindow.postMessage(m, "*"); }</script>');
+    const ctx = await browser.newContext();
+    const p = await ctx.newPage();
+    const errosFrame = [];
+    p.on('pageerror', (e) => errosFrame.push(e.message));
+    await p.goto('http://127.0.0.1:' + mae.address().port + '/');
+    await p.waitForFunction(() => window.msgs.some((m) => m.tipo === 'bancada:pronto'));
+    const pronto = await p.evaluate(() => window.msgs.find((m) => m.tipo === 'bancada:pronto'));
+    assert.strictEqual(pronto.app, 'curandeiro');
+    assert.ok(pronto.dados.versao && pronto.dados.resumoMestre, 'bancada:pronto leva versão e resumo');
+    const frame = p.frames().find((f) => f.url().startsWith(urlApp.split('?')[0]));
+    assert.ok(frame, 'a Enfermaria abriu dentro do iframe de outra origem');
+    assert.strictEqual(await frame.evaluate(() => document.documentElement.getAttribute('data-embed')), '1');
+    assert.ok(await frame.evaluate(() => getComputedStyle(document.querySelector('.foot')).display === 'none'), 'rodapé some no Modo Embutido');
+    for (const tema of ['dark', 'light']) {
+      await p.evaluate((t) => mandar({ tipo: 'bancada:tema', tema: t }), tema);
+      await frame.waitForFunction((t) => document.documentElement.getAttribute('data-theme') === t, tema);
+    }
+    await p.evaluate(() => mandar({ tipo: 'bancada:abrir-aba', aba: 'doutorado' }));
+    await frame.waitForFunction(() => document.getElementById('tab-doutorado').getAttribute('aria-selected') === 'true');
+    await p.evaluate(() => mandar({ tipo: 'bancada:pedir-resumo' }));
+    await p.waitForFunction(() => window.msgs.some((m) => m.tipo === 'bancada:resumo'));
+    assert.strictEqual(await p.evaluate(() => window.msgs.find((m) => m.tipo === 'bancada:resumo').dados.aba), 'doutorado');
+    await p.evaluate(() => mandar({ tipo: 'bancada:abrir-aba', aba: '<script>' }));
+    assert.deepStrictEqual(errosFrame, [], 'mensagens estranhas não quebram a página');
+    await ctx.close();
+    app.close(); mae.close();
+  });
+
+  await runStage('integracoes', async () => {
+    const base = url(path.join(raiz, 'index.html'));
+    await page.evaluate(() => localStorage.clear());
+    await page.goto(base + '#r=folego&q=2');
+    await page.reload();
+    await page.click('#b-vender');
+    assert.match(await texto(page, '#b-aviso'), /\+600 PO/);
+    assert.match(await texto(page, '#f-carteira'), /600/);
+    await page.click('#b-add');
+    const [csv] = await Promise.all([page.waitForEvent('download'), page.click('#b-lista-csv')]);
+    assert.match(fs.readFileSync(await csv.path(), 'utf8'), /Poção do Fôlego;2;6 Azul;300;600/);
+    await page.click('#b-cartao');
+    assert.ok(await page.evaluate(() => document.getElementById('cartao-dialog').open));
+    const alturas = await page.evaluate(() => [document.getElementById('cartao-canvas').width, document.getElementById('cartao-canvas').height]);
+    assert.strictEqual(alturas[0], 1080, 'cartão 2× HD');
+    const [vtt] = await Promise.all([page.waitForEvent('download'), page.click('#cartao-vtt')]);
+    assert.strictEqual(JSON.parse(fs.readFileSync(await vtt.path(), 'utf8')).system.quantity, 2);
+    const [png] = await Promise.all([page.waitForEvent('download'), page.click('#cartao-baixar')]);
+    assert.match(png.suggestedFilename(), /\.png$/);
+    await page.click('#cartao-close');
+    await abrirFicha(page);
+    assert.match(await texto(page, '#x-hist'), /Venda: 2× Poção do Fôlego.*\+600 PO/);
     await page.evaluate(() => localStorage.clear());
     await page.goto(base);
     await page.reload();

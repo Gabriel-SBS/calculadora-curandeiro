@@ -42,6 +42,7 @@
     var link = lerLink();
     if (receitaById(link.r)) { atual = link.r; qtd = Math.max(1, Math.min(999, Math.floor(num(link.q, 1)))); elQtd.value = qtd; }
     if (!receitaById(atual)) atual = null;
+    BOTICA_SEL = function () { return atual ? { id: atual, qtd: qtd, opts: opcoesCalculo(atual) } : null; };
     var elPlano = document.getElementById('b-plano');
     var elOrc = document.getElementById('b-orcamento');
     var elOrcTxt = document.getElementById('b-orc-txt');

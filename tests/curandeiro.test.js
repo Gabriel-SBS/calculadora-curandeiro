@@ -22,6 +22,7 @@ const ARQUIVOS = [
   'regras/carteira.js',
   'regras/bancada-ponte.js',
   'regras/perfis.js',
+  'regras/integracoes.js',
 ];
 
 // btoa/atob são da web e não existem num contexto vm vazio
@@ -530,4 +531,43 @@ test('v1.4: cores diferentes, ramo marrom na lista, dias, orçamento e Tabela 1�
   assert.equal(app.carregarEstado({ modoProgressao: false }).modoProgressao, false);
   assert.equal(app.carregarEstado({ modoProgressao: 'sim' }).modoProgressao, true);
   assert.equal(app.carregarEstado({ orcamento: -5 }).orcamento, 0);
+});
+
+test('v1.5: Resumo p/ Mestre, lista em texto e CSV, VTT e macros', () => {
+  const e = app.carregarEstado({ nomePersonagem: 'Lia', nivelCurandeiro: 4, estoque: { azul: 2 }, lista: [{ id: 'folego', qtd: 2 }], pacientes: [{ id: 'p1', nome: 'Thorin' }], usos: { 'estimular_regeneracao|p1': 1 } });
+  const r = app.resumoMestre(e);
+  assert.match(r, /\*\*Lia\*\*, Curandeiro 4º nível · BP \+2/);
+  assert.match(r, /Ramos: 2 Azul/);
+  assert.match(r, /Estimular Regeneração em Thorin \(1×\)/);
+  assert.match(r, /Na lista: 2× Poção do Fôlego/);
+
+  const t = app.textoLista(e, {});
+  assert.match(t, /- 2× Poção do Fôlego \(300 PO\)/);
+  assert.match(t, /Falta: 4 Azul/);
+  assert.equal(app.textoLista(app.carregarEstado({}), {}), '');
+
+  const csv = app.csvLista(app.carregarEstado({ lista: [{ id: 'folego', qtd: 2 }, { id: 'racao_vegetal', qtd: 1 }] }), {});
+  const linhas = csv.trim().split('\n');
+  assert.equal(linhas[0], 'Receita;Quantidade;Ramos;Custo_PO;Venda_PO');
+  assert.equal(linhas[1], 'Poção do Fôlego;2;6 Azul;300;600');
+  assert.match(linhas[2], /^Ração de Viagem Vegetal;1;1 Amarelo, 1 Verde, 1 Laranja;15;0,5$/);
+
+  const v = app.vttReceita('folego', 3, {});
+  assert.equal(v.type, 'consumable');
+  assert.equal(v.system.quantity, 3);
+  assert.equal(v.system.consumableType, 'potion');
+  assert.equal(app.vttReceita('envenenamento', 1, {}).system.consumableType, 'poison');
+  const h = app.habilidadeById('estabilizacao_rapida');
+  const vh = app.vttHabilidade(h, 5);
+  assert.equal(vh.type, 'feat');
+  assert.equal(vh.system.activation.type, 'bonus');
+  assert.match(vh.system.description.value, /5 PV/);
+
+  const m = app.macrosReceita('folego', 2, {});
+  assert.match(m.roll20, /^&\{template:default\} \{\{name=Poção do Fôlego ×2\}\}/);
+  assert.match(m.foundry, /^ChatMessage\.create\(\{ content: "<h3>Poção do Fôlego ×2<\/h3>/);
+  assert.doesNotThrow(() => new Function(m.foundry.replace('ChatMessage.create', 'void')));
+  const mh = app.macrosHabilidade(h, 5);
+  assert.match(mh.roll20, /\{\{Cura=5 PV\}\}/);
+  assert.doesNotThrow(() => new Function(mh.foundry.replace('ChatMessage.create', 'void')));
 });

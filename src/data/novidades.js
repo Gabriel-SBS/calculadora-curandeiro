@@ -1,7 +1,21 @@
   // "O que tem de novo". Nova versão: um objeto no topo da lista e NOVIDADES_VERSAO atualizado.
-  var NOVIDADES_VERSAO = 'v1.4';
+  var NOVIDADES_VERSAO = 'v1.5';
 
   var NOVIDADES = [
+    {
+      versao: 'v1.5',
+      titulo: 'Integrações: Mestre, Discord e VTT',
+      novo: [
+        "Resumo p/ Mestre na barra do personagem (Alt+R): copia nível, Doutorado, Carteira, kit, ramos, usos gastos e a lista, pronto para colar no Discord.",
+        "Cartão PNG 2× HD da receita ou do tratamento, com 5 temas e 6 cores, assinatura no rodapé, copiar imagem, JSON para VTT (item do Foundry) e macros de Roll20 e Foundry.",
+        "A lista de compras agora copia no formato do Discord, baixa em CSV e abre o compartilhar do celular.",
+        "Botão Vender na Botica: lança a venda na Carteira."
+      ],
+      alterado: [
+        "O histórico da Carteira mostra o motivo e a data à esquerda e o valor à direita, como na Oficina e na Cozinha.",
+        "O Modo Embutido foi testado dentro de uma página de outra origem: tema, aba e resumo respondem."
+      ]
+    },
     {
       versao: 'v1.4',
       titulo: 'Ferramentas da Botica e da Ficha',

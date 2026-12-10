@@ -77,11 +77,11 @@ Funcionalidade copiada das irmãs usa o mesmo nome, o mesmo lugar na tela e o me
   - [x] Ramo marrom entrando na lista de compras quando a Regra da Casa estiver ligada.
 
 - [ ] **v1.5: Integrações**
-  - [ ] Resumo p/ Mestre com personagem, nível, Doutorado, kit, usos e o que está na lista.
-  - [ ] Cartão PNG (2× HD) da receita ou do tratamento, com exportação para VTT em JSON e macros de Roll20 e Foundry.
-  - [ ] Lista para copiar, mandar no Discord, baixar em CSV e compartilhar.
-  - [ ] Modo Embutido testado dentro do site da Bancada de verdade, inclusive a troca de tema e de aba.
-  - [ ] Trabalho Honesto e vendas da Botica aparecendo no histórico da Carteira com o mesmo formato das irmãs.
+  - [x] Resumo p/ Mestre com personagem, nível, Doutorado, kit, usos e o que está na lista.
+  - [x] Cartão PNG (2× HD) da receita ou do tratamento, com exportação para VTT em JSON e macros de Roll20 e Foundry.
+  - [x] Lista para copiar, mandar no Discord, baixar em CSV e compartilhar.
+  - [ ] Modo Embutido testado dentro do site da Bancada de verdade, inclusive a troca de tema e de aba. O site ainda só tem links para as calculadoras; o teste de tela já abre a Enfermaria num iframe de outra origem e confere tema, aba e resumo.
+  - [x] Trabalho Honesto e vendas da Botica aparecendo no histórico da Carteira com o mesmo formato das irmãs.
 
 - [ ] **v1.6: Qualidade de vida na mesa**
   - [ ] Busca com `Ctrl+K` em receitas, tratamentos, características e ações.

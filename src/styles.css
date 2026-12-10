@@ -809,7 +809,7 @@
     text-transform: uppercase;
     color: var(--text-dim);
   }
-  .lista-actions { display: flex; align-items: center; gap: var(--sp-3); }
+  .lista-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); }
   .lista-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
   .lista-item {
     display: grid;
@@ -2064,3 +2064,18 @@
   .d-carac.d-bloqueada { opacity: .72; }
   .comp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   @media (max-width: 560px) { .comp-grid { grid-template-columns: 1fr; } }
+
+  /* v1.5: Cartão PNG (mesmo diálogo da Cozinha) e histórico da Carteira */
+  .coz-downtime-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: var(--sp-2) 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .coz-downtime-lbl { font-size: var(--fs-xs); font-weight: 700; color: var(--text-dim); }
+  .coz-inline-form { display: flex; gap: 8px; flex-wrap: wrap; margin: var(--sp-3) 0; }
+  .coz-inline-form input { flex: 1; min-width: 180px; }
+  .cartao-cor-btn { width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; background: var(--c); cursor: pointer; padding: 0; }
+  .cartao-cor-btn.active { border-color: var(--text); box-shadow: 0 0 0 2px var(--surface); }
+  @media (pointer: coarse), (max-width: 600px) { .cartao-cor-btn { width: 40px; height: 40px; } }
+  .cartao-preview-wrap { display: flex; justify-content: center; padding: 8px; margin-bottom: var(--sp-3); border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); }
+  #cartao-canvas { width: 100%; max-width: 380px; height: auto; border-radius: 10px; display: block; }
+  #x-hist li.compra { justify-content: space-between; align-items: baseline; }
+  #x-hist .hist-delta { margin-left: auto; font-family: var(--font-mono); white-space: nowrap; color: var(--accent); }
+  #x-hist .hist-delta.neg { color: var(--danger, #b23a48); }
+  .hist-data { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-dim); margin-left: 6px; }

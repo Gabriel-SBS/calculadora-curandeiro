@@ -830,7 +830,7 @@
     text-transform: uppercase;
     color: var(--text-dim);
   }
-  .lista-actions { display: flex; align-items: center; gap: var(--sp-3); }
+  .lista-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); }
   .lista-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
   .lista-item {
     display: grid;
@@ -2086,6 +2086,21 @@
   .comp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   @media (max-width: 560px) { .comp-grid { grid-template-columns: 1fr; } }
 
+  /* v1.5: Cartão PNG (mesmo diálogo da Cozinha) e histórico da Carteira */
+  .coz-downtime-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: var(--sp-2) 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .coz-downtime-lbl { font-size: var(--fs-xs); font-weight: 700; color: var(--text-dim); }
+  .coz-inline-form { display: flex; gap: 8px; flex-wrap: wrap; margin: var(--sp-3) 0; }
+  .coz-inline-form input { flex: 1; min-width: 180px; }
+  .cartao-cor-btn { width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; background: var(--c); cursor: pointer; padding: 0; }
+  .cartao-cor-btn.active { border-color: var(--text); box-shadow: 0 0 0 2px var(--surface); }
+  @media (pointer: coarse), (max-width: 600px) { .cartao-cor-btn { width: 40px; height: 40px; } }
+  .cartao-preview-wrap { display: flex; justify-content: center; padding: 8px; margin-bottom: var(--sp-3); border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); }
+  #cartao-canvas { width: 100%; max-width: 380px; height: auto; border-radius: 10px; display: block; }
+  #x-hist li.compra { justify-content: space-between; align-items: baseline; }
+  #x-hist .hist-delta { margin-left: auto; font-family: var(--font-mono); white-space: nowrap; color: var(--accent); }
+  #x-hist .hist-delta.neg { color: var(--danger, #b23a48); }
+  .hist-data { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-dim); margin-left: 6px; }
+
 </style>
 </head>
 <body>
@@ -2105,7 +2120,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v1.4</span>
+          <span class="nov-btn-ver" id="novidades-ver">v1.5</span>
         </button>
       </div>
       <p class="sub" id="hero-sub">Receitas da Botica, tratamentos e o Doutorado em Medicina do Guia de Xyleff Sualky (p. 43–56).</p>
@@ -2172,6 +2187,7 @@
     <button type="button" class="btn-ghost coz-bar-btn" id="e-curto" title="Zera os limites por descanso curto">Descanso curto</button>
     <button type="button" class="btn-ghost coz-bar-btn" id="e-longo" title="Zera os limites diários e de descanso; vale como um dia novo">Descanso longo (+1d)</button>
     <button type="button" class="btn-ghost btn-strong coz-bar-btn" id="ficha-btn" title="Ficha: personagem, Carteira, backup e Ponte">Ficha <span class="ficha-btn-ouro" id="f-carteira">0 PO</span></button>
+    <button type="button" class="btn-ghost coz-bar-btn" id="resumo-mestre-btn" title="Copiar resumo do Curandeiro para o Discord ou o Mestre (Alt+R)">Resumo p/ Mestre</button>
     <span class="coz-qp-hint" id="f-dica"></span>
   </section>
 
@@ -2262,6 +2278,9 @@
       </div>
       <div class="lista-actions">
         <button type="button" class="btn-ghost" id="b-comprar">Comprar o que falta</button>
+        <button type="button" class="btn-ghost" id="b-lista-copiar" title="Copia a lista no formato do Discord">Copiar lista</button>
+        <button type="button" class="btn-ghost" id="b-lista-csv">CSV</button>
+        <button type="button" class="btn-ghost" id="b-lista-share">Compartilhar</button>
         <button type="button" class="btn-reset" id="b-limpar-lista">limpar</button>
       </div>
     </div>
@@ -2270,7 +2289,7 @@
     <div class="b-plano" id="b-plano" hidden>
       <div class="field-group">
         <label for="b-orcamento">Orçamento (PO)</label>
-        <input type="number" id="b-orcamento" min="0" step="1" inputmode="decimal" placeholder="Sem orçamento: compara com a Carteira">
+        <input type="number" id="b-orcamento" min="0" step="1" inputmode="decimal" placeholder="Vazio: usa a Carteira">
       </div>
       <p class="mao-obra-note" id="b-orc-txt"></p>
       <p class="mao-obra-note" id="b-dias"></p>
@@ -2376,6 +2395,8 @@
         <button type="button" class="btn-ghost" id="b-criar">Criar do estoque</button>
         <button type="button" class="btn-ghost" id="b-link">Copiar link</button>
         <button type="button" class="btn-ghost" id="b-comparar">Comparar A vs B</button>
+        <button type="button" class="btn-ghost" id="b-vender">Vender</button>
+        <button type="button" class="btn-ghost" id="b-cartao">Cartão PNG</button>
       </div>
       <p class="aviso" id="b-aviso" role="status" aria-live="polite"></p>
       <div class="receipt">
@@ -2400,6 +2421,7 @@
         <button type="button" class="btn-ghost" id="e-gastar">Gastar 1 do kit</button>
         <button type="button" class="btn-ghost" id="e-repor">Kit novo</button>
         <button type="button" class="btn-ghost" id="e-link">Copiar link</button>
+        <button type="button" class="btn-ghost" id="e-cartao">Cartão PNG</button>
       </div>
       <p class="aviso" id="e-aviso" role="status" aria-live="polite"></p>
     </section>
@@ -2520,6 +2542,7 @@
         <div class="diag-row"><span>Focar a busca da aba ativa</span><strong>/</strong></div>
         <div class="diag-row"><span>Abrir a Ficha do Curandeiro</span><strong>Alt + F</strong></div>
         <div class="diag-row"><span>Lançar na Carteira</span><strong>Alt + C</strong></div>
+        <div class="diag-row"><span>Copiar o Resumo p/ Mestre</span><strong>Alt + R</strong></div>
         <div class="diag-row"><span>Descanso curto · Descanso longo</span><strong>Alt + S · Alt + L</strong></div>
         <div class="diag-row"><span>Abrir esta janela de atalhos</span><strong>?</strong></div>
         <div class="diag-row"><span>Fechar janela ou menu aberto</span><strong>Esc</strong></div>
@@ -2542,6 +2565,50 @@
     <div class="nov-body">
       <div class="result-actions"><button type="button" class="btn-ghost" id="comp-fixar-a">Fixar a receita atual como A</button></div>
       <div class="comp-grid" id="comp-grid"></div>
+    </div>
+  </div>
+</dialog>
+<dialog class="nov-dialog" id="cartao-dialog" aria-labelledby="cartao-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="cartao-title">Cartão PNG 2× HD</h2>
+        <p class="nov-sub">Escolha tema e cor para baixar, colar no Discord ou levar para o VTT</p>
+      </div>
+      <button type="button" class="nov-close" id="cartao-close" aria-label="Fechar cartão" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div class="coz-downtime-bar" id="cartao-temas">
+        <span class="coz-downtime-lbl">Tema:</span>
+        <button type="button" class="btn-chip" data-cartao-tema="botica">Botica</button>
+        <button type="button" class="btn-chip" data-cartao-tema="enfermaria">Enfermaria</button>
+        <button type="button" class="btn-chip" data-cartao-tema="doutorado">Doutorado</button>
+        <button type="button" class="btn-chip" data-cartao-tema="pergaminho">Pergaminho</button>
+        <button type="button" class="btn-chip" data-cartao-tema="mitica">Carta Mítica</button>
+      </div>
+      <div class="coz-downtime-bar" id="cartao-cores">
+        <span class="coz-downtime-lbl">Destaque:</span>
+        <button type="button" class="cartao-cor-btn" data-cartao-cor="#1f7a5a" style="--c:#1f7a5a" aria-label="Jade"></button>
+        <button type="button" class="cartao-cor-btn" data-cartao-cor="#2c8c8c" style="--c:#2c8c8c" aria-label="Verde-água"></button>
+        <button type="button" class="cartao-cor-btn" data-cartao-cor="#4f7a3a" style="--c:#4f7a3a" aria-label="Verde-garrafa"></button>
+        <button type="button" class="cartao-cor-btn" data-cartao-cor="#b23a48" style="--c:#b23a48" aria-label="Carmim"></button>
+        <button type="button" class="cartao-cor-btn" data-cartao-cor="#c07a1a" style="--c:#c07a1a" aria-label="Dourado"></button>
+        <button type="button" class="cartao-cor-btn" data-cartao-cor="#7b4fa8" style="--c:#7b4fa8" aria-label="Roxo"></button>
+      </div>
+      <div class="coz-inline-form">
+        <input id="cartao-sub-input" type="text" maxlength="50" placeholder="Assinatura opcional no rodapé (ex.: Lia · Mesa do Norte)" autocomplete="off" aria-label="Assinatura opcional no rodapé do cartão">
+      </div>
+      <div class="cartao-preview-wrap"><canvas id="cartao-canvas" width="1080" height="1360"></canvas></div>
+      <div class="result-actions">
+        <button type="button" class="btn-ghost btn-strong" id="cartao-baixar">Baixar PNG</button>
+        <button type="button" class="btn-ghost" id="cartao-copiar">Copiar imagem</button>
+        <button type="button" class="btn-ghost" id="cartao-vtt">JSON (VTT)</button>
+        <button type="button" class="btn-ghost" id="cartao-roll20">Macro Roll20</button>
+        <button type="button" class="btn-ghost" id="cartao-foundry">Macro Foundry</button>
+      </div>
+      <p class="aviso" id="cartao-aviso" role="status" aria-live="polite"></p>
     </div>
   </div>
 </dialog>
@@ -3004,9 +3071,23 @@
     { id: 'emprestimo', nome: 'Empréstimo', prazoMeses: 1, efeito: 'Qualquer quantia, para pagar em 1 mês; entradas na conta abatem a dívida.' }
   ];
   // "O que tem de novo". Nova versão: um objeto no topo da lista e NOVIDADES_VERSAO atualizado.
-  var NOVIDADES_VERSAO = 'v1.4';
+  var NOVIDADES_VERSAO = 'v1.5';
 
   var NOVIDADES = [
+    {
+      versao: 'v1.5',
+      titulo: 'Integrações: Mestre, Discord e VTT',
+      novo: [
+        "Resumo p/ Mestre na barra do personagem (Alt+R): copia nível, Doutorado, Carteira, kit, ramos, usos gastos e a lista, pronto para colar no Discord.",
+        "Cartão PNG 2× HD da receita ou do tratamento, com 5 temas e 6 cores, assinatura no rodapé, copiar imagem, JSON para VTT (item do Foundry) e macros de Roll20 e Foundry.",
+        "A lista de compras agora copia no formato do Discord, baixa em CSV e abre o compartilhar do celular.",
+        "Botão Vender na Botica: lança a venda na Carteira."
+      ],
+      alterado: [
+        "O histórico da Carteira mostra o motivo e a data à esquerda e o valor à direita, como na Oficina e na Cozinha.",
+        "O Modo Embutido foi testado dentro de uma página de outra origem: tema, aba e resumo respondem."
+      ]
+    },
     {
       versao: 'v1.4',
       titulo: 'Ferramentas da Botica e da Ficha',
@@ -4055,6 +4136,118 @@
       resumoMestre: resumo
     };
   }
+  // Textos para fora da página: Resumo p/ Mestre, lista em texto e CSV, JSON para VTT e macros de Roll20 e Foundry.
+  // Mesmo formato da Oficina e da Cozinha (template default do Roll20, ChatMessage do Foundry, item dnd5e).
+
+  function resumoMestre(e) {
+    var arq = arquetipoById(e.arquetipoCurandeiro);
+    var linhas = [
+      '**' + (e.nomePersonagem || 'Curandeiro') + '**, Curandeiro ' + e.nivelCurandeiro + 'º nível' + (arq ? ' (' + arq.nome + ')' : '') + ' · BP +' + bpCurandeiro(e.nivelCurandeiro),
+      'Carteira: ' + fmtMoeda(totalPcCarteira(e.carteira) / 100 || 0),
+      'Kit de primeiros socorros: ' + (e.nivelCurandeiro >= MAO_FIRME_NIVEL ? 'não gasta (Mão Firme)' : e.kitUsos + ' usos')
+    ];
+    var ramos = RAMOS_DB.filter(function (r) { return e.estoque[r.id]; }).map(function (r) { return e.estoque[r.id] + ' ' + r.nome; });
+    linhas.push('Ramos: ' + (ramos.length ? ramos.join(', ') : 'nenhum'));
+    var usados = Object.keys(e.usos || {}).map(function (k) {
+      var partes = k.split('|');
+      var h = habilidadeById(partes[0]);
+      if (!h) return null;
+      var pac = e.pacientes.filter(function (p) { return p.id === partes[1]; })[0];
+      return h.nome + (pac ? ' em ' + pac.nome : '') + ' (' + e.usos[k] + '×)';
+    }).filter(Boolean);
+    if (usados.length) linhas.push('Usos gastos: ' + usados.join(', '));
+    if (e.lista.length) linhas.push('Na lista: ' + e.lista.map(function (it) { var r = receitaById(it.id); return it.qtd + '× ' + r.nome; }).join(', '));
+    return linhas.join('\n');
+  }
+
+  function textoLista(e, opts) {
+    if (!e.lista.length) return '';
+    var l = listaCompras(e.lista, e.estoque, opts);
+    var faltam = l.linhas.filter(function (x) { return x.falta; });
+    return ['**Lista de compras da Botica**'].concat(e.lista.map(function (it) {
+      var r = receitaById(it.id);
+      return '- ' + it.qtd + '× ' + r.nome + ' (' + fmtMoeda(custoReceita(it.id, Object.assign({}, opts, { base: (e.bases || {})[it.id] })).custoPo * it.qtd) + ')';
+    }), [
+      'Para comprar o que falta: ' + fmtMoeda(l.custoFalta),
+      faltam.length ? 'Falta: ' + faltam.map(function (x) { return x.falta + ' ' + RAMOS_MAP[x.cor].nome; }).join(', ') : 'O estoque cobre tudo.'
+    ]).join('\n');
+  }
+
+  function csvCampo(v) {
+    var s = String(v == null ? '' : v);
+    return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  // Separado por ponto e vírgula, igual ao CSV da Cozinha (abre direto no Excel em português)
+  function csvLista(e, opts) {
+    var linhas = [['Receita', 'Quantidade', 'Ramos', 'Custo_PO', 'Venda_PO'].join(';')];
+    e.lista.forEach(function (it) {
+      var r = receitaById(it.id);
+      var c = custoReceita(it.id, Object.assign({}, opts, { base: (e.bases || {})[it.id] }));
+      linhas.push([
+        csvCampo(r.nome), it.qtd,
+        csvCampo(Object.keys(c.ramos).map(function (cor) { return c.ramos[cor] * it.qtd + ' ' + RAMOS_MAP[cor].nome; }).join(', ')),
+        String(c.custoPo * it.qtd).replace('.', ','),
+        r.preco ? String(r.preco * it.qtd).replace('.', ',') : ''
+      ].join(';'));
+    });
+    return linhas.join('\n') + '\n';
+  }
+
+  function aspasFoundry(s) { return String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"'); }
+
+  function vttReceita(id, qtd, opts) {
+    var r = receitaById(id);
+    var c = custoReceita(id, opts);
+    var veneno = r.kit === 'venenos' || r.categoria === 'Venenos';
+    return {
+      name: r.nome,
+      type: 'consumable',
+      system: {
+        description: { value: '<p>' + (r.efeito || '') + '</p>' + (r.cd ? '<p><strong>CD:</strong> ' + r.cd + '</p>' : '') },
+        quantity: Math.max(1, qtd || 1),
+        price: { value: r.preco || 0, denomination: 'gp' },
+        consumableType: veneno ? 'poison' : 'potion'
+      },
+      flags: { 'enfermaria-do-curandeiro': { versao: NOVIDADES_VERSAO, id: r.id, pagina: r.pagina || 149, ramos: c.ramos, custoRamosPo: c.custoPo } }
+    };
+  }
+
+  function vttHabilidade(h, nivel) {
+    var c = custoHabilidade(h, nivel);
+    return {
+      name: h.nome,
+      type: 'feat',
+      system: {
+        description: { value: '<p>' + h.efeito + '</p>' + (c.cura ? '<p><strong>Cura:</strong> ' + c.cura + ' PV</p>' : '') },
+        activation: { type: /bônus/i.test(h.tempo) ? 'bonus' : /descanso/i.test(h.tempo) ? 'special' : 'action', cost: 1 },
+        requirements: 'Curandeiro ' + h.nivel
+      },
+      flags: { 'enfermaria-do-curandeiro': { versao: NOVIDADES_VERSAO, id: h.id, pagina: h.pagina, kit: c.kit, ramos: h.ramos || 0 } }
+    };
+  }
+
+  function macrosReceita(id, qtd, opts) {
+    var r = receitaById(id);
+    var c = custoReceita(id, opts);
+    var ramos = Object.keys(c.ramos).map(function (cor) { return c.ramos[cor] * qtd + ' ' + RAMOS_MAP[cor].nome; }).join(', ');
+    var roll20 = '&{template:default} {{name=' + r.nome + (qtd > 1 ? ' ×' + qtd : '') + '}}' +
+      (r.efeito ? ' {{Efeito=' + r.efeito + '}}' : '') + (r.cd ? ' {{CD=' + r.cd + '}}' : '') +
+      ' {{Ramos=' + ramos + '}}' + (r.preco ? ' {{Vende por=' + fmtMoeda(r.preco * qtd) + '}}' : '');
+    var foundry = 'ChatMessage.create({ content: "<h3>' + aspasFoundry(r.nome) + (qtd > 1 ? ' ×' + qtd : '') + '</h3>' +
+      (r.efeito ? '<p>' + aspasFoundry(r.efeito) + '</p>' : '') + (r.cd ? '<p><strong>CD:</strong> ' + aspasFoundry(r.cd) + '</p>' : '') +
+      '<p><strong>Ramos:</strong> ' + aspasFoundry(ramos) + '</p>" });';
+    return { roll20: roll20, foundry: foundry };
+  }
+
+  function macrosHabilidade(h, nivel) {
+    var c = custoHabilidade(h, nivel);
+    var cura = c.cura ? c.cura + ' PV' : c.bonusCura ? '+' + c.bonusCura + ' na próxima cura' : '';
+    var roll20 = '&{template:default} {{name=' + h.nome + '}} {{Tempo=' + h.tempo + '}} {{Efeito=' + h.efeito + '}}' + (cura ? ' {{Cura=' + cura + '}}' : '');
+    var foundry = 'ChatMessage.create({ content: "<h3>' + aspasFoundry(h.nome) + '</h3><p><strong>' + aspasFoundry(h.tempo) + '</strong></p><p>' + aspasFoundry(h.efeito) + '</p>' +
+      (cura ? '<p><strong>Cura:</strong> ' + aspasFoundry(cura) + '</p>' : '') + '" });';
+    return { roll20: roll20, foundry: foundry };
+  }
   function attachComboClear(wrap, input, onClear) {
     var btn = document.createElement('button');
     btn.type = 'button';
@@ -5055,6 +5248,7 @@
     var link = lerLink();
     if (receitaById(link.r)) { atual = link.r; qtd = Math.max(1, Math.min(999, Math.floor(num(link.q, 1)))); elQtd.value = qtd; }
     if (!receitaById(atual)) atual = null;
+    BOTICA_SEL = function () { return atual ? { id: atual, qtd: qtd, opts: opcoesCalculo(atual) } : null; };
     var elPlano = document.getElementById('b-plano');
     var elOrc = document.getElementById('b-orcamento');
     var elOrcTxt = document.getElementById('b-orc-txt');
@@ -5517,6 +5711,7 @@
     var atual = null;
     try { atual = localStorage.getItem(SEL_KEY); } catch (e) {}
     if (habilidadeById(lerLink().t)) atual = lerLink().t;
+    ENFERMARIA_SEL = function () { return atual; };
 
     function tratamentos() {
       return habilidadesDisponiveis(ESTADO.modoProgressao ? ESTADO.nivelCurandeiro : 20).filter(function (h) { return h.id !== 'consulta_gratis'; });
@@ -6070,8 +6265,9 @@
       elSaldo.innerHTML = 'Saldo: ' + (total ? htmlMoeda(total / 100) : '0 PO');
       elHist.innerHTML = ESTADO.carteira.hist.length ? ESTADO.carteira.hist.map(function (h) {
         var neg = h.deltaPc < 0;
-        return '<li class="compra"><span class="hist-delta' + (neg ? ' neg' : '') + '">' + (neg ? '−' : '+') + fmtMoeda(Math.abs(h.deltaPc) / 100) + '</span>' +
-          '<span class="compra-nome">' + esc(h.motivo || 'Sem motivo') + '</span></li>';
+        var data = h.ts ? new Date(h.ts).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) : '';
+        return '<li class="compra"><span class="compra-nome">' + esc(h.motivo || (neg ? 'Gasto' : 'Recebido')) + (data ? ' <span class="hist-data">' + data + '</span>' : '') + '</span>' +
+          '<span class="hist-delta' + (neg ? ' neg' : '') + '">' + (neg ? '−' : '+') + fmtMoeda(Math.abs(h.deltaPc) / 100) + '</span></li>';
       }).join('') : '<li class="vazio">Nenhum lançamento ainda.</li>';
     }
 
@@ -6282,6 +6478,219 @@
       var nome = (ESTADO.nomePersonagem || 'curandeiro').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'curandeiro';
       baixarArquivo(new Blob([fichaMd(ESTADO)], { type: 'text/markdown' }), 'ficha-' + nome + '.md');
     });
+  })();
+  // Resumo p/ Mestre, Cartão PNG (com JSON para VTT e macros), lista para Discord/CSV/compartilhar e Vender.
+  // A Botica e a Enfermaria publicam o que está escolhido nestas duas funções.
+  var BOTICA_SEL = BOTICA_SEL || function () { return null; };
+  var ENFERMARIA_SEL = ENFERMARIA_SEL || function () { return null; };
+
+  function copiarTexto(txt, elAviso, ok) {
+    function falhou() { elAviso.textContent = 'O navegador não deixou copiar. Selecione e copie à mão: ' + txt.slice(0, 120) + (txt.length > 120 ? '…' : ''); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { elAviso.textContent = ok; }, falhou);
+    else falhou();
+  }
+
+  function nomeArquivo(s) { return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'curandeiro'; }
+
+  (function () {
+    var elDica = document.getElementById('f-dica');
+    var elAvisoB = document.getElementById('b-aviso');
+    var elAvisoE = document.getElementById('e-aviso');
+
+    // Resumo p/ Mestre (Alt+R)
+    document.getElementById('resumo-mestre-btn').addEventListener('click', function () {
+      copiarTexto(resumoMestre(ESTADO), elDica, 'Resumo copiado. Cole no Discord ou mande para o Mestre.');
+    });
+
+    // Vender: lança a venda na Carteira, com o mesmo histórico da Oficina e da Cozinha
+    document.getElementById('b-vender').addEventListener('click', function () {
+      var s = BOTICA_SEL();
+      var r = s && receitaById(s.id);
+      if (!r || !r.preco) { elAvisoB.textContent = r ? 'Esta receita não tem preço de venda no livro.' : 'Escolha uma receita primeiro.'; return; }
+      var res = lancarCarteira(ESTADO.carteira, r.preco * s.qtd, 'Venda: ' + s.qtd + '× ' + r.nome);
+      ESTADO.carteira = res.carteira;
+      salvarEstado();
+      elAvisoB.textContent = 'Venda de ' + s.qtd + '× ' + r.nome + ' lançada na Carteira: +' + fmtMoeda(r.preco * s.qtd) + '.';
+    });
+
+    // Lista: copiar (formato do Discord), CSV e compartilhar
+    function opcoesLista() { return { escolhas: ESTADO.escolhas, bases: ESTADO.bases, marrom: ESTADO.ramoMarrom, nivel: ESTADO.nivelCurandeiro, rc: ESTADO.regrasCasa }; }
+    function listaVazia() { if (ESTADO.lista.length) return false; elAvisoB.textContent = 'A lista de compras está vazia.'; return true; }
+    document.getElementById('b-lista-copiar').addEventListener('click', function () {
+      if (!listaVazia()) copiarTexto(textoLista(ESTADO, opcoesLista()), elAvisoB, 'Lista copiada. Cole no Discord.');
+    });
+    document.getElementById('b-lista-csv').addEventListener('click', function () {
+      if (listaVazia()) return;
+      baixarArquivo(new Blob(['\ufeff' + csvLista(ESTADO, opcoesLista())], { type: 'text/csv;charset=utf-8' }), 'lista-botica-' + new Date().toISOString().slice(0, 10) + '.csv');
+      elAvisoB.textContent = 'Lista baixada em CSV.';
+    });
+    document.getElementById('b-lista-share').addEventListener('click', function () {
+      if (listaVazia()) return;
+      var txt = textoLista(ESTADO, opcoesLista()).replace(/\*\*/g, '');
+      if (navigator.share) navigator.share({ title: 'Lista da Botica', text: txt }).catch(function () {});
+      else copiarTexto(txt, elAvisoB, 'Este navegador não compartilha direto; a lista foi copiada.');
+    });
+
+    // Cartão PNG 2× HD
+    var dlg = document.getElementById('cartao-dialog');
+    var canvas = document.getElementById('cartao-canvas');
+    var elSub = document.getElementById('cartao-sub-input');
+    var elAvisoC = document.getElementById('cartao-aviso');
+    var TEMAS = {
+      botica: { bg1: '#0e211a', bg2: '#163428', card: '#122a21', text: '#effaf4', dim: '#9cc8b3', border: 'rgba(120,210,170,0.32)' },
+      enfermaria: { bg1: '#0d2224', bg2: '#143437', card: '#11292b', text: '#eefafa', dim: '#9cc9c9', border: 'rgba(120,205,205,0.32)' },
+      doutorado: { bg1: '#101c13', bg2: '#1a2d1e', card: '#142418', text: '#f0f8f1', dim: '#a5c2a9', border: 'rgba(140,200,150,0.32)' },
+      pergaminho: { bg1: '#efe3c6', bg2: '#e1cfa7', card: '#f7efdc', text: '#2b2013', dim: '#6b563c', border: 'rgba(120,88,44,0.35)' },
+      mitica: { bg1: '#18130d', bg2: '#2d2112', card: '#1e1710', text: '#fdf6e7', dim: '#d4be92', border: 'rgba(225,180,85,0.48)' }
+    };
+    var tema = 'botica', cor = '#1f7a5a', modelo = null;
+
+    function quebrar(ctx, txt, w) {
+      var linhas = [], atual = '';
+      String(txt || '').split(/\s+/).forEach(function (p) {
+        var t = atual ? atual + ' ' + p : p;
+        if (ctx.measureText(t).width > w && atual) { linhas.push(atual); atual = p; } else atual = t;
+      });
+      if (atual) linhas.push(atual);
+      return linhas;
+    }
+
+    // Desenha uma vez para medir e de novo com a altura do conteúdo (no máximo 1360, como na Cozinha)
+    function desenhar() {
+      var fim = pintar(1360);
+      if (fim + 200 < 1360) pintar(Math.max(900, fim + 200));
+    }
+
+    function pintar(H) {
+      var tm = TEMAS[tema], W = 1080, pad = 54, x = pad + 56, w = W - 2 * x;
+      canvas.width = W; canvas.height = H;
+      var ctx = canvas.getContext('2d');
+      var g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, tm.bg1); g.addColorStop(1, tm.bg2);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      var rg = ctx.createRadialGradient(W * 0.18, H * 0.12, 20, W * 0.18, H * 0.12, 540); rg.addColorStop(0, cor + '38'); rg.addColorStop(1, 'transparent');
+      ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = tm.card; ctx.strokeStyle = tm.border; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(pad, pad, W - 2 * pad, H - 2 * pad, 28); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = cor; ctx.beginPath(); ctx.roundRect(pad, pad, W - 2 * pad, 14, [28, 28, 0, 0]); ctx.fill();
+
+      var y = pad + 96;
+      ctx.fillStyle = cor; ctx.font = '600 26px "JetBrains Mono", monospace';
+      ctx.fillText(modelo.kicker.toUpperCase(), x, y);
+      y += 92;
+      ctx.fillStyle = tm.text; ctx.font = '800 72px "Big Shoulders Display", sans-serif';
+      quebrar(ctx, modelo.titulo.toUpperCase(), w).slice(0, 2).forEach(function (l) { ctx.fillText(l, x, y); y += 74; });
+      ctx.fillStyle = tm.dim; ctx.font = '400 28px "Work Sans", sans-serif';
+      ctx.fillText(modelo.sub, x, y); y += 60;
+
+      // Números de destaque, em até 3 colunas
+      var col = w / Math.max(1, modelo.kpis.length);
+      modelo.kpis.forEach(function (k, i) {
+        ctx.fillStyle = tm.dim; ctx.font = '700 22px "Work Sans", sans-serif';
+        ctx.fillText(k[0].toUpperCase(), x + i * col, y);
+        ctx.fillStyle = i ? tm.text : cor; ctx.font = '600 52px "JetBrains Mono", monospace';
+        ctx.fillText(k[1], x + i * col, y + 62);
+      });
+      y += 120;
+      ctx.strokeStyle = tm.border; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.stroke();
+      y += 56;
+
+      modelo.blocos.forEach(function (b) {
+        if (!b[1] || y > H - 220) return;
+        ctx.fillStyle = cor; ctx.font = '700 24px "Work Sans", sans-serif'; ctx.fillText(b[0].toUpperCase(), x, y); y += 44;
+        ctx.fillStyle = tm.text; ctx.font = '400 32px "Work Sans", sans-serif';
+        quebrar(ctx, b[1], w).forEach(function (l) { if (y < H - 200) { ctx.fillText(l, x, y); y += 46; } });
+        y += 28;
+      });
+
+      ctx.fillStyle = tm.dim; ctx.font = '400 24px "JetBrains Mono", monospace';
+      ctx.fillText('Enfermaria do Curandeiro · Guia de Xyleff Sualky', x, H - pad - 56);
+      if (elSub.value.trim()) { ctx.textAlign = 'right'; ctx.fillText(elSub.value.trim().slice(0, 50), x + w, H - pad - 56); ctx.textAlign = 'left'; }
+      return y;
+    }
+
+    function modeloReceita(s) {
+      var r = receitaById(s.id);
+      var c = custoReceita(s.id, s.opts);
+      var ramos = Object.keys(c.ramos).map(function (k) { return c.ramos[k] * s.qtd + ' ' + RAMOS_MAP[k].nome; }).join(', ');
+      return {
+        kicker: 'Botica' + (s.qtd > 1 ? ' · ' + s.qtd + ' unidades' : ''), titulo: r.nome,
+        sub: [r.kit === 'venenos' ? 'Kit de Venenos' : 'Kit de Herbalismo', r.nivel ? r.nivel + 'º nível' : 'Herbalismo geral', 'p. ' + (r.pagina || '149')].join(' · '),
+        kpis: [['Custo dos ramos', fmtMoeda(c.custoPo * s.qtd)], ['Vende por', r.preco ? fmtMoeda(r.preco * s.qtd) : '—']].concat(r.cd ? [['CD', String(r.cd)]] : []),
+        blocos: [['Efeito', r.efeito], ['Ramos', ramos]],
+        vtt: function () { return vttReceita(s.id, s.qtd, s.opts); },
+        macros: function () { return macrosReceita(s.id, s.qtd, s.opts); }
+      };
+    }
+
+    function modeloHabilidade(h) {
+      var n = ESTADO.nivelCurandeiro;
+      var c = custoHabilidade(h, n);
+      return {
+        kicker: 'Enfermaria', titulo: h.nome, sub: h.nivel + 'º nível · ' + h.tempo + ' · p. ' + h.pagina,
+        kpis: [[c.bonusCura ? 'Bônus de cura' : 'Cura', c.cura ? c.cura + ' PV' : c.bonusCura ? '+' + c.bonusCura : '—'], ['Kit', n >= MAO_FIRME_NIVEL || !h.kit ? '0' : String(c.kit)], ['Ramos', String(h.ramos || 0)]],
+        blocos: [['Efeito', h.efeito]],
+        vtt: function () { return vttHabilidade(h, n); },
+        macros: function () { return macrosHabilidade(h, n); }
+      };
+    }
+
+    function abrir(m, temaInicial) {
+      modelo = m;
+      tema = temaInicial;
+      sincronizarBotoes();
+      elAvisoC.textContent = '';
+      desenhar();
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (dlg.open) desenhar(); });
+      dlg.showModal();
+    }
+
+    function sincronizarBotoes() {
+      Array.prototype.forEach.call(document.querySelectorAll('[data-cartao-tema]'), function (b) { b.classList.toggle('active', b.getAttribute('data-cartao-tema') === tema); b.setAttribute('aria-pressed', b.classList.contains('active')); });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-cartao-cor]'), function (b) { b.classList.toggle('active', b.getAttribute('data-cartao-cor') === cor); b.setAttribute('aria-pressed', b.classList.contains('active')); });
+    }
+
+    document.getElementById('b-cartao').addEventListener('click', function () {
+      var s = BOTICA_SEL();
+      if (!s || !receitaById(s.id)) { elAvisoB.textContent = 'Escolha uma receita primeiro.'; return; }
+      abrir(modeloReceita(s), 'botica');
+    });
+    document.getElementById('e-cartao').addEventListener('click', function () {
+      var id = ENFERMARIA_SEL();
+      var h = id && habilidadeById(id);
+      if (!h) { elAvisoE.textContent = 'Escolha um tratamento primeiro.'; return; }
+      abrir(modeloHabilidade(h), 'enfermaria');
+    });
+    document.getElementById('cartao-close').addEventListener('click', function () { dlg.close(); });
+    dlg.addEventListener('click', function (ev) {
+      var t = ev.target.closest('[data-cartao-tema], [data-cartao-cor]');
+      if (!t) return;
+      if (t.hasAttribute('data-cartao-tema')) tema = t.getAttribute('data-cartao-tema');
+      else cor = t.getAttribute('data-cartao-cor');
+      sincronizarBotoes();
+      desenhar();
+    });
+    elSub.addEventListener('input', desenhar);
+
+    document.getElementById('cartao-baixar').addEventListener('click', function () {
+      var a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = 'cartao-' + nomeArquivo(modelo.titulo) + '.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      elAvisoC.textContent = 'Cartão PNG 2× HD baixado.';
+    });
+    document.getElementById('cartao-copiar').addEventListener('click', function () {
+      if (!canvas.toBlob || !navigator.clipboard || typeof ClipboardItem === 'undefined') { elAvisoC.textContent = 'Este navegador não copia imagem direto. Use "Baixar PNG".'; return; }
+      canvas.toBlob(function (blob) {
+        navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(function () { elAvisoC.textContent = 'Imagem copiada. Cole com Ctrl+V no Discord.'; },
+          function () { elAvisoC.textContent = 'Não deu para copiar a imagem. Use "Baixar PNG".'; });
+      }, 'image/png');
+    });
+    document.getElementById('cartao-vtt').addEventListener('click', function () {
+      baixarArquivo(new Blob([JSON.stringify(modelo.vtt(), null, 2)], { type: 'application/json;charset=utf-8' }), 'vtt-' + nomeArquivo(modelo.titulo) + '.json');
+      elAvisoC.textContent = 'JSON (VTT) baixado. No Foundry, importe como item.';
+    });
+    document.getElementById('cartao-roll20').addEventListener('click', function () { copiarTexto(modelo.macros().roll20, elAvisoC, 'Macro do Roll20 copiada.'); });
+    document.getElementById('cartao-foundry').addEventListener('click', function () { copiarTexto(modelo.macros().foundry, elAvisoC, 'Macro do Foundry copiada.'); });
   })();
   // Modal "O que tem de novo" — histórico de versões fora das 3 abas
   (function initNovidades() {
@@ -6498,6 +6907,7 @@
       if (ev.altKey) {
         var k = ev.key.toLowerCase();
         var acao = { f: function () { abrirFicha(); }, c: function () { abrirFicha('x-valor'); },
+          r: function () { document.getElementById('resumo-mestre-btn').click(); },
           s: function () { document.getElementById('e-curto').click(); }, l: function () { document.getElementById('e-longo').click(); } }[k];
         if (acao) { ev.preventDefault(); acao(); }
         return;

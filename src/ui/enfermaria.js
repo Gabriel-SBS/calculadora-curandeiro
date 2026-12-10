@@ -38,6 +38,7 @@
     var atual = null;
     try { atual = localStorage.getItem(SEL_KEY); } catch (e) {}
     if (habilidadeById(lerLink().t)) atual = lerLink().t;
+    ENFERMARIA_SEL = function () { return atual; };
 
     function tratamentos() {
       return habilidadesDisponiveis(ESTADO.modoProgressao ? ESTADO.nivelCurandeiro : 20).filter(function (h) { return h.id !== 'consulta_gratis'; });

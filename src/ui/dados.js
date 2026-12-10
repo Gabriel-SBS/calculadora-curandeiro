@@ -17,8 +17,9 @@
       elSaldo.innerHTML = 'Saldo: ' + (total ? htmlMoeda(total / 100) : '0 PO');
       elHist.innerHTML = ESTADO.carteira.hist.length ? ESTADO.carteira.hist.map(function (h) {
         var neg = h.deltaPc < 0;
-        return '<li class="compra"><span class="hist-delta' + (neg ? ' neg' : '') + '">' + (neg ? '−' : '+') + fmtMoeda(Math.abs(h.deltaPc) / 100) + '</span>' +
-          '<span class="compra-nome">' + esc(h.motivo || 'Sem motivo') + '</span></li>';
+        var data = h.ts ? new Date(h.ts).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) : '';
+        return '<li class="compra"><span class="compra-nome">' + esc(h.motivo || (neg ? 'Gasto' : 'Recebido')) + (data ? ' <span class="hist-data">' + data + '</span>' : '') + '</span>' +
+          '<span class="hist-delta' + (neg ? ' neg' : '') + '">' + (neg ? '−' : '+') + fmtMoeda(Math.abs(h.deltaPc) / 100) + '</span></li>';
       }).join('') : '<li class="vazio">Nenhum lançamento ainda.</li>';
     }
 
