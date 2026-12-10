@@ -264,12 +264,12 @@ async function abrirFicha(page) { if (!(await page.evaluate(() => document.getEl
 
   await runStage('ervas', async () => {
     await page.click('#forja-switch');
-    assert.ok(await page.evaluate(() => document.documentElement.classList.contains('forja-on')), 'Modo ervas liga');
+    assert.ok(await page.evaluate(() => document.documentElement.classList.contains('forja-on')), 'Modo ambiente liga');
     await page.reload();
-    assert.ok(await page.evaluate(() => document.documentElement.classList.contains('forja-on')), 'Modo ervas continua ligado');
+    assert.ok(await page.evaluate(() => document.documentElement.classList.contains('forja-on')), 'Modo ambiente continua ligado');
     for (const id of ['botica', 'enfermaria', 'doutorado']) await aba(page, id);
     await page.click('#forja-switch');
-    assert.ok(!(await page.evaluate(() => document.documentElement.classList.contains('forja-on'))), 'Modo ervas desliga');
+    assert.ok(!(await page.evaluate(() => document.documentElement.classList.contains('forja-on'))), 'Modo ambiente desliga');
   });
 
   await runStage('contraste', async () => {
@@ -713,7 +713,7 @@ async function abrirFicha(page) { if (!(await page.evaluate(() => document.getEl
       });
       assert.deepStrictEqual(largos, [], 'nada passa da tela no celular (' + id + ')');
       const pequenos = await page.evaluate(() => Array.from(document.querySelectorAll('.btn-ghost, .btn-chip, .seg-btn, .coz-bar-btn, .msel-btn'))
-        .filter((el) => el.offsetParent !== null && el.getBoundingClientRect().height < 44).map((el) => el.id || el.textContent.trim().slice(0, 20)).slice(0, 5));
+        .filter((el) => el.offsetParent !== null && el.offsetHeight < 44).map((el) => el.id || el.textContent.trim().slice(0, 20)).slice(0, 5));
       assert.deepStrictEqual(pequenos, [], 'alvos de toque de 44 px no celular (' + id + ')');
     }
     page = pageAntes;

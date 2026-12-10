@@ -25,7 +25,7 @@
   function totalPcCarteira(c) { return c.po * 100 + c.pp * 10 + c.pc; }
 
   // Entrada (positivo) ou saída (negativo) em PO. Sem saldo, recusa e não mexe em nada.
-  // shortcut: depois de um lançamento as moedas ficam "trocadas" (15 PP viram 1 PO e 5 PP); se a mesa contar moeda física, rever
+  // Depois de um lançamento as moedas ficam "trocadas" (15 PP viram 1 PO e 5 PP): a mesa decidiu manter assim, o total em PO não muda
   function lancarCarteira(c, deltaPo, motivo, agora) {
     var delta = Math.round(num(deltaPo, 0) * 100);
     var total = totalPcCarteira(c) + delta;

@@ -7,7 +7,7 @@
 
   var CURANDEIRO_RECEITAS = [
     // Fundamentos da Medicina: receitas exclusivas (p. 46).
-    // confirmar: a Cura Maior também aparece aqui como exclusiva, mas está nas receitas gerais (p. 149); fica só no HERBAL_DB.
+    // A Cura Maior também aparece aqui como exclusiva, mas está nas receitas gerais (p. 149): a mesa decidiu que fica só no HERBAL_DB.
     // A "Poção específica" da mesma página não entra: receita e preço são a critério do Mestre.
     { id: 'repouso_verde', nome: 'Repouso Verde', nivel: 1, kit: 'herbalismo', preco: 400, pagina: 46,
       ramos: [{ id: 'verde', qtd: 3 }, { id: 'branco', qtd: 1 }, { id: 'preto', qtd: 1 }],
@@ -15,7 +15,7 @@
     { id: 'folego', nome: 'Poção do Fôlego', nivel: 1, kit: 'herbalismo', preco: 300, pagina: 46,
       ramos: [{ id: 'azul', qtd: 3 }],
       efeito: 'Quem bebe pode prender a respiração por 1 hora.' },
-    // confirmar: o livro lista "1 Vermelho + 1 Azul + 1 Branco ou 1 Preto"; li como vermelho + azul + (branco ou preto).
+    // O livro lista "1 Vermelho + 1 Azul + 1 Branco ou 1 Preto": a mesa confirmou vermelho + azul + (branco ou preto).
     { id: 'antidoto_petrificacao', nome: 'Antídoto de Petrificação', nivel: 1, kit: 'herbalismo', preco: 150, pagina: 46,
       ramos: [{ id: 'vermelho', qtd: 1 }, { id: 'azul', qtd: 1 }, { opcoes: ['branco', 'preto'], qtd: 1 }],
       efeito: 'Creme passado numa criatura petrificada: ela se despetrifica em 1d10 horas.' },
@@ -60,8 +60,8 @@
       ramos: [{ id: 'branco', qtd: 3 }, { id: 'preto', qtd: 3 }, { id: 'vermelho', qtd: 2 }, { id: 'azul', qtd: 2 }],
       efeito: 'Efeitos da magia Velocidade por 1 minuto, sem concentração.' },
 
-    // Receitas de arquétipo. O livro não diz qual kit o Antídoto do Dr. Morte usa.
-    { id: 'antidoto_dr_morte', nome: 'Antídoto', nivel: 18, arquetipo: 'dr_morte', kit: null, preco: null, pagina: 52,
+    // Receitas de arquétipo. O livro não diz qual kit o Antídoto do Dr. Morte usa: a mesa decidiu pelo Kit de Herbalismo.
+    { id: 'antidoto_dr_morte', nome: 'Antídoto', nivel: 18, arquetipo: 'dr_morte', kit: 'herbalismo', preco: null, pagina: 52,
       ramos: [{ id: 'branco', qtd: 1 }, { id: 'preto', qtd: 2 }, { id: 'azul', qtd: 3 }, { id: 'vermelho', qtd: 3 }, { id: 'roxo', qtd: 3 }],
       efeito: 'Cura a doença do Dr. Morte para sempre. Curado, você pode trocar de arquétipo e perde as habilidades deste.' },
     { id: 'anestesico', nome: 'Anestésico da Resistência Inabalável', nivel: 6, arquetipo: 'farmaceutico', kit: 'herbalismo', preco: null, pagina: 52,
@@ -70,7 +70,7 @@
     { id: 'cura_vital', nome: 'Cura Vital Ultrapoderosa', nivel: 11, arquetipo: 'farmaceutico', kit: 'herbalismo', preco: null, pagina: 53,
       ramos: [{ id: 'verde', qtd: 1 }, { id: 'roxo', qtd: 1 }, { id: 'amarelo', qtd: 1 }],
       efeito: 'Cura 3d8, 5d8, 7d8 ou 9d8, à escolha. Depois de 24 horas, a criatura sofre em dano o que curou, sem resistência.' },
-    // confirmar: nível 15 fica fora dos níveis do Doutorado (3, 6, 11, 18); mantido como está no livro.
+    // Nível 15, fora dos níveis do Doutorado (3, 6, 11, 18): a mesa decidiu manter como está no livro.
     { id: 'ultra_energetico', nome: 'Ultra Energético Incrível', nivel: 15, arquetipo: 'farmaceutico', kit: 'herbalismo', preco: null, pagina: 53,
       ramos: [{ id: 'branco', qtd: 5 }, { id: 'vermelho', qtd: 3 }, { id: 'amarelo', qtd: 1 }, { id: 'verde', qtd: 1 }],
       efeito: 'Por 5 minutos: +3 m de deslocamento, uma ação adicional por turno, vantagem em testes e TR de Destreza, +2 de CA. No fim, exaustão 2 (3 junto com Velocidade). Mais de 3 no mesmo dia mata.' },

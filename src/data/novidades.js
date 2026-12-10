@@ -1,7 +1,20 @@
   // "O que tem de novo". Nova versão: um objeto no topo da lista e NOVIDADES_VERSAO atualizado.
-  var NOVIDADES_VERSAO = 'v1.8';
+  var NOVIDADES_VERSAO = 'v1.9';
 
   var NOVIDADES = [
+    {
+      versao: 'v1.9',
+      titulo: 'Estabilização',
+      novo: [
+        "Animação de fundo diferente em cada aba: Modo infusão na Botica (folhas e bolhas de poção), Modo bálsamo na Enfermaria (cruzes e halos de cura) e Modo laboratório no Doutorado, na cor do arquétipo."
+      ],
+      alterado: [
+        "Os pontos do Guia que esperavam o Mestre foram decididos: o Ultra Energético fica no 15º nível, o Antídoto de Petrificação leva Vermelho, Azul e Branco ou Preto, a Cura Maior fica nas receitas gerais e os venenos levam 1 minuto, como os outros itens.",
+        "O Antídoto do Dr. Morte agora usa o Kit de Herbalismo.",
+        "Na Botica, o filtro \"Buscar entre\" vem antes da busca de receita.",
+        "Os dados salvos ficam com o formato fechado para a v2.0. Personagens da v1.0 em diante continuam abrindo sem perder nada."
+      ]
+    },
     {
       versao: 'v1.8',
       titulo: 'Conteúdo e personalização',

@@ -102,9 +102,9 @@ Funcionalidade copiada das irmãs usa o mesmo nome, o mesmo lugar na tela e o me
   - [ ] Variantes do D&D 2024 numa opção, se a mesa quiser. Fica para quando a mesa disser quais regras de 2024 quer: o Guia é de 5e e não traz essa versão.
 
 - [ ] **v1.9: Estabilização**
-  - [ ] Respostas do Mestre aplicadas nos pontos em aberto: Ultra Energético no 15º nível, ingredientes do Antídoto de Petrificação, receitas sem preço, receitas com os mesmos ramos, tempo de criação dos venenos, Cura Maior repetida e kit do Antídoto do Dr. Morte.
-  - [ ] Sem nenhum `confirmar:` nem `shortcut:` sobrando no código.
-  - [ ] Formato dos dados congelado para a v2.0, com migração testada a partir da v1.0.
+  - [x] Respostas do Mestre aplicadas nos pontos em aberto: Ultra Energético no 15º nível, ingredientes do Antídoto de Petrificação, receitas sem preço, receitas com os mesmos ramos, tempo de criação dos venenos, Cura Maior repetida e kit do Antídoto do Dr. Morte.
+  - [x] Sem nenhum `confirmar:` nem `shortcut:` sobrando no código.
+  - [x] Formato dos dados congelado para a v2.0, com migração testada a partir da v1.0.
   - [ ] Semana de uso real numa mesa antes de fechar a versão.
 
 - [ ] **v2.0: A Enfermaria completa**

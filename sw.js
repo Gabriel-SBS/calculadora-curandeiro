@@ -1,4 +1,4 @@
-const CACHE = 'curandeiro-v1-8';
+const CACHE = 'curandeiro-v1-9';
 const PAGINA = './index.html';
 const GUIA = ['01-botica', '02-lista', '03-enfermaria', '04-doutorado', '05-ficha', '06-mesa'].map((n) => './assets/tutorial/' + n + '.jpg');
 const PRECACHE = [PAGINA, './manifest.webmanifest'].concat(GUIA);

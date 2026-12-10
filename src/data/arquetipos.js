@@ -19,7 +19,7 @@
       { nivel: 3, nome: 'Efeito Placebo', pagina: 52, efeito: 'Depois de 2 doses do mesmo item herbáceo, a 3ª pode ser falsa e funciona igual.' },
       { nivel: 6, nome: 'Anestésico da Resistência Inabalável', pagina: 52, efeito: 'Receita de resistência a um tipo de dano por 10 minutos.' },
       { nivel: 11, nome: 'Cura Vital Ultrapoderosa', pagina: 53, efeito: 'Receita de cura de 3d8 a 9d8 que vira dano em 24 horas.' },
-      // confirmar: nível 15 fora dos níveis do Doutorado (3, 6, 11, 18), mas é o que o livro diz
+      // Nível 15, fora dos níveis do Doutorado (3, 6, 11, 18): a mesa decidiu manter como está no livro
       { nivel: 15, nome: 'Ultra Energético Incrível', pagina: 53, efeito: 'Receita de velocidade por 5 minutos, com exaustão no fim.' },
       { nivel: 18, nome: 'Última Poção de Poder Supremo', pagina: 53, efeito: 'Receita de 10 minutos de poder que termina em 0 PV e exaustão 5.' }
     ] },

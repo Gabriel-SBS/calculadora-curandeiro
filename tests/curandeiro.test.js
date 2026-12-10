@@ -673,3 +673,53 @@ test('v1.8: mesas, homebrew e Modo Editor', () => {
   assert.equal(app.receitaById('hbr1'), null);
   assert.equal(app.carregarEstado({ lista: [{ id: 'hbr1', qtd: 2 }] }).lista.length, 0);
 });
+
+// Formato dos dados congelado na v2.0: mudar a lista abaixo exige migração e teste novo
+const CAMPOS_ESTADO_V2 = ['aba', 'nomePersonagem', 'nivelCurandeiro', 'arquetipoCurandeiro', 'modoProgressao', 'orcamento', 'sessao', 'carteira',
+  'favoritos', 'grupo', 'caderno', 'diario', 'regrasCasa', 'ramoMarrom', 'estoque', 'lista', 'escolhas', 'bases', 'filtro', 'kitUsos',
+  'pacientes', 'pacienteAtual', 'usos', 'doutorado'];
+
+test('v1.9: formato congelado e migração a partir da v1.0', () => {
+  assert.equal(Object.keys(app.carregarEstado(null)).join(), CAMPOS_ESTADO_V2.join(), 'campos do estado mudaram: escreva a migração antes');
+
+  const v10 = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'perfis-v1.0.json'), 'utf8'));
+  const d = app.carregarPerfis(v10, null);
+  assert.equal(d.ativo, 'cm1a2b3c');
+  assert.equal(d.perfis.length, 2);
+  const e = d.perfis[0].estado;
+  assert.equal(e.nomePersonagem, 'Ilsa Verdemar');
+  assert.equal(e.nivelCurandeiro, 12);
+  assert.equal(e.arquetipoCurandeiro, 'hematologista');
+  assert.equal(e.modoProgressao, false);
+  assert.equal(app.totalPcCarteira(e.carteira), 12034);
+  assert.equal(e.carteira.hist.length, 1);
+  assert.equal(e.regrasCasa.economiaMult, 1.5);
+  assert.equal(e.regrasCasa.horasDia, 8);
+  assert.equal(e.ramoMarrom.ativo, true);
+  assert.equal(e.ramoMarrom.troca.join(), 'azul,verde');
+  assert.equal(e.estoque.azul, 9);
+  assert.equal(e.lista.length, 2);
+  assert.equal(e.escolhas.antidoto_petrificacao, 'preto');
+  assert.equal(e.kitUsos, 7);
+  assert.equal(e.pacientes[0].consulta.max, 99);
+  assert.equal(e.usos['acupuntura|p1'], 1);
+  assert.equal(e.doutorado.favores, 3);
+  assert.equal(e.doutorado.treinos[0].aluno, 'Lia');
+  // O que nasceu depois da v1.0 entra com o padrão
+  assert.equal(e.orcamento, 0);
+  assert.equal(e.sessao, null);
+  assert.equal(e.favoritos.receitas.length, 0);
+  assert.equal(e.grupo.length, 0);
+  assert.equal(e.caderno.notas, '');
+  assert.equal(e.diario.length, 0);
+  assert.equal(d.perfis[1].estado.nivelCurandeiro, 3);
+
+  // Salvar e carregar de novo não muda nada
+  const ida = JSON.stringify(d);
+  assert.equal(JSON.stringify(app.carregarPerfis(JSON.parse(ida), null)), ida);
+
+  // O estado de antes dos personagens (um só, na chave antiga) vira o primeiro personagem
+  const legado = app.carregarPerfis(null, v10.perfis[0].estado);
+  assert.equal(legado.perfis.length, 1);
+  assert.equal(legado.perfis[0].estado.nomePersonagem, 'Ilsa Verdemar');
+});

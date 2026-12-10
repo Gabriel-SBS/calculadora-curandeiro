@@ -1,0 +1,32 @@
+{
+  "ativo": "cm1a2b3c",
+  "perfis": [
+    {
+      "id": "cm1a2b3c",
+      "estado": {
+        "aba": "enfermaria",
+        "nomePersonagem": "Ilsa Verdemar",
+        "nivelCurandeiro": 12,
+        "arquetipoCurandeiro": "hematologista",
+        "modoProgressao": false,
+        "carteira": { "po": 120, "pp": 3, "pc": 4, "hist": [{ "id": "h1", "deltaPc": 12034, "motivo": "Venda: 2× Poção do Fôlego", "ts": "2026-06-01T20:00:00Z" }] },
+        "regrasCasa": { "economiaMult": 1.5, "horasDia": 8 },
+        "ramoMarrom": { "ativo": true, "preco": 2, "troca": ["azul", "verde"] },
+        "estoque": { "amarelo": 2, "verde": 5, "laranja": 0, "roxo": 1, "vermelho": 0, "azul": 9, "branco": 1, "preto": 0 },
+        "lista": [{ "id": "folego", "qtd": 3 }, { "id": "antidoto_petrificacao", "qtd": 1 }],
+        "escolhas": { "antidoto_petrificacao": "preto" },
+        "bases": {},
+        "filtro": "curandeiro",
+        "kitUsos": 7,
+        "pacientes": [{ "id": "p1", "nome": "Thorin", "consulta": { "min": 41, "max": 99, "tentativas": 2 } }],
+        "pacienteAtual": "p1",
+        "usos": { "acupuntura|p1": 1 },
+        "doutorado": { "anestesicoDoses": 2, "ultraDoses": 0, "sucoDoses": 1, "favores": 3, "favorGrandesUsado": true, "oCaraUsado": false, "inspiradorUsado": false, "treinos": [{ "aluno": "Lia", "pericia": "Atletismo" }] }
+      }
+    },
+    {
+      "id": "cm9z8y7x",
+      "estado": { "nomePersonagem": "Segundo", "nivelCurandeiro": 3 }
+    }
+  ]
+}
