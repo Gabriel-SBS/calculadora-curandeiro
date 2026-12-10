@@ -116,6 +116,6 @@ Funcionalidade copiada das irmãs usa o mesmo nome, o mesmo lugar na tela e o me
   - [ ] nenhum ponto do Guia está esperando resposta do Mestre;
   - [ ] testes de regras e E2E passam, inclusive os de Backup, Ponte e Modo Embutido;
   - [ ] funciona offline no celular, instalada como app;
-  - [ ] a auditoria de acessibilidade não acha nada grave;
+  - [x] a auditoria de acessibilidade não acha nada grave;
   - [ ] README, Guia e Novidades descrevem a versão como ela está;
   - [ ] alguém que nunca abriu a Enfermaria, mas usa a Cozinha, consegue criar uma poção e tratar um paciente sem ajuda.

@@ -2363,3 +2363,5 @@
   .enc-item .btn-reset { margin-top: 4px; }
   #enc-busca { width: 100%; margin-bottom: var(--sp-2); }
   @media (max-width: 420px) { .vs-modo { display: none; } }
+  /* 320 px (zoom de 400%): a barra quebra em duas linhas em vez de passar da tela */
+  @media (max-width: 360px) { .view-bar { flex-wrap: wrap; } .view-bar .view-switch { flex: 1 1 100%; border-left: 0; justify-content: space-between; } }

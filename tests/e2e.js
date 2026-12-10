@@ -719,6 +719,13 @@ async function abrirFicha(page) { if (!(await page.evaluate(() => document.getEl
         .filter((el) => el.offsetParent !== null && el.offsetHeight < 44).map((el) => el.id || el.textContent.trim().slice(0, 20)).slice(0, 5));
       assert.deepStrictEqual(pequenos, [], 'alvos de toque de 44 px no celular (' + id + ')');
     }
+    // 320 px equivale ao zoom de 400% (WCAG 1.4.10): nada pode passar da tela
+    await celPage.setViewportSize({ width: 320, height: 700 });
+    for (const id of ['botica', 'enfermaria', 'doutorado']) {
+      await aba(page, id);
+      const sw = await page.evaluate(() => document.documentElement.scrollWidth);
+      assert.ok(sw <= 320, 'nada passa da tela com 320 px (' + id + '): ' + sw);
+    }
     page = pageAntes;
     await cel.close();
   });
