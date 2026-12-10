@@ -494,6 +494,9 @@ async function abrirFicha(page) { if (!(await page.evaluate(() => document.getEl
     await page.click('#sessao-btn');
     assert.strictEqual(await texto(page, '#sessao-btn'), 'Encerrar sessão');
     await page.reload();
+    // espera a página terminar de montar o botão; ler logo após o reload pegava o rótulo inicial
+    await page.waitForFunction(() => document.querySelector('#sessao-btn').textContent.trim() === 'Encerrar sessão', null, { timeout: 5000 })
+      .catch(() => {});
     assert.strictEqual(await texto(page, '#sessao-btn'), 'Encerrar sessão', 'sessão aberta sobrevive ao recarregar');
     await page.click('#b-vender');
     await page.click('#sessao-btn');

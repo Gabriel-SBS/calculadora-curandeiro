@@ -10,7 +10,7 @@
     ] },
     { id: 'dr_morte', nome: 'Dr. Morte', pagina: 51, caracteristicas: [
       { nivel: 3, nome: 'Patologia Pestilenta', pagina: 51, efeito: 'Imune a doenças e venenos; desvantagem em Força (Atletismo). Tabela de sintomas só para interpretação.' },
-      { nivel: 6, nome: 'Hematologia Tóxica', pagina: 51, efeito: 'Cria venenos gastando PV (HEMATOLOGIA_TOXICA) + 1 ramo preto ou branco por frasco. Antitoxina por 5 PV + 1 uso do kit. Os PV só voltam com 3 L de água e um descanso curto; cair a 0 PV assim é morte.' },
+      { nivel: 6, nome: 'Hematologia Tóxica', pagina: 51, efeito: 'Cria venenos gastando PV (veja a tabela de venenos) + 1 ramo preto ou branco por frasco. Antitoxina por 5 PV + 1 uso do kit. Os PV só voltam com 3 L de água e um descanso curto; cair a 0 PV assim é morte.' },
       { nivel: 11, nome: 'Arma Endógena', pagina: 52, efeito: 'Arma leve do próprio corpo por 5 PV: +1d8 de veneno que ignora resistência e imunidade (2d8 no 15º, 3d8 no 20º).' },
       { nivel: 18, nome: 'Contágio Viral', pagina: 52, efeito: 'A arma endógena pode ser marcial; recupera PV igual à metade do dano de veneno causado e transmite a doença.' },
       { nivel: 18, nome: 'Antídoto', pagina: 52, efeito: 'Receita que cura sua doença e permite trocar de arquétipo.' }
@@ -26,7 +26,7 @@
     { id: 'medico_clandestino', nome: 'Médico Clandestino', pagina: 53, caracteristicas: [
       { nivel: 3, nome: 'Na Margem da Lei', pagina: 53, efeito: 'Eu Conheço Um Cara (Trabalho Honesto por metade do ouro + 1 favor), Rede de Contatos, Medicina Rústica (kit de 1d10 usos, 1 vez por dia) e a receita Substância.' },
       { nivel: 6, nome: 'Curandeiro do Submundo', pagina: 54, efeito: 'Medicina no lugar de Intimidação e Persuasão, Mercado Clandestino, Sangria Rápida (1d6), Acupuntura Agressiva (1d6) e Bálsamo de Risco (+BP de cura abaixo da metade dos PV).' },
-      { nivel: 11, nome: 'Fornecimento Ilícito', pagina: 54, efeito: 'Serviços pagos (SERVICOS_ILICITOS).' },
+      { nivel: 11, nome: 'Fornecimento Ilícito', pagina: 54, efeito: 'Serviços pagos do submundo: entrega, limpeza, guarda-costas, esconderijo, lavagem de dinheiro e empréstimo.' },
       { nivel: 18, nome: 'Favor dos Grandes', pagina: 55, efeito: 'Uma vez por mês, um favor de um líder influente.' },
       { nivel: 18, nome: 'Eu Conheço O Cara', pagina: 55, efeito: 'Uma única vez: um Campeão derrota uma criatura de ND até 30.' }
     ] },

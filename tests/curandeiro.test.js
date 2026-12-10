@@ -723,3 +723,13 @@ test('v1.9: formato congelado e migração a partir da v1.0', () => {
   assert.equal(legado.perfis.length, 1);
   assert.equal(legado.perfis[0].estado.nomePersonagem, 'Ilsa Verdemar');
 });
+
+test('nenhum efeito mostra nome de constante do código ao jogador', () => {
+  const textos = [].concat(
+    app.CURANDEIRO_RECEITAS.map(r => r.efeito),
+    app.CURANDEIRO_HABILIDADES.map(h => h.efeito),
+    app.CURANDEIRO_ARQUETIPOS.flatMap(a => a.caracteristicas.map(c => c.efeito))
+  );
+  const vazou = textos.filter(t => /[A-Z]{3,}_[A-Z_]+/.test(t || ''));
+  assert.deepEqual(JSON.parse(JSON.stringify(vazou)), []);
+});

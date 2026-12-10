@@ -66,7 +66,7 @@
       efeito: 'Cura a doença do Dr. Morte para sempre. Curado, você pode trocar de arquétipo e perde as habilidades deste.' },
     { id: 'anestesico', nome: 'Anestésico da Resistência Inabalável', nivel: 6, arquetipo: 'farmaceutico', kit: 'herbalismo', preco: null, pagina: 52,
       ramos: [{ id: 'branco', qtd: 2 }, { opcoes: ['preto', 'verde', 'vermelho', 'azul', 'branco', 'roxo', 'amarelo', 'laranja'], qtd: 1 }],
-      efeito: 'Resistência ao tipo de dano do ramo extra (ANESTESICO_RAMOS) por 10 minutos; depois, vulnerabilidade a ele por 30 minutos, +30 a cada nova dose.' },
+      efeito: 'Resistência ao tipo de dano do ramo extra (veja a tabela de ramos) por 10 minutos; depois, vulnerabilidade a ele por 30 minutos, +30 a cada nova dose.' },
     { id: 'cura_vital', nome: 'Cura Vital Ultrapoderosa', nivel: 11, arquetipo: 'farmaceutico', kit: 'herbalismo', preco: null, pagina: 53,
       ramos: [{ id: 'verde', qtd: 1 }, { id: 'roxo', qtd: 1 }, { id: 'amarelo', qtd: 1 }],
       efeito: 'Cura 3d8, 5d8, 7d8 ou 9d8, à escolha. Depois de 24 horas, a criatura sofre em dano o que curou, sem resistência.' },

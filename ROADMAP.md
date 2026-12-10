@@ -112,7 +112,7 @@ Funcionalidade copiada das irmãs usa o mesmo nome, o mesmo lugar na tela e o me
 
   Ela só sai quando:
   - [ ] cada item da lista de funcionalidades das irmãs existe aqui, no mesmo lugar e com o mesmo nome;
-  - [ ] todas as receitas, tratamentos e características foram conferidos com o PDF, número por número;
+  - [x] todas as receitas, tratamentos e características foram conferidos com o PDF, número por número;
   - [ ] nenhum ponto do Guia está esperando resposta do Mestre;
   - [ ] testes de regras e E2E passam, inclusive os de Backup, Ponte e Modo Embutido;
   - [ ] funciona offline no celular, instalada como app;
