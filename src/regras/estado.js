@@ -19,7 +19,14 @@
     kitUsos: KIT_SOCORROS_USOS,
     pacientes: [], // [{ id, nome, consulta: { min, max, tentativas } }]
     pacienteAtual: '',
-    usos: {} // { 'idHabilidade|idPaciente': vezes } dentro da janela atual
+    usos: {}, // { 'idHabilidade|idPaciente': vezes } dentro da janela atual
+    // Doutorado: só contadores que duram mais que uma rodada
+    doutorado: {
+      anestesicoDoses: 0, ultraDoses: 0, sucoDoses: 0,
+      favores: 0, favorGrandesUsado: false, oCaraUsado: false,
+      inspiradorUsado: false,
+      treinos: [] // [{ aluno, pericia }]
+    }
   };
 
   function estadoPadrao() {
@@ -74,5 +81,13 @@
       var n = Math.floor(num(usos[k], 0));
       if (hab && n > 0) e.usos[k] = Math.min(99, n);
     });
+    var d = raw.doutorado && typeof raw.doutorado === 'object' ? raw.doutorado : {};
+    ['anestesicoDoses', 'ultraDoses', 'sucoDoses', 'favores'].forEach(function (k) {
+      e.doutorado[k] = Math.max(0, Math.min(999, Math.floor(num(d[k], 0))));
+    });
+    ['favorGrandesUsado', 'oCaraUsado', 'inspiradorUsado'].forEach(function (k) { e.doutorado[k] = d[k] === true; });
+    e.doutorado.treinos = (Array.isArray(d.treinos) ? d.treinos : []).filter(function (t) {
+      return t && typeof t.aluno === 'string' && typeof t.pericia === 'string';
+    }).slice(0, 50).map(function (t) { return { aluno: t.aluno.slice(0, 40), pericia: t.pericia.slice(0, 40) }; });
     return e;
   }

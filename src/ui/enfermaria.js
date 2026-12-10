@@ -21,10 +21,6 @@
     };
     var trabalho = { rolagem: '', favor: false }; // não é salvo: vale só para a conta da vez
 
-    function esc(s) {
-      return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; });
-    }
-
     function pacienteAtual() {
       return ESTADO.pacientes.filter(function (p) { return p.id === ESTADO.pacienteAtual; })[0] || null;
     }
@@ -186,6 +182,7 @@
     });
     document.getElementById('e-longo').addEventListener('click', function () {
       ESTADO.usos = aplicarDescanso(ESTADO.usos, 'longo');
+      ESTADO.doutorado.inspiradorUsado = false; // Treino Inspirador: 1 vez por descanso longo
       avisar('Descanso longo: limites diários e de descanso zerados. A Consulta Grátis não volta.');
       salvarEstado();
     });

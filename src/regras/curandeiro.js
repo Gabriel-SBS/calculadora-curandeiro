@@ -314,3 +314,39 @@
     var bruto = valido ? Math.floor(r * t.fracaoOuro) : 0;
     return { valido: valido, bruto: bruto, liquido: bruto - t.custo, minimo: t.qtdD100, maximo: t.qtdD100 * 100 };
   }
+
+  // Doutorado
+
+  // Hemorragia (Hematologista, p. 51): começa em 1d6 e cada ação soma 1d6, até 5d6
+  function danoHemorragia(intensidade) {
+    return Math.max(1, Math.min(5, Math.floor(num(intensidade, 1)))) + 'd6';
+  }
+
+  // Arma Endógena (Dr. Morte, p. 52): 1d8 de veneno, 2d8 no 15º nível, 3d8 no 20º
+  function danoArmaEndogena(nivel) {
+    var n = nivelCurandeiro(nivel);
+    return (n >= 20 ? 3 : n >= 15 ? 2 : 1) + 'd8';
+  }
+
+  // Ultra Energético (Farmacêutico, p. 53): exaustão 2 no fim (3 junto com Velocidade); mais de 3 no dia mata
+  function riscoUltra(dosesHoje, comVelocidade) {
+    var d = Math.max(0, Math.floor(num(dosesHoje, 0)));
+    return { exaustao: d ? (comVelocidade ? 3 : 2) : 0, morte: d > 3, ultimaSegura: d === 3 };
+  }
+
+  // O Suco (Personal Trainer, p. 56): a penalidade dura um dia por dose seguida
+  function diasPenalidadeSuco(dosesSeguidas) {
+    return Math.max(0, Math.floor(num(dosesSeguidas, 0)));
+  }
+
+  // Fornecimento Ilícito (Médico Clandestino, p. 54 e 55)
+  function custoServico(id, valor, qtd, dias) {
+    var s = SERVICOS_ILICITOS.filter(function (x) { return x.id === id; })[0];
+    var v = Math.max(0, num(valor, 0));
+    if (!s) return null;
+    if (id === 'entrega') return v > s.limite ? null : v + v * s.frete;
+    if (id === 'guarda_costas') return Math.max(0, Math.floor(num(qtd, 0))) * Math.max(0, Math.floor(num(dias, 0))) * s.custoDia;
+    if (id === 'esconderijo') return Math.max(0, Math.floor(num(dias, 0))) * s.custoDia;
+    if (id === 'lavagem') return Math.floor(v * s.rendimentoMes * 100) / 100;
+    return null;
+  }

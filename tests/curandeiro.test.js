@@ -61,7 +61,7 @@ test('Arquivos compartilhados continuam iguais aos do Forjador', { skip: !fs.exi
 
 test('build.py junta todos os arquivos de src/ que existem', () => {
   const build = fs.readFileSync(path.join(__dirname, '..', 'build.py'), 'utf8');
-  for (const f of ['data/ramos.js', 'data/herbalismo.js', 'data/classe.js', 'data/receitas.js', 'data/arquetipos.js', 'regras/estado.js', 'regras/curandeiro.js', 'ui/abas.js', 'ui/ficha.js', 'ui/botica.js', 'ui/enfermaria.js']) {
+  for (const f of ['data/ramos.js', 'data/herbalismo.js', 'data/classe.js', 'data/receitas.js', 'data/arquetipos.js', 'regras/estado.js', 'regras/curandeiro.js', 'ui/abas.js', 'ui/ficha.js', 'ui/botica.js', 'ui/enfermaria.js', 'ui/doutorado.js']) {
     const [pasta, nome] = f.split('/');
     assert.ok(build.includes(`SRC / "${pasta}" / "${nome}"`), `build.py não inclui ${f}`);
   }
@@ -351,4 +351,38 @@ test('Estado da Enfermaria é conferido ao carregar', () => {
   assert.deepEqual({ ...e.pacientes[0].consulta }, { min: 5, max: null, tentativas: 3 });
   assert.equal(e.pacienteAtual, '');
   assert.deepEqual({ ...e.usos }, { 'acupuntura|p1': 1 });
+});
+
+// Doutorado (etapa 6)
+
+test('Hemorragia vai de 1d6 a 5d6; Arma Endógena cresce no 15º e no 20º', () => {
+  assert.equal(app.danoHemorragia(1), '1d6');
+  assert.equal(app.danoHemorragia(9), '5d6');
+  assert.equal(app.danoArmaEndogena(11), '1d8');
+  assert.equal(app.danoArmaEndogena(15), '2d8');
+  assert.equal(app.danoArmaEndogena(20), '3d8');
+});
+
+test('Ultra Energético: exaustão 2 ou 3, e a 4ª dose no dia mata', () => {
+  assert.deepEqual({ ...app.riscoUltra(1, false) }, { exaustao: 2, morte: false, ultimaSegura: false });
+  assert.equal(app.riscoUltra(1, true).exaustao, 3);
+  assert.equal(app.riscoUltra(3).ultimaSegura, true);
+  assert.equal(app.riscoUltra(4).morte, true);
+  assert.equal(app.diasPenalidadeSuco(3), 3);
+});
+
+test('Serviços do submundo: frete de 1/4, limite de 5.000 PO, diárias e lavagem', () => {
+  assert.equal(app.custoServico('entrega', 1000), 1250);
+  assert.equal(app.custoServico('entrega', 6000), null);
+  assert.equal(app.custoServico('guarda_costas', 0, 3, 2), 60);
+  assert.equal(app.custoServico('esconderijo', 0, 0, 4), 1000);
+  assert.equal(app.custoServico('lavagem', 2500), 250);
+});
+
+test('Estado do Doutorado é conferido ao carregar', () => {
+  const e = app.carregarEstado({ doutorado: { ultraDoses: -2, favores: '4', oCaraUsado: 'sim', treinos: [{ aluno: 'Lia', pericia: 'Atletismo' }, { aluno: 3 }] } });
+  assert.equal(e.doutorado.ultraDoses, 0);
+  assert.equal(e.doutorado.favores, 4);
+  assert.equal(e.doutorado.oCaraUsado, false);
+  assert.equal(e.doutorado.treinos.length, 1);
 });

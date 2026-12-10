@@ -11,6 +11,11 @@
 
   function aoMudarEstado(fn) { ouvintesEstado.push(fn); }
 
+  // Para tudo o que a pessoa digita (nomes de paciente, alunos) antes de ir para o HTML
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; });
+  }
+
   (function () {
     var selNivel = document.getElementById('f-nivel');
     var selArq = document.getElementById('f-arquetipo');
