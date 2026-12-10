@@ -61,7 +61,7 @@ test('Arquivos compartilhados continuam iguais aos do Forjador', { skip: !fs.exi
 
 test('build.py junta todos os arquivos de src/ que existem', () => {
   const build = fs.readFileSync(path.join(__dirname, '..', 'build.py'), 'utf8');
-  for (const f of ['data/ramos.js', 'data/herbalismo.js', 'data/classe.js', 'data/receitas.js', 'data/arquetipos.js', 'regras/estado.js', 'regras/curandeiro.js', 'ui/abas.js', 'ui/ficha.js', 'ui/botica.js']) {
+  for (const f of ['data/ramos.js', 'data/herbalismo.js', 'data/classe.js', 'data/receitas.js', 'data/arquetipos.js', 'regras/estado.js', 'regras/curandeiro.js', 'ui/abas.js', 'ui/ficha.js', 'ui/botica.js', 'ui/enfermaria.js']) {
     const [pasta, nome] = f.split('/');
     assert.ok(build.includes(`SRC / "${pasta}" / "${nome}"`), `build.py não inclui ${f}`);
   }
@@ -274,4 +274,81 @@ test('Receitas gerais com ramo "qualquer" (formato do Forjador) também têm cus
     assert.ok(Number.isFinite(c.custoPo) && c.custoPo > 0, r.id);
   }
   assert.equal(app.custoReceita('racao_vegetal').custoPo, 15);
+});
+
+// Enfermaria (etapa 5)
+
+const hab = (id) => app.habilidadeById(id);
+const est0 = (extra) => ({ nivelCurandeiro: 1, kitUsos: 10, estoque: { amarelo: 1, verde: 2, branco: 3 }, usos: {}, ...extra });
+
+test('Habilidades liberadas pelo nível', () => {
+  assert.equal(app.habilidadesDisponiveis(1).length, 5);
+  assert.ok(app.habilidadesDisponiveis(14).some((h) => h.id === 'tratamento_especial'));
+});
+
+test('Usar gasta kit e o ramo mais barato, e conta o limite por criatura', () => {
+  const r = app.usarHabilidade(est0(), hab('acupuntura'), 'p1');
+  assert.equal(r.ok, true);
+  assert.equal(r.kitUsos, 8);
+  assert.deepEqual([...r.ramosUsados], ['amarelo']);
+  assert.equal(r.estoque.amarelo, 0);
+  assert.equal(app.usosRestantes(hab('acupuntura'), r.usos, 'p1'), 0);
+  assert.equal(app.usosRestantes(hab('acupuntura'), r.usos, 'p2'), 1);
+  assert.equal(app.usarHabilidade({ ...est0(), usos: r.usos }, hab('acupuntura'), 'p1').motivo, 'limite');
+});
+
+test('Usar falha sem mudar nada quando falta kit, ramo ou paciente', () => {
+  assert.equal(app.usarHabilidade(est0({ kitUsos: 1 }), hab('massagem_revitalizante')).motivo, 'kit');
+  assert.equal(app.usarHabilidade(est0({ estoque: {} }), hab('pre_medicacao')).motivo, 'ramos');
+  assert.equal(app.usarHabilidade(est0(), hab('acupuntura'), '').motivo, 'paciente');
+});
+
+test('Mão Firme: no nível 7 o kit não é gasto; cura igual ao nível', () => {
+  const r = app.usarHabilidade(est0({ nivelCurandeiro: 7, kitUsos: 0 }), hab('estabilizacao_rapida'));
+  assert.equal(r.ok, true);
+  assert.equal(r.kitUsos, 0);
+  assert.equal(r.cura, 7);
+});
+
+test('Tratamento Especial pede 3 ramos de cores diferentes', () => {
+  const pouco = { nivelCurandeiro: 14, kitUsos: 10, estoque: { verde: 5, branco: 1 }, usos: {} };
+  assert.equal(app.usarHabilidade(pouco, hab('tratamento_especial')).motivo, 'ramos');
+  const ok = app.usarHabilidade({ ...pouco, estoque: { verde: 5, branco: 1, azul: 1 } }, hab('tratamento_especial'));
+  assert.deepEqual([...ok.ramosUsados].sort(), ['azul', 'branco', 'verde']);
+});
+
+test('Descansos zeram só as janelas certas; Consulta Grátis nunca volta', () => {
+  const usos = { 'acupuntura|p1': 1, 'tratamento_intensivo|*': 1, 'consulta_gratis|p1': 3, 'analise_critica|p2': 1 };
+  assert.deepEqual({ ...app.aplicarDescanso(usos, 'curto') }, { 'acupuntura|p1': 1, 'consulta_gratis|p1': 3 });
+  assert.deepEqual({ ...app.aplicarDescanso(usos, 'longo') }, { 'consulta_gratis|p1': 3 });
+});
+
+test('Consulta Grátis estreita o intervalo a cada resposta', () => {
+  let c = { min: 0, max: null, tentativas: 0 };
+  c = app.registrarConsulta(c, 100, 'menor');
+  assert.deepEqual({ ...c }, { min: 0, max: 99, tentativas: 1 });
+  c = app.registrarConsulta(c, 50, 'maior');
+  assert.deepEqual({ ...c }, { min: 51, max: 99, tentativas: 2 });
+  assert.equal(app.palpiteConsulta(c.min, c.max), 75);
+  assert.equal(app.registrarConsulta({ min: 0, max: null, tentativas: 0 }, 30, 'maior').min, 31);
+});
+
+test('Trabalho Honesto: confere a rolagem e desconta os 25 PO', () => {
+  assert.deepEqual({ ...app.ganhoTrabalho(5, 120, false) }, { valido: true, bruto: 120, liquido: 95, minimo: 2, maximo: 200 });
+  assert.equal(app.ganhoTrabalho(5, 120, true).bruto, 60);
+  assert.equal(app.ganhoTrabalho(1, 101, false).valido, false);
+});
+
+test('Estado da Enfermaria é conferido ao carregar', () => {
+  const e = app.carregarEstado({
+    kitUsos: 50,
+    pacientes: [{ id: 'p1', nome: 'Thorin', consulta: { min: 5, max: '', tentativas: 9 } }, { id: '<x>', nome: 'mal' }],
+    pacienteAtual: 'p9',
+    usos: { 'acupuntura|p1': 1, 'voar|p1': 2, 'reanimacao|p1': -1 }
+  });
+  assert.equal(e.kitUsos, 10);
+  assert.equal(e.pacientes.length, 1);
+  assert.deepEqual({ ...e.pacientes[0].consulta }, { min: 5, max: null, tentativas: 3 });
+  assert.equal(e.pacienteAtual, '');
+  assert.deepEqual({ ...e.usos }, { 'acupuntura|p1': 1 });
 });

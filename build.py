@@ -32,6 +32,7 @@ APP_PARTS = [
     SRC / "ui" / "abas.js",
     SRC / "ui" / "ficha.js",
     SRC / "ui" / "botica.js",
+    SRC / "ui" / "enfermaria.js",
 ]
 
 MARCADORES = ("{{STYLES}}", "{{APP_JS}}", "{{CONTROLES_JS}}", "{{TEMA_JS}}")

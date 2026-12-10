@@ -14,7 +14,12 @@
     lista: [], // [{ id, qtd }]
     escolhas: {}, // { idDaReceita: cor } para ramo "qualquer" ou "X ou Y"
     bases: {}, // { idDaReceita: idDaBase } para Diluído e Melhoradas
-    filtro: 'todas'
+    filtro: 'todas',
+    // Enfermaria
+    kitUsos: KIT_SOCORROS_USOS,
+    pacientes: [], // [{ id, nome, consulta: { min, max, tentativas } }]
+    pacienteAtual: '',
+    usos: {} // { 'idHabilidade|idPaciente': vezes } dentro da janela atual
   };
 
   function estadoPadrao() {
@@ -47,5 +52,27 @@
       });
     });
     e.filtro = ['todas', 'curandeiro', 'gerais'].indexOf(raw.filtro) >= 0 ? raw.filtro : 'todas';
+    e.kitUsos = Math.max(0, Math.min(KIT_SOCORROS_USOS, Math.floor(num(raw.kitUsos, KIT_SOCORROS_USOS))));
+    e.pacientes = (Array.isArray(raw.pacientes) ? raw.pacientes : []).filter(function (pc) {
+      return pc && typeof pc.id === 'string' && /^[a-z0-9]{1,20}$/.test(pc.id) && typeof pc.nome === 'string';
+    }).slice(0, 30).map(function (pc) {
+      var c = pc.consulta || {};
+      return {
+        id: pc.id,
+        nome: pc.nome.slice(0, 40),
+        consulta: {
+          min: Math.max(0, Math.floor(num(c.min, 0))),
+          max: c.max == null || c.max === '' ? null : Math.max(0, Math.floor(num(c.max, 0))),
+          tentativas: Math.max(0, Math.min(3, Math.floor(num(c.tentativas, 0))))
+        }
+      };
+    });
+    e.pacienteAtual = e.pacientes.some(function (pc) { return pc.id === raw.pacienteAtual; }) ? raw.pacienteAtual : '';
+    var usos = raw.usos && typeof raw.usos === 'object' ? raw.usos : {};
+    Object.keys(usos).forEach(function (k) {
+      var hab = habilidadeById(k.split('|')[0]);
+      var n = Math.floor(num(usos[k], 0));
+      if (hab && n > 0) e.usos[k] = Math.min(99, n);
+    });
     return e;
   }

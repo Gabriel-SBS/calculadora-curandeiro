@@ -158,3 +158,15 @@ body {
   .botica { grid-template-columns: minmax(0, 1fr); }
   .botica-lado { position: static; order: -1; }
 }
+
+/* Enfermaria */
+.botoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.linha { display: flex; align-items: flex-end; gap: 8px; margin-bottom: 8px; }
+.linha .campo-busca { min-width: 0; }
+.e-paciente-nota { align-self: flex-end; margin: 0 0 10px; }
+.kit-num { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.restam { font-size: 0.85rem; color: var(--muted); }
+.restam.zero { color: #b5541b; font-weight: 600; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn:disabled:hover { background: transparent; color: var(--accent); }
+.consulta-faixa { font-variant-numeric: tabular-nums; }

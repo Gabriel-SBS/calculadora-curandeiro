@@ -40,6 +40,7 @@
   var DOUTORADO_NIVEIS = [3, 6, 11, 18]; // p. 47
   var INDOLE_NIVEIS = [2, 7]; // p. 47: 2 perícias no 2º e mais 2 no 7º
   var MAO_FIRME_NIVEL = 7; // p. 48: a partir daqui nenhuma habilidade gasta uso do kit
+  var KIT_SOCORROS_USOS = 10; // o Guia não diz; é o kit de primeiros socorros do Livro do Jogador
 
   // Herbalismo do Curandeiro (p. 45) comparado ao de quem não é Curandeiro (p. 148 e 149)
   var HERBALISMO_CURANDEIRO = {

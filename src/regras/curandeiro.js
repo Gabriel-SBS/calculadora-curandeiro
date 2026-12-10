@@ -229,3 +229,88 @@
     l.linhas.forEach(function (x) { novo[x.cor] = x.tem - x.precisa; });
     return { ok: true, faltando: [], estoque: novo };
   }
+
+  // Enfermaria
+
+  var LIMITES_POR_CRIATURA = ['dia-criatura', 'criatura-total', 'descanso-curto-aliado'];
+
+  function habilidadeById(id) {
+    for (var i = 0; i < CURANDEIRO_HABILIDADES.length; i++) if (CURANDEIRO_HABILIDADES[i].id === id) return CURANDEIRO_HABILIDADES[i];
+    return null;
+  }
+
+  function habilidadesDisponiveis(nivel) {
+    var n = nivelCurandeiro(nivel);
+    return CURANDEIRO_HABILIDADES.filter(function (h) { return h.nivel <= n; });
+  }
+
+  function habPorCriatura(hab) { return LIMITES_POR_CRIATURA.indexOf(hab.limite) >= 0; }
+
+  function chaveUso(hab, pacienteId) { return hab.id + '|' + (habPorCriatura(hab) ? pacienteId : '*'); }
+
+  // null = sem limite
+  function usosRestantes(hab, usos, pacienteId) {
+    var lim = limiteHabilidade(hab);
+    if (!lim) return null;
+    return Math.max(0, lim.usos - ((usos || {})[chaveUso(hab, pacienteId)] || 0));
+  }
+
+  // Tira do estoque os ramos mais baratos que houver (guarda os raros); "diferentes" = uma cor de cada
+  function pegarRamos(estoque, qtd, diferentes) {
+    var novo = Object.assign({}, estoque);
+    var cores = [];
+    var ordem = RAMOS_DB.slice().sort(function (a, b) { return a.preco - b.preco; });
+    for (var i = 0; i < ordem.length && cores.length < qtd; i++) {
+      var cor = ordem[i].id;
+      while ((novo[cor] || 0) > 0 && cores.length < qtd) {
+        novo[cor]--;
+        cores.push(cor);
+        if (diferentes) break;
+      }
+    }
+    return cores.length === qtd ? { ok: true, cores: cores, estoque: novo } : { ok: false, cores: [], estoque: estoque };
+  }
+
+  // Gasta kit, ramos e o limite de uma vez; se algo faltar, nada muda
+  function usarHabilidade(est, hab, pacienteId) {
+    if (habPorCriatura(hab) && !pacienteId) return { ok: false, motivo: 'paciente' };
+    if (usosRestantes(hab, est.usos, pacienteId) === 0) return { ok: false, motivo: 'limite' };
+    var custo = custoHabilidade(hab, est.nivelCurandeiro);
+    if (custo.kit > est.kitUsos) return { ok: false, motivo: 'kit' };
+    var ramos = pegarRamos(est.estoque, custo.ramos, hab.ramosDiferentes);
+    if (!ramos.ok) return { ok: false, motivo: 'ramos' };
+    var usos = Object.assign({}, est.usos);
+    if (hab.limite) usos[chaveUso(hab, pacienteId)] = (usos[chaveUso(hab, pacienteId)] || 0) + 1;
+    return { ok: true, kitUsos: est.kitUsos - custo.kit, estoque: ramos.estoque, usos: usos, ramosUsados: ramos.cores, cura: custo.cura, bonusCura: custo.bonusCura };
+  }
+
+  // Descanso curto zera os limites "por descanso curto"; o longo zera também os diários
+  function aplicarDescanso(usos, tipo) {
+    var zera = tipo === 'longo'
+      ? ['descanso-curto', 'descanso-curto-aliado', 'dia', 'dia-criatura']
+      : ['descanso-curto', 'descanso-curto-aliado'];
+    var novo = {};
+    Object.keys(usos || {}).forEach(function (k) {
+      var hab = habilidadeById(k.split('|')[0]);
+      if (hab && zera.indexOf(hab.limite) < 0) novo[k] = usos[k];
+    });
+    return novo;
+  }
+
+  // Consulta Grátis: o Mestre diz se os PV são maiores ou menores que o palpite (máx. 3 por criatura)
+  function registrarConsulta(c, palpite, resposta) {
+    var p = Math.max(0, Math.floor(num(palpite, 0)));
+    var novo = { min: c.min, max: c.max, tentativas: Math.min(3, c.tentativas + 1) };
+    if (resposta === 'menor') novo.max = Math.max(novo.min, p - 1);
+    else if (resposta === 'maior') novo.min = novo.max == null ? p + 1 : Math.min(novo.max, p + 1);
+    return novo;
+  }
+
+  // Trabalho Honesto: o jogador rola e digita; aqui só confere e faz a conta
+  function ganhoTrabalho(nivel, rolagem, favor) {
+    var t = trabalhoHonesto(nivel, favor);
+    var r = Math.floor(num(rolagem, 0));
+    var valido = r >= t.qtdD100 && r <= t.qtdD100 * 100;
+    var bruto = valido ? Math.floor(r * t.fracaoOuro) : 0;
+    return { valido: valido, bruto: bruto, liquido: bruto - t.custo, minimo: t.qtdD100, maximo: t.qtdD100 * 100 };
+  }

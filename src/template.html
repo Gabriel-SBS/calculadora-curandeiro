@@ -99,7 +99,51 @@
       </div>
     </section>
     <section class="painel" id="painel-enfermaria" role="tabpanel" aria-labelledby="tab-enfermaria" hidden>
-      <p class="em-obra">Tratamentos, usos do kit e limites por criatura. Em construção.</p>
+      <div class="botica">
+        <div class="botica-receitas">
+          <div class="filtros">
+            <label class="campo">Paciente
+              <select id="e-paciente"></select>
+            </label>
+            <p class="nota e-paciente-nota">Os limites "por criatura" contam para o paciente escolhido.</p>
+          </div>
+          <ul class="receitas" id="e-habilidades"></ul>
+          <p class="aviso" id="e-aviso" role="status" aria-live="polite"></p>
+        </div>
+
+        <aside class="botica-lado">
+          <section class="bloco">
+            <h2>Kit de Primeiros Socorros</h2>
+            <div id="e-kit"></div>
+          </section>
+          <section class="bloco">
+            <h2>Descansos</h2>
+            <p class="nota">Zeram os limites de uso. O longo vale como um dia novo.</p>
+            <div class="botoes">
+              <button type="button" class="btn" id="e-curto">Descanso curto</button>
+              <button type="button" class="btn" id="e-longo">Descanso longo</button>
+            </div>
+          </section>
+          <section class="bloco">
+            <h2>Pacientes</h2>
+            <form class="linha" id="e-novo-paciente">
+              <label class="campo campo-busca">Nome do aliado ou criatura
+                <input type="text" id="e-nome-paciente" maxlength="40" autocomplete="off">
+              </label>
+              <button type="submit" class="btn">Adicionar</button>
+            </form>
+            <ul class="compras" id="e-pacientes"></ul>
+          </section>
+          <section class="bloco" id="e-consulta-bloco">
+            <h2>Consulta Grátis <span class="pag">p. 47</span></h2>
+            <div id="e-consulta"></div>
+          </section>
+          <section class="bloco">
+            <h2>Trabalho Honesto <span class="pag">p. 47</span></h2>
+            <div id="e-trabalho"></div>
+          </section>
+        </aside>
+      </div>
     </section>
     <section class="painel" id="painel-doutorado" role="tabpanel" aria-labelledby="tab-doutorado" hidden>
       <p class="em-obra">Painéis dos cinco arquétipos. Em construção.</p>
