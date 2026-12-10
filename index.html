@@ -2415,7 +2415,7 @@
       <p class="sub" id="hero-sub">Receitas da Botica, tratamentos e o Doutorado em Medicina do Guia de Xyleff Sualky (p. 43–56).</p>
     </div>
     <div class="view-bar" role="group" aria-label="Exibição">
-      <button type="button" class="theme-btn" id="paleta-btn" aria-label="Buscar (Ctrl+K)" title="Buscar receita, tratamento ou ação (Ctrl+K)">
+      <button type="button" class="theme-btn" id="paleta-btn" aria-label="Buscar comando (Ctrl+K)" title="Buscar receita, tratamento ou ação (Ctrl+K)">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></g></svg>
       </button>
       <button type="button" class="theme-btn" id="theme-btn" aria-label="Mudar para tema noturno" title="Mudar para tema noturno">
@@ -2920,6 +2920,8 @@
       <button type="button" class="btn-reset" id="novidades-foot-btn">o que tem de novo</button>
       <button type="button" class="btn-reset" id="atalhos-foot-btn">atalhos (?)</button>
       <button type="button" class="btn-reset" id="export-md-btn">ficha (.md)</button>
+      <button type="button" class="btn-reset" id="backup-export-btn">exportar backup (.json)</button>
+      <button type="button" class="btn-reset" id="backup-import-btn">importar backup</button>
       <button type="button" class="btn-reset" id="diag-btn">diagnóstico</button>
       <button type="button" class="btn-reset" id="reset-btn">restaurar padrão</button>
     </div>
@@ -3025,7 +3027,7 @@
         <h2 id="paleta-title">Buscar</h2>
         <p class="nov-sub">Receitas, tratamentos, características e ações. Use ↑ ↓ e Enter (Ctrl+K)</p>
       </div>
-      <button type="button" class="nov-close" id="paleta-close" aria-label="Fechar" title="Fechar">
+      <button type="button" class="nov-close" id="paleta-close" aria-label="Fechar paleta" title="Fechar paleta">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
     </header>
@@ -3042,7 +3044,7 @@
         <h2 id="tutorial-title">Guia da Enfermaria do Curandeiro</h2>
         <p class="nov-sub">Onde fica cada ferramenta e como usar na mesa</p>
       </div>
-      <button type="button" class="nov-close" id="tutorial-close" aria-label="Fechar" title="Fechar">
+      <button type="button" class="nov-close" id="tutorial-close" aria-label="Fechar guia" title="Fechar guia">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
     </header>
@@ -3073,7 +3075,7 @@
         <h2 id="combate-title">Modo Combate</h2>
         <p class="nov-sub">Rodadas, kit, tratamentos de ação e ação bônus e o Hematologista (Alt+B)</p>
       </div>
-      <button type="button" class="nov-close" id="combate-close" aria-label="Fechar" title="Fechar">
+      <button type="button" class="nov-close" id="combate-close" aria-label="Fechar modo combate" title="Fechar modo combate">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
     </header>
@@ -3090,7 +3092,7 @@
         <h2 id="editor-title">Modo Editor</h2>
         <p class="nov-sub" id="editor-sub">Vale só para a mesa ativa</p>
       </div>
-      <button type="button" class="nov-close" id="editor-close" aria-label="Fechar" title="Fechar">
+      <button type="button" class="nov-close" id="editor-close" aria-label="Fechar editor do item" title="Fechar editor do item">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
     </header>
@@ -3116,7 +3118,7 @@
         <h2 id="enciclopedia-title">Enciclopédia</h2>
         <p class="nov-sub" id="enciclopedia-sub">O capítulo do Curandeiro, o Herbalismo e o Homebrew da mesa</p>
       </div>
-      <button type="button" class="nov-close" id="enciclopedia-close" aria-label="Fechar" title="Fechar">
+      <button type="button" class="nov-close" id="enciclopedia-close" aria-label="Fechar enciclopédia" title="Fechar enciclopédia">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
     </header>
@@ -7243,6 +7245,10 @@
         salvarEstado();
       });
     });
+
+    // Rodapé igual ao das irmãs: os mesmos botões de backup da Ficha
+    document.getElementById('backup-export-btn').addEventListener('click', function () { document.getElementById('x-exportar').click(); });
+    document.getElementById('backup-import-btn').addEventListener('click', function () { document.getElementById('x-importar').click(); });
 
     aoMudarEstado(render);
     render();

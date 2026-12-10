@@ -194,6 +194,9 @@ async function abrirFicha(page) { if (!(await page.evaluate(() => document.getEl
     const arq = path.join(await dl.path());
     const dados = JSON.parse(fs.readFileSync(arq, 'utf8'));
     assert.ok(dados && JSON.stringify(dados).length > 50, 'backup tem conteúdo');
+    // o rodapé tem o mesmo botão, como nas irmãs
+    const [dl2] = await Promise.all([page.waitForEvent('download'), page.click('#backup-export-btn')]);
+    assert.match(dl2.suggestedFilename(), /\.json$/, 'exportar backup do rodapé baixa o .json');
     const antes = await page.locator('#f-perfil option').count();
     await page.setInputFiles('#x-importar', arq);
     await page.waitForTimeout(200);

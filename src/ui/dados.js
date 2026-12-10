@@ -97,6 +97,10 @@
       });
     });
 
+    // Rodapé igual ao das irmãs: os mesmos botões de backup da Ficha
+    document.getElementById('backup-export-btn').addEventListener('click', function () { document.getElementById('x-exportar').click(); });
+    document.getElementById('backup-import-btn').addEventListener('click', function () { document.getElementById('x-importar').click(); });
+
     aoMudarEstado(render);
     render();
   })();
