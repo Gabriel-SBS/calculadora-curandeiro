@@ -604,6 +604,98 @@ async function abrirFicha(page) { if (!(await page.evaluate(() => document.getEl
     await page.reload();
   });
 
+  await runStage('conteudo', async () => {
+    const base = url(path.join(raiz, 'index.html'));
+    await page.evaluate(() => localStorage.clear());
+    await page.goto(base);
+    await page.reload();
+    await abrirFicha(page);
+
+    // Homebrew de receita entra na Botica com custo e venda
+    await page.fill('#hb-nome', 'Chá de Lua');
+    await page.fill('#hb-preco', '80');
+    await page.fill('#hb-ramos', '2 dourado');
+    await page.click('#hb-add');
+    assert.match(await texto(page, '#x-aviso'), /8 cores/, 'cor inválida avisa');
+    await page.fill('#hb-ramos', '2 azul');
+    await page.fill('#hb-efeito', 'Dorme <b>bem</b>.');
+    await page.click('#hb-add');
+    assert.strictEqual(await texto(page, '#hb-count'), '1 item');
+    // Tratamento homebrew
+    await page.click('#hb-tipo [data-hb-tipo="tratamento"]');
+    await page.fill('#hb-nome', 'Talas');
+    await page.fill('#hb-kit', '2');
+    await page.fill('#hb-tempo', 'Ação');
+    await page.click('#hb-add');
+    assert.strictEqual(await texto(page, '#hb-count'), '2 itens');
+    await page.click('#ficha-btn');
+
+    await aba(page, 'botica');
+    await page.fill('#b-combo-wrap input', 'chá de lua');
+    await page.keyboard.press('Enter');
+    assert.match(await texto(page, '#b-custo'), /^100\s?PO$/);
+    assert.match(await texto(page, '#b-venda'), /80/);
+
+    // Modo Editor muda a venda do livro só nesta mesa
+    assert.ok(await page.isHidden('#b-editar'), 'Editar só aparece no Modo Editor');
+    await abrirFicha(page);
+    await page.click('#ms-editor');
+    await page.click('#ficha-btn');
+    await page.fill('#b-combo-wrap input', 'fôlego');
+    await page.keyboard.press('Enter');
+    await page.click('#b-editar');
+    await page.fill('#ed-preco', '450');
+    await page.click('#ed-salvar');
+    assert.match(await texto(page, '#b-venda'), /450/);
+
+    // Tratamento homebrew na Enfermaria
+    await aba(page, 'enfermaria');
+    await page.fill('#e-combo-wrap input', 'talas');
+    await page.keyboard.press('Enter');
+    await page.click('#e-usar');
+    assert.match(await texto(page, '#e-aviso'), /Talas: gastou 2 usos do kit/);
+
+    // Pacote da mesa: baixa, cria outra mesa (volta ao livro) e importa
+    await abrirFicha(page);
+    const [pac] = await Promise.all([page.waitForEvent('download'), page.click('#ms-exportar')]);
+    const caminho = await pac.path();
+    await page.click('#ms-nova');
+    assert.match(await texto(page, '#ms-info'), /0 homebrews · 0 edições/);
+    await page.click('#ficha-btn');
+    await aba(page, 'botica');
+    assert.match(await texto(page, '#b-venda'), /300/, 'mesa nova usa o preço do livro');
+    await abrirFicha(page);
+    await page.setInputFiles('#ms-arquivo', caminho);
+    await page.waitForFunction(() => /importada/.test(document.getElementById('x-aviso').textContent));
+    assert.match(await texto(page, '#ms-info'), /2 homebrews · 1 edição/);
+    await page.click('#ficha-btn');
+
+    // Enciclopédia acha o homebrew, mostra o texto como texto e abre na Botica
+    await page.click('#enciclopedia-btn');
+    await page.fill('#enc-busca', 'lua');
+    assert.strictEqual(await texto(page, '#enc-count'), '1 resultado');
+    assert.strictEqual(await page.locator('#enc-lista b').count(), 0, 'efeito do homebrew não vira HTML');
+    await page.fill('#enc-busca', '');
+    await page.click('#enc-filtro [data-enc="ramo"]');
+    assert.strictEqual(await texto(page, '#enc-count'), '8 resultados');
+    await page.click('#enc-filtro [data-enc="todas"]');
+    await page.fill('#enc-busca', 'lua');
+    await page.click('#enc-lista [data-enc-abrir]');
+    assert.strictEqual(await page.getAttribute('#tab-botica', 'aria-selected'), 'true');
+    assert.match(await page.inputValue('#b-combo-wrap input'), /Chá de Lua/);
+
+    // Apagar o homebrew que está escolhido não quebra a Botica
+    await abrirFicha(page);
+    await page.click('#hb-lista [data-hb-rm]');
+    assert.strictEqual(await texto(page, '#hb-count'), '1 item');
+    await page.click('#ficha-btn');
+    assert.strictEqual(await page.inputValue('#b-combo-wrap input'), '');
+
+    await page.evaluate(() => localStorage.clear());
+    await page.goto(base);
+    await page.reload();
+  });
+
   await runStage('mobile', async () => {
     const cel = await browser.newContext({ viewport: { width: 390, height: 900 }, hasTouch: true, isMobile: true });
     const celPage = await cel.newPage();

@@ -96,10 +96,10 @@ Funcionalidade copiada das irmãs usa o mesmo nome, o mesmo lugar na tela e o me
   - [x] Imprimir e salvar em PDF, com uma folha limpa por aba.
 
 - [ ] **v1.8: Conteúdo e personalização**
-  - [ ] Enciclopédia com tudo do capítulo e do Herbalismo, pesquisável.
-  - [ ] Modo Editor do catálogo e Homebrew (receitas e tratamentos próprios da mesa).
-  - [ ] Mesas/Campanha, como nas irmãs.
-  - [ ] Variantes do D&D 2024 numa opção, se a mesa quiser.
+  - [x] Enciclopédia com tudo do capítulo e do Herbalismo, pesquisável.
+  - [x] Modo Editor do catálogo e Homebrew (receitas e tratamentos próprios da mesa).
+  - [x] Mesas/Campanha, como nas irmãs.
+  - [ ] Variantes do D&D 2024 numa opção, se a mesa quiser. Fica para quando a mesa disser quais regras de 2024 quer: o Guia é de 5e e não traz essa versão.
 
 - [ ] **v1.9: Estabilização**
   - [ ] Respostas do Mestre aplicadas nos pontos em aberto: Ultra Energético no 15º nível, ingredientes do Antídoto de Petrificação, receitas sem preço, receitas com os mesmos ramos, tempo de criação dos venenos, Cura Maior repetida e kit do Antídoto do Dr. Morte.

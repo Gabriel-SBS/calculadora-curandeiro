@@ -69,6 +69,7 @@
     function ehDoCurandeiro(r) { return CURANDEIRO_RECEITAS.indexOf(r) >= 0; }
 
     function rotuloOrigem(r) {
+      if (r.homebrew) return 'Homebrew da mesa';
       if (r.arquetipo) return arquetipoById(r.arquetipo).nome;
       return ehDoCurandeiro(r) ? 'Curandeiro' : 'Herbalismo geral';
     }
@@ -147,7 +148,7 @@
     function renderAtalhos() {
       var favs = ESTADO.favoritos.receitas;
       var ids = favs.concat(recentes.length ? recentes : disponiveis().slice(0, 4).map(function (r) { return r.id; }))
-        .filter(function (id, i, a) { return a.indexOf(id) === i; }).slice(0, Math.max(6, favs.length));
+        .filter(function (id, i, a) { return a.indexOf(id) === i && receitaById(id); }).slice(0, Math.max(6, favs.length));
       elAtalhos.innerHTML = ids.map(function (id) {
         return '<button type="button" class="btn-chip' + (id === atual ? ' active' : '') + '" data-pick="' + id + '">' + (favs.indexOf(id) >= 0 ? '★ ' : '') + receitaById(id).nome + '</button>';
       }).join('');

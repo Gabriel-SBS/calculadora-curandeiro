@@ -1,7 +1,17 @@
   // "O que tem de novo". Nova versão: um objeto no topo da lista e NOVIDADES_VERSAO atualizado.
-  var NOVIDADES_VERSAO = 'v1.7';
+  var NOVIDADES_VERSAO = 'v1.8';
 
   var NOVIDADES = [
+    {
+      versao: 'v1.8',
+      titulo: 'Conteúdo e personalização',
+      novo: [
+        "Enciclopédia (Alt+E ou o botão na barra): todas as receitas do Curandeiro e do Herbalismo, os tratamentos, as características dos 5 Doutorados e os 8 ramos, com busca e filtro. Cada receita e tratamento abre direto na aba.",
+        "Mesas na Ficha: cada mesa guarda o próprio Homebrew e as edições, e vale para todos os personagens. O Pacote da Mesa leva tudo para outro jogador.",
+        "Homebrew: receitas (com ramos e preço de venda) e tratamentos (com kit, ramos e tempo) próprios da mesa. Eles aparecem na Botica, na Enfermaria, na busca e na Enciclopédia.",
+        "Modo Editor: ligado na Mesa, mostra Editar na Botica e na Enfermaria para mudar a venda, o kit, os ramos e o efeito do livro só naquela mesa, com um botão para voltar ao livro."
+      ]
+    },
     {
       versao: 'v1.7',
       titulo: 'Recursos pequenos',

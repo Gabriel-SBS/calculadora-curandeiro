@@ -153,7 +153,7 @@
           lista.push({ nome: c.nome, tipo: a.nome + ', ' + c.nivel + 'º nível', fn: function () { abrirAba('doutorado'); } });
         });
       });
-      [['Resumo p/ Mestre', 'resumo-mestre-btn'], [ESTADO.sessao ? 'Encerrar sessão' : 'Iniciar sessão', 'sessao-btn'], ['Modo Combate', 'combate-btn'],
+      [['Resumo p/ Mestre', 'resumo-mestre-btn'], [ESTADO.sessao ? 'Encerrar sessão' : 'Iniciar sessão', 'sessao-btn'], ['Modo Combate', 'combate-btn'], ['Enciclopédia', 'enciclopedia-btn'],
         ['Ficha, Carteira e backup', 'ficha-btn'], ['Descanso curto', 'e-curto'], ['Descanso longo', 'e-longo'], ['Guia', 'tutorial-btn'],
         ['Novidades', 'novidades-btn'], ['Diagnóstico', 'diag-btn'], ['Atalhos de teclado', 'atalhos-foot-btn'], ['Trocar tema', 'theme-btn'],
         ['Ficha em Markdown (.md)', 'export-md-btn'], ['Imprimir / PDF', 'print-btn']].forEach(function (x) {

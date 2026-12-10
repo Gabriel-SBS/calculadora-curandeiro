@@ -2373,6 +2373,17 @@
   .saque-acao { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .saque-acao input { grid-column: 1 / -1; }
 
+  /* v1.8: Homebrew, Modo Editor e Enciclopédia */
+  .hb-linha { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 0 var(--sp-3); }
+  #hb-tipo { margin-bottom: var(--sp-3); }
+  .enc-lista { list-style: none; margin: var(--sp-2) 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: min(60vh, 520px); overflow-y: auto; }
+  .enc-item { padding: 9px 11px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); }
+  .enc-item h3 { margin: 0; font-size: var(--fs-md); display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .enc-meta { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-dim); font-weight: 500; }
+  .enc-item p { margin: 4px 0 0; font-size: 13.5px; line-height: 1.5; }
+  .enc-item .btn-reset { margin-top: 4px; }
+  #enc-busca { width: 100%; margin-bottom: var(--sp-2); }
+
 </style>
 </head>
 <body>
@@ -2392,7 +2403,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v1.7</span>
+          <span class="nov-btn-ver" id="novidades-ver">v1.8</span>
         </button>
         <button type="button" class="nov-btn tut-btn" id="tutorial-btn" title="Guia com prints mostrando onde fica cada função">
           <span>Guia</span>
@@ -2468,6 +2479,7 @@
     <button type="button" class="btn-ghost coz-bar-btn" id="resumo-mestre-btn" title="Copiar resumo do Curandeiro para o Discord ou o Mestre (Alt+R)">Resumo p/ Mestre</button>
     <button type="button" class="btn-ghost coz-bar-btn" id="sessao-btn" title="Iniciar ou encerrar o Modo Sessão, com resumo no fim">Iniciar sessão</button>
     <button type="button" class="btn-ghost coz-bar-btn" id="combate-btn" title="Modo Combate: rodadas, kit e tratamentos rápidos (Alt+B)">Combate</button>
+    <button type="button" class="btn-ghost coz-bar-btn" id="enciclopedia-btn" title="Enciclopédia: receitas, tratamentos, Doutorado e ramos, pesquisável (Alt+E)">Enciclopédia</button>
     <span class="coz-qp-hint" id="f-dica"></span>
   </section>
 
@@ -2680,6 +2692,7 @@
         <button type="button" class="btn-ghost" id="b-cartao">Cartão PNG</button>
         <button type="button" class="btn-ghost" id="b-copiar">Copiar resultado</button>
         <button type="button" class="btn-ghost" id="b-favorito" aria-pressed="false">Favoritar</button>
+        <button type="button" class="btn-ghost" id="b-editar" hidden>Editar</button>
       </div>
       <p class="aviso" id="b-aviso" role="status" aria-live="polite"></p>
       <div class="receipt">
@@ -2707,6 +2720,7 @@
         <button type="button" class="btn-ghost" id="e-cartao">Cartão PNG</button>
         <button type="button" class="btn-ghost" id="e-copiar">Copiar resultado</button>
         <button type="button" class="btn-ghost" id="e-favorito" aria-pressed="false">Favoritar</button>
+        <button type="button" class="btn-ghost" id="e-editar" hidden>Editar</button>
       </div>
       <p class="aviso" id="e-aviso" role="status" aria-live="polite"></p>
     </section>
@@ -2834,6 +2848,54 @@
           </div>
           <ul class="cad-ck-list" id="di-lista"></ul>
         </section>
+        <section class="magicos-block">
+          <h3 class="vantagens-title">Mesa <span class="mods-total" id="ms-info"></span></h3>
+          <p class="mao-obra-note">A mesa guarda o Homebrew e as edições do Modo Editor, e vale para todos os personagens deste navegador. O Pacote da Mesa leva tudo para outro jogador.</p>
+          <div class="field-group">
+            <label for="ms-mesa">Mesa ativa</label>
+            <select id="ms-mesa"></select>
+          </div>
+          <div class="coz-inline-form">
+            <input id="ms-nome" type="text" maxlength="40" placeholder="Nome da mesa" autocomplete="off" aria-label="Nome da mesa">
+            <button type="button" class="btn-ghost" id="ms-renomear">Renomear</button>
+          </div>
+          <div class="result-actions">
+            <button type="button" class="btn-ghost" id="ms-nova">Nova mesa</button>
+            <button type="button" class="btn-ghost" id="ms-excluir">Excluir esta</button>
+            <button type="button" class="btn-ghost" id="ms-exportar">Baixar pacote</button>
+            <button type="button" class="btn-ghost" id="ms-importar">Importar pacote</button>
+            <input type="file" id="ms-arquivo" accept=".json,application/json" hidden>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-label">
+              <span class="t-name">Modo Editor</span>
+              <span class="t-sub">Mostra Editar na Botica e na Enfermaria para mudar preço, kit, ramos e efeito do livro só nesta mesa.</span>
+            </div>
+            <button type="button" class="switch" id="ms-editor" role="switch" aria-checked="false" aria-label="Modo Editor"><span class="knob"></span></button>
+          </div>
+        </section>
+        <section class="magicos-block">
+          <h3 class="vantagens-title">Homebrew <span class="mods-total" id="hb-count">0 itens</span></h3>
+          <p class="mao-obra-note">Receitas e tratamentos próprios da mesa. Eles aparecem na Botica, na Enfermaria, na busca e na Enciclopédia.</p>
+          <div class="lucro-presets" role="radiogroup" aria-label="Tipo de homebrew" id="hb-tipo">
+            <button type="button" class="btn-chip active" data-hb-tipo="receita" role="radio" aria-checked="true">Receita</button>
+            <button type="button" class="btn-chip" data-hb-tipo="tratamento" role="radio" aria-checked="false">Tratamento</button>
+          </div>
+          <div class="field-group"><label for="hb-nome">Nome</label><input id="hb-nome" type="text" maxlength="60" autocomplete="off"></div>
+          <div class="hb-linha">
+            <div class="field-group"><label for="hb-nivel">Nível</label><input id="hb-nivel" type="number" min="1" max="20" value="1" inputmode="numeric"></div>
+            <div class="field-group" data-hb-campo="receita"><label for="hb-preco">Venda (PO)</label><input id="hb-preco" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></div>
+            <div class="field-group" data-hb-campo="tratamento" hidden><label for="hb-kit">Usos do kit</label><input id="hb-kit" type="number" min="0" max="10" value="1" inputmode="numeric"></div>
+          </div>
+          <div class="field-group" data-hb-campo="receita"><label for="hb-ramos">Ramos</label><input id="hb-ramos" type="text" maxlength="120" placeholder="Ex.: 3 azul, 1 branco" autocomplete="off"></div>
+          <div class="hb-linha" data-hb-campo="tratamento" hidden>
+            <div class="field-group"><label for="hb-ramos-n">Ramos gastos</label><input id="hb-ramos-n" type="number" min="0" max="8" value="0" inputmode="numeric"></div>
+            <div class="field-group"><label for="hb-tempo">Tempo</label><input id="hb-tempo" type="text" maxlength="40" placeholder="Ação bônus" autocomplete="off"></div>
+          </div>
+          <div class="field-group"><label for="hb-efeito">Efeito</label><textarea id="hb-efeito" rows="3" maxlength="600"></textarea></div>
+          <button type="button" class="btn-ghost btn-strong" id="hb-add">Adicionar à mesa</button>
+          <ul class="cad-ck-list" id="hb-lista"></ul>
+        </section>
         <section class="magicos-block t-niveis-bloco">
           <h3 class="vantagens-title">Tabela 1–20</h3>
           <p class="mao-obra-note">Bônus de proficiência, características (classe e Doutorado escolhido), receitas e habilidades novas em cada nível (p. 44).</p>
@@ -2883,6 +2945,7 @@
         <div class="diag-row"><span>Copiar o Resumo p/ Mestre</span><strong>Alt + R</strong></div>
         <div class="diag-row"><span>Buscar receita, tratamento ou ação</span><strong>Ctrl + K</strong></div>
         <div class="diag-row"><span>Modo Combate</span><strong>Alt + B</strong></div>
+        <div class="diag-row"><span>Enciclopédia</span><strong>Alt + E</strong></div>
         <div class="diag-row"><span>Descanso curto · Descanso longo</span><strong>Alt + S · Alt + L</strong></div>
         <div class="diag-row"><span>Abrir esta janela de atalhos</span><strong>?</strong></div>
         <div class="diag-row"><span>Fechar janela ou menu aberto</span><strong>Esc</strong></div>
@@ -3014,6 +3077,57 @@
     <div class="nov-body">
       <div id="combate-body"></div>
       <p class="aviso" id="combate-aviso" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+</dialog>
+<dialog class="nov-dialog" id="editor-dialog" aria-labelledby="editor-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="editor-title">Modo Editor</h2>
+        <p class="nov-sub" id="editor-sub">Vale só para a mesa ativa</p>
+      </div>
+      <button type="button" class="nov-close" id="editor-close" aria-label="Fechar" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div class="field-group" data-ed="receita"><label for="ed-preco">Venda (PO)</label><input id="ed-preco" type="number" min="0" step="0.01" inputmode="decimal"></div>
+      <div class="hb-linha" data-ed="tratamento">
+        <div class="field-group"><label for="ed-kit">Usos do kit</label><input id="ed-kit" type="number" min="0" max="10" inputmode="numeric"></div>
+        <div class="field-group"><label for="ed-ramos">Ramos gastos</label><input id="ed-ramos" type="number" min="0" max="8" inputmode="numeric"></div>
+      </div>
+      <div class="field-group"><label for="ed-efeito">Efeito</label><textarea id="ed-efeito" rows="5" maxlength="600"></textarea></div>
+      <p class="mao-obra-note" id="ed-livro-txt"></p>
+      <div class="tut-foot">
+        <button type="button" class="btn-reset" id="ed-livro">voltar ao livro</button>
+        <button type="button" class="btn-ghost btn-strong" id="ed-salvar">Salvar nesta mesa</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+<dialog class="nov-dialog" id="enciclopedia-dialog" aria-labelledby="enciclopedia-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="enciclopedia-title">Enciclopédia</h2>
+        <p class="nov-sub" id="enciclopedia-sub">O capítulo do Curandeiro, o Herbalismo e o Homebrew da mesa</p>
+      </div>
+      <button type="button" class="nov-close" id="enciclopedia-close" aria-label="Fechar" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <input id="enc-busca" type="search" placeholder="Ex.: veneno, estanca, sangue, azul" autocomplete="off" aria-label="Buscar na Enciclopédia">
+      <div class="lucro-presets" id="enc-filtro" role="radiogroup" aria-label="Categoria">
+        <button type="button" class="btn-chip active" data-enc="todas" role="radio" aria-checked="true">Tudo</button>
+        <button type="button" class="btn-chip" data-enc="receita" role="radio" aria-checked="false">Receitas</button>
+        <button type="button" class="btn-chip" data-enc="tratamento" role="radio" aria-checked="false">Tratamentos</button>
+        <button type="button" class="btn-chip" data-enc="doutorado" role="radio" aria-checked="false">Doutorado</button>
+        <button type="button" class="btn-chip" data-enc="ramo" role="radio" aria-checked="false">Ramos</button>
+      </div>
+      <p class="mao-obra-note" id="enc-count" role="status" aria-live="polite"></p>
+      <ul class="enc-lista" id="enc-lista"></ul>
     </div>
   </div>
 </dialog>
@@ -3476,9 +3590,19 @@
     { id: 'emprestimo', nome: 'Empréstimo', prazoMeses: 1, efeito: 'Qualquer quantia, para pagar em 1 mês; entradas na conta abatem a dívida.' }
   ];
   // "O que tem de novo". Nova versão: um objeto no topo da lista e NOVIDADES_VERSAO atualizado.
-  var NOVIDADES_VERSAO = 'v1.7';
+  var NOVIDADES_VERSAO = 'v1.8';
 
   var NOVIDADES = [
+    {
+      versao: 'v1.8',
+      titulo: 'Conteúdo e personalização',
+      novo: [
+        "Enciclopédia (Alt+E ou o botão na barra): todas as receitas do Curandeiro e do Herbalismo, os tratamentos, as características dos 5 Doutorados e os 8 ramos, com busca e filtro. Cada receita e tratamento abre direto na aba.",
+        "Mesas na Ficha: cada mesa guarda o próprio Homebrew e as edições, e vale para todos os personagens. O Pacote da Mesa leva tudo para outro jogador.",
+        "Homebrew: receitas (com ramos e preço de venda) e tratamentos (com kit, ramos e tempo) próprios da mesa. Eles aparecem na Botica, na Enfermaria, na busca e na Enciclopédia.",
+        "Modo Editor: ligado na Mesa, mostra Editar na Botica e na Enfermaria para mudar a venda, o kit, os ramos e o efeito do livro só naquela mesa, com um botão para voltar ao livro."
+      ]
+    },
     {
       versao: 'v1.7',
       titulo: 'Recursos pequenos',
@@ -4772,6 +4896,157 @@
     var pc = Math.max(0, Math.round(num(totalPo, 0) * 100));
     return { pessoas: n, partePc: Math.floor(pc / n), sobraPc: pc % n };
   }
+  // Mesas: cada mesa guarda o Homebrew (receitas e tratamentos próprios) e as edições do Modo Editor.
+  // aplicarMesa reconstrói as listas do livro no lugar, então receitaById e habilidadeById já enxergam tudo.
+  var MESAS_KEY = 'curandeiro-mesas';
+  var MESA_PACOTE_TIPO = 'curandeiro-pacote-mesa';
+  var MAX_MESAS = 10;
+  var MAX_HOMEBREW = 60;
+
+  var _LIVRO = {
+    receitas: CURANDEIRO_RECEITAS.slice(),
+    habilidades: CURANDEIRO_HABILIDADES.slice(),
+    campos: CURANDEIRO_RECEITAS.concat(HERBAL_DB).map(function (r) { return { r: r, preco: r.preco, efeito: r.efeito }; }),
+    camposHab: CURANDEIRO_HABILIDADES.map(function (h) { return { h: h, kit: h.kit, ramos: h.ramos, efeito: h.efeito }; })
+  };
+
+  var _seqMesa = 0;
+  function novoIdMesa(prefixo) {
+    _seqMesa++;
+    return (prefixo || 'm') + Date.now().toString(36) + _seqMesa.toString(36);
+  }
+
+  function mesaVazia(nome) {
+    return { id: novoIdMesa('m'), nome: String(nome || 'Mesa principal').slice(0, 40), homebrew: { receitas: [], habilidades: [] }, editor: { receitas: {}, habilidades: {} } };
+  }
+
+  function _txt(v, n) { return typeof v === 'string' ? v.slice(0, n).trim() : ''; }
+  function _int(v, min, max, padrao) { return Math.max(min, Math.min(max, Math.floor(num(v, padrao)))); }
+  function _idHb(id) { return typeof id === 'string' && /^hb[a-z0-9]{1,30}$/.test(id); }
+  function _ehDoLivro(id) {
+    return _LIVRO.campos.some(function (c) { return c.r.id === id; });
+  }
+
+  // "3 azul, 1 branco" vira [{ id: 'azul', qtd: 3 }, { id: 'branco', qtd: 1 }]; cor que não existe derruba tudo
+  function lerRamosTexto(t) {
+    var partes = String(t || '').split(/[,+;]/).map(function (p) { return p.trim(); }).filter(Boolean);
+    var lista = [];
+    for (var i = 0; i < partes.length; i++) {
+      var m = /^(\d{1,2})?\s*(.+)$/.exec(partes[i]);
+      var cor = normalizeSearch(m[2]).replace(/^azuis$/, 'azul').replace(/s$/, '');
+      if (!RAMOS_MAP[cor]) return null;
+      lista.push({ id: cor, qtd: Math.max(1, Math.min(99, Number(m[1] || 1))) });
+    }
+    return lista.length && lista.length <= 8 ? lista : null;
+  }
+
+  function sanitizarHbReceita(r) {
+    if (!r || !_idHb(r.id) || !_txt(r.nome, 60)) return null;
+    var ramos = (Array.isArray(r.ramos) ? r.ramos : []).filter(function (x) { return x && RAMOS_MAP[x.id]; })
+      .slice(0, 8).map(function (x) { return { id: x.id, qtd: _int(x.qtd, 1, 99, 1) }; });
+    if (!ramos.length) return null;
+    return { id: r.id, nome: _txt(r.nome, 60), nivel: _int(r.nivel, 1, 20, 1), kit: 'herbalismo', preco: Math.max(0, Math.min(1e6, num(r.preco, 0))),
+      ramos: ramos, efeito: _txt(r.efeito, 600), homebrew: true };
+  }
+
+  function sanitizarHbHabilidade(h) {
+    if (!h || !_idHb(h.id) || !_txt(h.nome, 60)) return null;
+    return { id: h.id, nome: _txt(h.nome, 60), nivel: _int(h.nivel, 1, 20, 1), kit: _int(h.kit, 0, 10, 0), ramos: _int(h.ramos, 0, 8, 0),
+      tempo: _txt(h.tempo, 40) || 'Ação', efeito: _txt(h.efeito, 600), homebrew: true };
+  }
+
+  function sanitizarEditor(ed) {
+    var out = { receitas: {}, habilidades: {} };
+    var rs = ed && ed.receitas && typeof ed.receitas === 'object' ? ed.receitas : {};
+    Object.keys(rs).forEach(function (id) {
+      var o = rs[id];
+      if (!_ehDoLivro(id) || !o || typeof o !== 'object') return;
+      var x = {};
+      if (o.preco != null && o.preco !== '' && isFinite(Number(o.preco))) x.preco = Math.max(0, Math.min(1e6, Number(o.preco)));
+      if (_txt(o.efeito, 600)) x.efeito = _txt(o.efeito, 600);
+      if (Object.keys(x).length) out.receitas[id] = x;
+    });
+    var hs = ed && ed.habilidades && typeof ed.habilidades === 'object' ? ed.habilidades : {};
+    Object.keys(hs).forEach(function (id) {
+      var o = hs[id];
+      if (!_LIVRO.camposHab.some(function (c) { return c.h.id === id; }) || !o || typeof o !== 'object') return;
+      var x = {};
+      if (o.kit != null && o.kit !== '' && isFinite(Number(o.kit))) x.kit = _int(o.kit, 0, 10, 0);
+      if (o.ramos != null && o.ramos !== '' && isFinite(Number(o.ramos))) x.ramos = _int(o.ramos, 0, 8, 0);
+      if (_txt(o.efeito, 600)) x.efeito = _txt(o.efeito, 600);
+      if (Object.keys(x).length) out.habilidades[id] = x;
+    });
+    return out;
+  }
+
+  function sanitizarMesa(m) {
+    if (!m || typeof m !== 'object' || typeof m.id !== 'string' || !/^m[a-z0-9]{1,30}$/.test(m.id)) return null;
+    var hb = m.homebrew && typeof m.homebrew === 'object' ? m.homebrew : {};
+    return {
+      id: m.id,
+      nome: _txt(m.nome, 40) || 'Mesa',
+      homebrew: {
+        receitas: (Array.isArray(hb.receitas) ? hb.receitas : []).map(sanitizarHbReceita).filter(Boolean).slice(0, MAX_HOMEBREW),
+        habilidades: (Array.isArray(hb.habilidades) ? hb.habilidades : []).map(sanitizarHbHabilidade).filter(Boolean).slice(0, MAX_HOMEBREW)
+      },
+      editor: sanitizarEditor(m.editor)
+    };
+  }
+
+  function sanitizarMesas(raw) {
+    var lista = (raw && Array.isArray(raw.mesas) ? raw.mesas : []).map(sanitizarMesa).filter(function (m, i, a) {
+      return m && a.findIndex(function (x) { return x && x.id === m.id; }) === i;
+    }).slice(0, MAX_MESAS);
+    if (!lista.length) lista = [mesaVazia()];
+    var ativa = raw && lista.some(function (m) { return m.id === raw.ativa; }) ? raw.ativa : lista[0].id;
+    return { mesas: lista, ativa: ativa, editor: !!(raw && raw.editor === true) };
+  }
+
+  function contarEdicoes(m) { return Object.keys(m.editor.receitas).length + Object.keys(m.editor.habilidades).length; }
+
+  // Volta as listas ao livro e põe por cima as edições e o homebrew desta mesa
+  function aplicarMesa(m) {
+    _LIVRO.campos.forEach(function (c) { c.r.preco = c.preco; c.r.efeito = c.efeito; });
+    _LIVRO.camposHab.forEach(function (c) { c.h.kit = c.kit; c.h.ramos = c.ramos; c.h.efeito = c.efeito; });
+    CURANDEIRO_RECEITAS.length = 0;
+    Array.prototype.push.apply(CURANDEIRO_RECEITAS, _LIVRO.receitas);
+    CURANDEIRO_HABILIDADES.length = 0;
+    Array.prototype.push.apply(CURANDEIRO_HABILIDADES, _LIVRO.habilidades);
+    if (!m) return;
+    _LIVRO.campos.forEach(function (c) {
+      var o = m.editor.receitas[c.r.id];
+      if (!o) return;
+      if (o.preco != null) c.r.preco = o.preco;
+      if (o.efeito) c.r.efeito = o.efeito;
+    });
+    _LIVRO.camposHab.forEach(function (c) {
+      var o = m.editor.habilidades[c.h.id];
+      if (!o) return;
+      if (o.kit != null) c.h.kit = o.kit;
+      if (o.ramos != null) c.h.ramos = o.ramos;
+      if (o.efeito) c.h.efeito = o.efeito;
+    });
+    Array.prototype.push.apply(CURANDEIRO_RECEITAS, m.homebrew.receitas);
+    Array.prototype.push.apply(CURANDEIRO_HABILIDADES, m.homebrew.habilidades);
+  }
+
+  function valorDoLivro(id) {
+    var c = _LIVRO.campos.filter(function (x) { return x.r.id === id; })[0] || _LIVRO.camposHab.filter(function (x) { return x.h.id === id; })[0];
+    return c ? { preco: c.preco, efeito: c.efeito, kit: c.kit, ramos: c.ramos } : null;
+  }
+
+  function montarPacoteMesa(m, agora) {
+    var corpo = { nome: m.nome, homebrew: m.homebrew, editor: m.editor };
+    return { app: APP_ID, tipo: MESA_PACOTE_TIPO, v: 1, exportadoEm: agora || new Date().toISOString(), checksum: calcBancadaChecksum(corpo),
+      nome: m.nome, homebrew: m.homebrew, editor: m.editor };
+  }
+
+  function validarPacoteMesa(d) {
+    if (!d || typeof d !== 'object' || d.app !== APP_ID || d.tipo !== MESA_PACOTE_TIPO) return { ok: false, erro: 'Este arquivo não é um Pacote da Mesa da Enfermaria.' };
+    if (d.checksum !== calcBancadaChecksum({ nome: d.nome, homebrew: d.homebrew, editor: d.editor })) return { ok: false, erro: 'O pacote foi alterado ou está corrompido (checksum não bate).' };
+    var m = sanitizarMesa({ id: novoIdMesa('m'), nome: d.nome, homebrew: d.homebrew, editor: d.editor });
+    return m ? { ok: true, mesa: m } : { ok: false, erro: 'Pacote vazio.' };
+  }
   function attachComboClear(wrap, input, onClear) {
     var btn = document.createElement('button');
     btn.type = 'button';
@@ -5551,6 +5826,31 @@
       setModoPreview: setModoPreview
     };
   }
+  // A mesa ativa entra antes dos personagens: o homebrew precisa existir quando a lista e os favoritos são conferidos.
+  var MESAS = (function () {
+    var raw = null;
+    try { raw = JSON.parse(localStorage.getItem(MESAS_KEY) || 'null'); } catch (e) {}
+    return sanitizarMesas(raw);
+  })();
+
+  function mesaAtiva() {
+    return MESAS.mesas.filter(function (m) { return m.id === MESAS.ativa; })[0];
+  }
+
+  aplicarMesa(mesaAtiva());
+
+  // Depois de mexer na mesa: refaz as listas e confere de novo os personagens, porque um homebrew pode ter saído
+  function mesaMudou() {
+    safeStorageSet(MESAS_KEY, JSON.stringify(MESAS));
+    aplicarMesa(mesaAtiva());
+    PERFIS.perfis.forEach(function (p) { p.estado = carregarEstado(JSON.parse(JSON.stringify(p.estado))); });
+    ESTADO = perfilAtivo().estado;
+    var s = BOTICA_SEL();
+    if (s && !receitaById(s.id)) BOTICA_ESCOLHER(null);
+    var h = ENFERMARIA_SEL();
+    if (h && !habilidadeById(h)) ENFERMARIA_ESCOLHER(null);
+    salvarEstado();
+  }
   // Troca de aba (Botica, Enfermaria, Doutorado): cada bloco marcado com data-oficina-panel aparece
   // só na sua aba, e a paleta muda por data-oficina no <html>, igual à Oficina e à Cozinha.
   (function () {
@@ -5584,7 +5884,7 @@
 
   // Selects fixos ganham o menu no tema do site, igual à Oficina e à Cozinha
   vestirSelect(document.getElementById('f-perfil'), { wrap: document.getElementById('f-perfil-wrap'), botao: document.getElementById('pers-btn') });
-  ['f-nivel', 'f-arquetipo', 'e-paciente', 'rc-horas', 'x-saque-n'].forEach(function (id) { vestirSelect(document.getElementById(id)); });
+  ['f-nivel', 'f-arquetipo', 'e-paciente', 'rc-horas', 'x-saque-n', 'ms-mesa'].forEach(function (id) { vestirSelect(document.getElementById(id)); });
   vestirSegmentado(document.getElementById('x-moeda'), { classe: 'msel-moeda' });
   // Personagens salvos no navegador e a faixa acima das abas (personagem, nível, Doutorado, Carteira).
   // ESTADO é sempre o estado do personagem ativo; trocar de personagem troca a referência.
@@ -5799,6 +6099,7 @@
     function ehDoCurandeiro(r) { return CURANDEIRO_RECEITAS.indexOf(r) >= 0; }
 
     function rotuloOrigem(r) {
+      if (r.homebrew) return 'Homebrew da mesa';
       if (r.arquetipo) return arquetipoById(r.arquetipo).nome;
       return ehDoCurandeiro(r) ? 'Curandeiro' : 'Herbalismo geral';
     }
@@ -5877,7 +6178,7 @@
     function renderAtalhos() {
       var favs = ESTADO.favoritos.receitas;
       var ids = favs.concat(recentes.length ? recentes : disponiveis().slice(0, 4).map(function (r) { return r.id; }))
-        .filter(function (id, i, a) { return a.indexOf(id) === i; }).slice(0, Math.max(6, favs.length));
+        .filter(function (id, i, a) { return a.indexOf(id) === i && receitaById(id); }).slice(0, Math.max(6, favs.length));
       elAtalhos.innerHTML = ids.map(function (id) {
         return '<button type="button" class="btn-chip' + (id === atual ? ' active' : '') + '" data-pick="' + id + '">' + (favs.indexOf(id) >= 0 ? '★ ' : '') + receitaById(id).nome + '</button>';
       }).join('');
@@ -7433,7 +7734,7 @@
           lista.push({ nome: c.nome, tipo: a.nome + ', ' + c.nivel + 'º nível', fn: function () { abrirAba('doutorado'); } });
         });
       });
-      [['Resumo p/ Mestre', 'resumo-mestre-btn'], [ESTADO.sessao ? 'Encerrar sessão' : 'Iniciar sessão', 'sessao-btn'], ['Modo Combate', 'combate-btn'],
+      [['Resumo p/ Mestre', 'resumo-mestre-btn'], [ESTADO.sessao ? 'Encerrar sessão' : 'Iniciar sessão', 'sessao-btn'], ['Modo Combate', 'combate-btn'], ['Enciclopédia', 'enciclopedia-btn'],
         ['Ficha, Carteira e backup', 'ficha-btn'], ['Descanso curto', 'e-curto'], ['Descanso longo', 'e-longo'], ['Guia', 'tutorial-btn'],
         ['Novidades', 'novidades-btn'], ['Diagnóstico', 'diag-btn'], ['Atalhos de teclado', 'atalhos-foot-btn'], ['Trocar tema', 'theme-btn'],
         ['Ficha em Markdown (.md)', 'export-md-btn'], ['Imprimir / PDF', 'print-btn']].forEach(function (x) {
@@ -7703,6 +8004,255 @@
     aoMudarEstado(render);
     render();
   })();
+  // Mesas, Homebrew, Modo Editor e Enciclopédia, no mesmo esquema da Cozinha.
+  (function () {
+    var elAviso = document.getElementById('x-aviso');
+    function plural(n, um, varios) { return n + ' ' + (n === 1 ? um : varios); }
+
+    // Mesas
+    var selMesa = document.getElementById('ms-mesa');
+    var inNome = document.getElementById('ms-nome');
+    var swEditor = document.getElementById('ms-editor');
+    function renderMesas() {
+      var m = mesaAtiva();
+      selMesa.innerHTML = MESAS.mesas.map(function (x) { return '<option value="' + x.id + '"' + (x.id === m.id ? ' selected' : '') + '>' + esc(x.nome) + '</option>'; }).join('');
+      if (selMesa._sync) selMesa._sync();
+      if (document.activeElement !== inNome) inNome.value = m.nome;
+      var hb = m.homebrew.receitas.length + m.homebrew.habilidades.length;
+      document.getElementById('ms-info').textContent = plural(hb, 'homebrew', 'homebrews') + ' · ' + plural(contarEdicoes(m), 'edição', 'edições');
+      document.getElementById('ms-excluir').disabled = MESAS.mesas.length < 2;
+      swEditor.setAttribute('aria-checked', MESAS.editor ? 'true' : 'false');
+      document.getElementById('b-editar').hidden = !MESAS.editor;
+      document.getElementById('e-editar').hidden = !MESAS.editor;
+    }
+    selMesa.addEventListener('change', function () { MESAS.ativa = selMesa.value; mesaMudou(); });
+    document.getElementById('ms-renomear').addEventListener('click', function () {
+      var n = inNome.value.trim();
+      if (!n) { elAviso.textContent = 'Digite o nome da mesa.'; return; }
+      mesaAtiva().nome = n.slice(0, 40);
+      mesaMudou();
+      elAviso.textContent = 'Mesa renomeada.';
+    });
+    document.getElementById('ms-nova').addEventListener('click', function () {
+      if (MESAS.mesas.length >= MAX_MESAS) { elAviso.textContent = 'Limite de ' + MAX_MESAS + ' mesas.'; return; }
+      var m = mesaVazia('Mesa ' + (MESAS.mesas.length + 1));
+      MESAS.mesas.push(m);
+      MESAS.ativa = m.id;
+      mesaMudou();
+      elAviso.textContent = 'Mesa nova criada, sem homebrew e sem edições.';
+    });
+    document.getElementById('ms-excluir').addEventListener('click', function () {
+      var m = mesaAtiva();
+      if (MESAS.mesas.length < 2) return;
+      if (!confirm('Excluir a mesa "' + m.nome + '" com o homebrew e as edições dela?')) return;
+      MESAS.mesas = MESAS.mesas.filter(function (x) { return x.id !== m.id; });
+      MESAS.ativa = MESAS.mesas[0].id;
+      mesaMudou();
+    });
+    document.getElementById('ms-exportar').addEventListener('click', function () {
+      var m = mesaAtiva();
+      baixarArquivo(new Blob([JSON.stringify(montarPacoteMesa(m), null, 2)], { type: 'application/json' }), 'mesa-' + nomeArquivo(m.nome) + '.json');
+      elAviso.textContent = 'Pacote da mesa baixado.';
+    });
+    var elArq = document.getElementById('ms-arquivo');
+    document.getElementById('ms-importar').addEventListener('click', function () { elArq.click(); });
+    elArq.addEventListener('change', function () {
+      var f = elArq.files[0];
+      elArq.value = '';
+      if (!f) return;
+      f.text().then(function (txt) {
+        var d = null;
+        try { d = JSON.parse(txt); } catch (e) {}
+        var r = validarPacoteMesa(d);
+        if (!r.ok) { elAviso.textContent = r.erro; return; }
+        if (MESAS.mesas.length >= MAX_MESAS) { elAviso.textContent = 'Limite de ' + MAX_MESAS + ' mesas. Exclua uma antes.'; return; }
+        MESAS.mesas.push(r.mesa);
+        MESAS.ativa = r.mesa.id;
+        mesaMudou();
+        elAviso.textContent = 'Mesa "' + r.mesa.nome + '" importada e ativa.';
+      });
+    });
+    swEditor.addEventListener('click', function () { MESAS.editor = !MESAS.editor; mesaMudou(); });
+
+    // Homebrew
+    var tipo = 'receita';
+    var elHbLista = document.getElementById('hb-lista');
+    function campo(id) { return document.getElementById(id); }
+    document.getElementById('hb-tipo').addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-hb-tipo]');
+      if (!b) return;
+      tipo = b.getAttribute('data-hb-tipo');
+      Array.prototype.forEach.call(this.querySelectorAll('[data-hb-tipo]'), function (x) {
+        var on = x === b;
+        x.classList.toggle('active', on);
+        x.setAttribute('aria-checked', on ? 'true' : 'false');
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-hb-campo]'), function (el) { el.hidden = el.getAttribute('data-hb-campo') !== tipo; });
+    });
+    document.getElementById('hb-add').addEventListener('click', function () {
+      var m = mesaAtiva();
+      var base = { id: novoIdMesa('hb'), nome: campo('hb-nome').value, nivel: campo('hb-nivel').value, efeito: campo('hb-efeito').value };
+      var item;
+      if (tipo === 'receita') {
+        var ramos = lerRamosTexto(campo('hb-ramos').value);
+        if (!ramos) { elAviso.textContent = 'Escreva os ramos como "3 azul, 1 branco", com as 8 cores do Herbalismo.'; return; }
+        item = sanitizarHbReceita(Object.assign(base, { preco: campo('hb-preco').value, ramos: ramos }));
+      } else {
+        item = sanitizarHbHabilidade(Object.assign(base, { kit: campo('hb-kit').value, ramos: campo('hb-ramos-n').value, tempo: campo('hb-tempo').value }));
+      }
+      if (!item) { elAviso.textContent = 'Dê um nome ao homebrew.'; return; }
+      var alvo = tipo === 'receita' ? m.homebrew.receitas : m.homebrew.habilidades;
+      if (alvo.length >= MAX_HOMEBREW) { elAviso.textContent = 'Limite de ' + MAX_HOMEBREW + ' por tipo.'; return; }
+      alvo.push(item);
+      ['hb-nome', 'hb-efeito', 'hb-ramos', 'hb-preco', 'hb-tempo'].forEach(function (id) { campo(id).value = ''; });
+      mesaMudou();
+      elAviso.textContent = item.nome + ' entrou na mesa ' + m.nome + '.';
+    });
+    function renderHomebrew() {
+      var m = mesaAtiva();
+      var itens = m.homebrew.receitas.map(function (r) {
+        return { id: r.id, txt: '<strong>' + esc(r.nome) + '</strong> <span class="d-data">Receita · ' + r.nivel + 'º · ' + r.ramos.map(function (x) { return x.qtd + ' ' + RAMOS_MAP[x.id].nome; }).join(', ') + '</span>' };
+      }).concat(m.homebrew.habilidades.map(function (h) {
+        return { id: h.id, txt: '<strong>' + esc(h.nome) + '</strong> <span class="d-data">Tratamento · ' + h.nivel + 'º · ' + esc(h.tempo) + '</span>' };
+      }));
+      document.getElementById('hb-count').textContent = plural(itens.length, 'item', 'itens');
+      elHbLista.innerHTML = itens.map(function (it) {
+        return '<li class="cad-ck-item"><span>' + it.txt + '</span><button type="button" class="btn-remove" data-hb-rm="' + it.id + '" aria-label="Apagar este homebrew" title="Apagar">' + ICON_X + '</button></li>';
+      }).join('');
+    }
+    elHbLista.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-hb-rm]');
+      if (!b) return;
+      var id = b.getAttribute('data-hb-rm');
+      var m = mesaAtiva();
+      m.homebrew.receitas = m.homebrew.receitas.filter(function (r) { return r.id !== id; });
+      m.homebrew.habilidades = m.homebrew.habilidades.filter(function (h) { return h.id !== id; });
+      mesaMudou();
+    });
+
+    // Modo Editor
+    var dlgEd = document.getElementById('editor-dialog');
+    var ed = null; // { tipo, id, obj }
+    function abrirEditor(tp, obj) {
+      if (!obj) return;
+      ed = { tipo: tp, id: obj.id, obj: obj };
+      document.getElementById('editor-title').textContent = 'Editar ' + obj.nome;
+      document.getElementById('editor-sub').textContent = obj.homebrew ? 'Homebrew da mesa ' + mesaAtiva().nome : 'Vale só para a mesa ' + mesaAtiva().nome;
+      Array.prototype.forEach.call(dlgEd.querySelectorAll('[data-ed]'), function (el) { el.hidden = el.getAttribute('data-ed') !== tp; });
+      campo('ed-preco').value = obj.preco || 0;
+      campo('ed-kit').value = obj.kit || 0;
+      campo('ed-ramos').value = obj.ramos && typeof obj.ramos === 'number' ? obj.ramos : 0;
+      campo('ed-efeito').value = obj.efeito || '';
+      var livro = !obj.homebrew && valorDoLivro(obj.id);
+      document.getElementById('ed-livro').hidden = !livro;
+      document.getElementById('ed-livro-txt').textContent = livro ? 'No livro: ' + (tp === 'receita' ? 'venda ' + fmtMoeda(livro.preco || 0) : livro.kit + ' do kit, ' + livro.ramos + ' ramo(s)') + '.' : '';
+      dlgEd.showModal();
+    }
+    document.getElementById('b-editar').addEventListener('click', function () {
+      var s = BOTICA_SEL();
+      if (s) abrirEditor('receita', receitaById(s.id));
+    });
+    document.getElementById('e-editar').addEventListener('click', function () {
+      var id = ENFERMARIA_SEL();
+      if (id) abrirEditor('tratamento', habilidadeById(id));
+    });
+    document.getElementById('ed-salvar').addEventListener('click', function () {
+      var m = mesaAtiva();
+      var novo = ed.tipo === 'receita'
+        ? { preco: campo('ed-preco').value, efeito: campo('ed-efeito').value }
+        : { kit: campo('ed-kit').value, ramos: campo('ed-ramos').value, efeito: campo('ed-efeito').value };
+      if (ed.obj.homebrew) {
+        var lista = ed.tipo === 'receita' ? m.homebrew.receitas : m.homebrew.habilidades;
+        var i = lista.findIndex(function (x) { return x.id === ed.id; });
+        var limpo = (ed.tipo === 'receita' ? sanitizarHbReceita : sanitizarHbHabilidade)(Object.assign({}, lista[i], novo));
+        if (limpo) lista[i] = limpo;
+      } else {
+        var chave = ed.tipo === 'receita' ? 'receitas' : 'habilidades';
+        var tudo = JSON.parse(JSON.stringify(m.editor));
+        tudo[chave][ed.id] = novo;
+        m.editor = sanitizarEditor(tudo);
+      }
+      dlgEd.close();
+      mesaMudou();
+    });
+    document.getElementById('ed-livro').addEventListener('click', function () {
+      var m = mesaAtiva();
+      delete m.editor[ed.tipo === 'receita' ? 'receitas' : 'habilidades'][ed.id];
+      dlgEd.close();
+      mesaMudou();
+    });
+    document.getElementById('editor-close').addEventListener('click', function () { dlgEd.close(); });
+
+    // Enciclopédia
+    var dlgEnc = document.getElementById('enciclopedia-dialog');
+    var inBusca = document.getElementById('enc-busca');
+    var elEncLista = document.getElementById('enc-lista');
+    var filtro = 'todas';
+    function entradas() {
+      var lista = [];
+      CURANDEIRO_RECEITAS.forEach(function (r) {
+        lista.push({ cat: 'receita', id: r.id, nome: r.nome, efeito: r.efeito, meta: (r.homebrew ? 'Homebrew' : 'Receita do Curandeiro') + ' · ' + r.nivel + 'º' + (r.pagina ? ' · p. ' + r.pagina : '') + (r.preco ? ' · vende por ' + fmtMoeda(r.preco) : '') });
+      });
+      HERBAL_DB.forEach(function (r) {
+        lista.push({ cat: 'receita', id: r.id, nome: r.nome, efeito: r.efeito, meta: 'Receita geral · ' + (r.categoria || 'Herbalismo') + (r.preco ? ' · vende por ' + fmtMoeda(r.preco) : '') });
+      });
+      CURANDEIRO_HABILIDADES.forEach(function (h) {
+        lista.push({ cat: 'tratamento', id: h.id, nome: h.nome, efeito: h.efeito, meta: (h.homebrew ? 'Homebrew' : 'Tratamento') + ' · ' + h.nivel + 'º · ' + h.tempo + (h.pagina ? ' · p. ' + h.pagina : '') });
+      });
+      CURANDEIRO_ARQUETIPOS.forEach(function (a) {
+        a.caracteristicas.forEach(function (c) {
+          lista.push({ cat: 'doutorado', nome: c.nome, efeito: c.efeito, meta: a.nome + ' · ' + c.nivel + 'º · p. ' + c.pagina });
+        });
+      });
+      RAMOS_DB.forEach(function (r) {
+        lista.push({ cat: 'ramo', nome: 'Ramo ' + r.nome, efeito: r.desc, meta: 'Herbalismo · ' + fmtMoeda(r.preco) + ' · p. 148' });
+      });
+      return lista;
+    }
+    function renderEnc() {
+      var q = normalizeSearch(inBusca.value);
+      var achados = entradas().filter(function (e) {
+        return (filtro === 'todas' || e.cat === filtro) && (!q || normalizeSearch(e.nome + ' ' + e.efeito + ' ' + e.meta).indexOf(q) >= 0);
+      });
+      document.getElementById('enc-count').textContent = plural(achados.length, 'resultado', 'resultados');
+      elEncLista.innerHTML = achados.slice(0, 200).map(function (e) {
+        return '<li class="enc-item"><h3>' + esc(e.nome) + ' <span class="enc-meta">' + esc(e.meta) + '</span></h3>' +
+          (e.efeito ? '<p>' + esc(e.efeito) + '</p>' : '') +
+          (e.id ? '<button type="button" class="btn-reset" data-enc-abrir="' + e.cat + '|' + e.id + '">abrir na ' + (e.cat === 'receita' ? 'Botica' : 'Enfermaria') + '</button>' : '') + '</li>';
+      }).join('') || '<li class="mao-obra-note">Nada encontrado.</li>';
+    }
+    inBusca.addEventListener('input', renderEnc);
+    document.getElementById('enc-filtro').addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-enc]');
+      if (!b) return;
+      filtro = b.getAttribute('data-enc');
+      Array.prototype.forEach.call(this.querySelectorAll('[data-enc]'), function (x) {
+        var on = x === b;
+        x.classList.toggle('active', on);
+        x.setAttribute('aria-checked', on ? 'true' : 'false');
+      });
+      renderEnc();
+    });
+    elEncLista.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-enc-abrir]');
+      if (!b) return;
+      var p = b.getAttribute('data-enc-abrir').split('|');
+      dlgEnc.close();
+      if (p[0] === 'receita') { abrirAba('botica'); BOTICA_ESCOLHER(p[1]); }
+      else { abrirAba('enfermaria'); ENFERMARIA_ESCOLHER(p[1]); }
+    });
+    document.getElementById('enciclopedia-btn').addEventListener('click', function () {
+      renderEnc();
+      dlgEnc.showModal();
+      inBusca.focus();
+    });
+    document.getElementById('enciclopedia-close').addEventListener('click', function () { dlgEnc.close(); });
+    [dlgEd, dlgEnc].forEach(function (d) { d.addEventListener('click', function (ev) { if (ev.target === d) d.close(); }); });
+
+    function render() { renderMesas(); renderHomebrew(); }
+    aoMudarEstado(render);
+    render();
+  })();
   // Modal "O que tem de novo" — histórico de versões fora das 3 abas
   (function initNovidades() {
     var KEY_VISTO = 'curandeiro-novidades-visto';
@@ -7925,6 +8475,7 @@
         var acao = { f: function () { abrirFicha(); }, c: function () { abrirFicha('x-valor'); },
           r: function () { document.getElementById('resumo-mestre-btn').click(); },
           b: function () { document.getElementById('combate-btn').click(); },
+          e: function () { document.getElementById('enciclopedia-btn').click(); },
           s: function () { document.getElementById('e-curto').click(); }, l: function () { document.getElementById('e-longo').click(); } }[k];
         if (acao) { ev.preventDefault(); acao(); }
         return;

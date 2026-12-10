@@ -39,7 +39,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v1.7</span>
+          <span class="nov-btn-ver" id="novidades-ver">v1.8</span>
         </button>
         <button type="button" class="nov-btn tut-btn" id="tutorial-btn" title="Guia com prints mostrando onde fica cada função">
           <span>Guia</span>
@@ -115,6 +115,7 @@
     <button type="button" class="btn-ghost coz-bar-btn" id="resumo-mestre-btn" title="Copiar resumo do Curandeiro para o Discord ou o Mestre (Alt+R)">Resumo p/ Mestre</button>
     <button type="button" class="btn-ghost coz-bar-btn" id="sessao-btn" title="Iniciar ou encerrar o Modo Sessão, com resumo no fim">Iniciar sessão</button>
     <button type="button" class="btn-ghost coz-bar-btn" id="combate-btn" title="Modo Combate: rodadas, kit e tratamentos rápidos (Alt+B)">Combate</button>
+    <button type="button" class="btn-ghost coz-bar-btn" id="enciclopedia-btn" title="Enciclopédia: receitas, tratamentos, Doutorado e ramos, pesquisável (Alt+E)">Enciclopédia</button>
     <span class="coz-qp-hint" id="f-dica"></span>
   </section>
 
@@ -327,6 +328,7 @@
         <button type="button" class="btn-ghost" id="b-cartao">Cartão PNG</button>
         <button type="button" class="btn-ghost" id="b-copiar">Copiar resultado</button>
         <button type="button" class="btn-ghost" id="b-favorito" aria-pressed="false">Favoritar</button>
+        <button type="button" class="btn-ghost" id="b-editar" hidden>Editar</button>
       </div>
       <p class="aviso" id="b-aviso" role="status" aria-live="polite"></p>
       <div class="receipt">
@@ -354,6 +356,7 @@
         <button type="button" class="btn-ghost" id="e-cartao">Cartão PNG</button>
         <button type="button" class="btn-ghost" id="e-copiar">Copiar resultado</button>
         <button type="button" class="btn-ghost" id="e-favorito" aria-pressed="false">Favoritar</button>
+        <button type="button" class="btn-ghost" id="e-editar" hidden>Editar</button>
       </div>
       <p class="aviso" id="e-aviso" role="status" aria-live="polite"></p>
     </section>
@@ -481,6 +484,54 @@
           </div>
           <ul class="cad-ck-list" id="di-lista"></ul>
         </section>
+        <section class="magicos-block">
+          <h3 class="vantagens-title">Mesa <span class="mods-total" id="ms-info"></span></h3>
+          <p class="mao-obra-note">A mesa guarda o Homebrew e as edições do Modo Editor, e vale para todos os personagens deste navegador. O Pacote da Mesa leva tudo para outro jogador.</p>
+          <div class="field-group">
+            <label for="ms-mesa">Mesa ativa</label>
+            <select id="ms-mesa"></select>
+          </div>
+          <div class="coz-inline-form">
+            <input id="ms-nome" type="text" maxlength="40" placeholder="Nome da mesa" autocomplete="off" aria-label="Nome da mesa">
+            <button type="button" class="btn-ghost" id="ms-renomear">Renomear</button>
+          </div>
+          <div class="result-actions">
+            <button type="button" class="btn-ghost" id="ms-nova">Nova mesa</button>
+            <button type="button" class="btn-ghost" id="ms-excluir">Excluir esta</button>
+            <button type="button" class="btn-ghost" id="ms-exportar">Baixar pacote</button>
+            <button type="button" class="btn-ghost" id="ms-importar">Importar pacote</button>
+            <input type="file" id="ms-arquivo" accept=".json,application/json" hidden>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-label">
+              <span class="t-name">Modo Editor</span>
+              <span class="t-sub">Mostra Editar na Botica e na Enfermaria para mudar preço, kit, ramos e efeito do livro só nesta mesa.</span>
+            </div>
+            <button type="button" class="switch" id="ms-editor" role="switch" aria-checked="false" aria-label="Modo Editor"><span class="knob"></span></button>
+          </div>
+        </section>
+        <section class="magicos-block">
+          <h3 class="vantagens-title">Homebrew <span class="mods-total" id="hb-count">0 itens</span></h3>
+          <p class="mao-obra-note">Receitas e tratamentos próprios da mesa. Eles aparecem na Botica, na Enfermaria, na busca e na Enciclopédia.</p>
+          <div class="lucro-presets" role="radiogroup" aria-label="Tipo de homebrew" id="hb-tipo">
+            <button type="button" class="btn-chip active" data-hb-tipo="receita" role="radio" aria-checked="true">Receita</button>
+            <button type="button" class="btn-chip" data-hb-tipo="tratamento" role="radio" aria-checked="false">Tratamento</button>
+          </div>
+          <div class="field-group"><label for="hb-nome">Nome</label><input id="hb-nome" type="text" maxlength="60" autocomplete="off"></div>
+          <div class="hb-linha">
+            <div class="field-group"><label for="hb-nivel">Nível</label><input id="hb-nivel" type="number" min="1" max="20" value="1" inputmode="numeric"></div>
+            <div class="field-group" data-hb-campo="receita"><label for="hb-preco">Venda (PO)</label><input id="hb-preco" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></div>
+            <div class="field-group" data-hb-campo="tratamento" hidden><label for="hb-kit">Usos do kit</label><input id="hb-kit" type="number" min="0" max="10" value="1" inputmode="numeric"></div>
+          </div>
+          <div class="field-group" data-hb-campo="receita"><label for="hb-ramos">Ramos</label><input id="hb-ramos" type="text" maxlength="120" placeholder="Ex.: 3 azul, 1 branco" autocomplete="off"></div>
+          <div class="hb-linha" data-hb-campo="tratamento" hidden>
+            <div class="field-group"><label for="hb-ramos-n">Ramos gastos</label><input id="hb-ramos-n" type="number" min="0" max="8" value="0" inputmode="numeric"></div>
+            <div class="field-group"><label for="hb-tempo">Tempo</label><input id="hb-tempo" type="text" maxlength="40" placeholder="Ação bônus" autocomplete="off"></div>
+          </div>
+          <div class="field-group"><label for="hb-efeito">Efeito</label><textarea id="hb-efeito" rows="3" maxlength="600"></textarea></div>
+          <button type="button" class="btn-ghost btn-strong" id="hb-add">Adicionar à mesa</button>
+          <ul class="cad-ck-list" id="hb-lista"></ul>
+        </section>
         <section class="magicos-block t-niveis-bloco">
           <h3 class="vantagens-title">Tabela 1–20</h3>
           <p class="mao-obra-note">Bônus de proficiência, características (classe e Doutorado escolhido), receitas e habilidades novas em cada nível (p. 44).</p>
@@ -530,6 +581,7 @@
         <div class="diag-row"><span>Copiar o Resumo p/ Mestre</span><strong>Alt + R</strong></div>
         <div class="diag-row"><span>Buscar receita, tratamento ou ação</span><strong>Ctrl + K</strong></div>
         <div class="diag-row"><span>Modo Combate</span><strong>Alt + B</strong></div>
+        <div class="diag-row"><span>Enciclopédia</span><strong>Alt + E</strong></div>
         <div class="diag-row"><span>Descanso curto · Descanso longo</span><strong>Alt + S · Alt + L</strong></div>
         <div class="diag-row"><span>Abrir esta janela de atalhos</span><strong>?</strong></div>
         <div class="diag-row"><span>Fechar janela ou menu aberto</span><strong>Esc</strong></div>
@@ -661,6 +713,57 @@
     <div class="nov-body">
       <div id="combate-body"></div>
       <p class="aviso" id="combate-aviso" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+</dialog>
+<dialog class="nov-dialog" id="editor-dialog" aria-labelledby="editor-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="editor-title">Modo Editor</h2>
+        <p class="nov-sub" id="editor-sub">Vale só para a mesa ativa</p>
+      </div>
+      <button type="button" class="nov-close" id="editor-close" aria-label="Fechar" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div class="field-group" data-ed="receita"><label for="ed-preco">Venda (PO)</label><input id="ed-preco" type="number" min="0" step="0.01" inputmode="decimal"></div>
+      <div class="hb-linha" data-ed="tratamento">
+        <div class="field-group"><label for="ed-kit">Usos do kit</label><input id="ed-kit" type="number" min="0" max="10" inputmode="numeric"></div>
+        <div class="field-group"><label for="ed-ramos">Ramos gastos</label><input id="ed-ramos" type="number" min="0" max="8" inputmode="numeric"></div>
+      </div>
+      <div class="field-group"><label for="ed-efeito">Efeito</label><textarea id="ed-efeito" rows="5" maxlength="600"></textarea></div>
+      <p class="mao-obra-note" id="ed-livro-txt"></p>
+      <div class="tut-foot">
+        <button type="button" class="btn-reset" id="ed-livro">voltar ao livro</button>
+        <button type="button" class="btn-ghost btn-strong" id="ed-salvar">Salvar nesta mesa</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+<dialog class="nov-dialog" id="enciclopedia-dialog" aria-labelledby="enciclopedia-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="enciclopedia-title">Enciclopédia</h2>
+        <p class="nov-sub" id="enciclopedia-sub">O capítulo do Curandeiro, o Herbalismo e o Homebrew da mesa</p>
+      </div>
+      <button type="button" class="nov-close" id="enciclopedia-close" aria-label="Fechar" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <input id="enc-busca" type="search" placeholder="Ex.: veneno, estanca, sangue, azul" autocomplete="off" aria-label="Buscar na Enciclopédia">
+      <div class="lucro-presets" id="enc-filtro" role="radiogroup" aria-label="Categoria">
+        <button type="button" class="btn-chip active" data-enc="todas" role="radio" aria-checked="true">Tudo</button>
+        <button type="button" class="btn-chip" data-enc="receita" role="radio" aria-checked="false">Receitas</button>
+        <button type="button" class="btn-chip" data-enc="tratamento" role="radio" aria-checked="false">Tratamentos</button>
+        <button type="button" class="btn-chip" data-enc="doutorado" role="radio" aria-checked="false">Doutorado</button>
+        <button type="button" class="btn-chip" data-enc="ramo" role="radio" aria-checked="false">Ramos</button>
+      </div>
+      <p class="mao-obra-note" id="enc-count" role="status" aria-live="polite"></p>
+      <ul class="enc-lista" id="enc-lista"></ul>
     </div>
   </div>
 </dialog>

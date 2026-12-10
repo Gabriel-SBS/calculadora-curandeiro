@@ -23,6 +23,7 @@ const ARQUIVOS = [
   'regras/bancada-ponte.js',
   'regras/perfis.js',
   'regras/integracoes.js',
+  'regras/mesas.js',
 ];
 
 // btoa/atob são da web e não existem num contexto vm vazio
@@ -618,4 +619,57 @@ test('v1.7: favoritos, grupo, caderno e diário são conferidos ao carregar', ()
   assert.equal(e.diario.length, 1);
   assert.equal(e.diario[0].ts, 0);
   assert.equal(app.carregarEstado(null).diario.length, 0);
+});
+
+test('v1.8: mesas, homebrew e Modo Editor', () => {
+  assert.equal(JSON.stringify(app.lerRamosTexto('3 azul, 1 Brancos')), '[{"id":"azul","qtd":3},{"id":"branco","qtd":1}]');
+  assert.equal(JSON.stringify(app.lerRamosTexto('2 azuis')), '[{"id":"azul","qtd":2}]');
+  assert.equal(app.lerRamosTexto('2 dourado'), null);
+  assert.equal(app.lerRamosTexto(''), null);
+
+  const vazio = app.sanitizarMesas(null);
+  assert.equal(vazio.mesas.length, 1);
+  assert.equal(vazio.ativa, vazio.mesas[0].id);
+
+  const raw = {
+    ativa: 'mx1',
+    editor: true,
+    mesas: [{
+      id: 'mx1', nome: 'Campanha',
+      homebrew: {
+        receitas: [{ id: 'hbr1', nome: 'Chá de Lua', nivel: 3, preco: 80, ramos: [{ id: 'azul', qtd: 2 }, { id: 'ouro', qtd: 1 }], efeito: 'Dorme bem.' }, { id: 'ruim', nome: 'x', ramos: [{ id: 'azul', qtd: 1 }] }],
+        habilidades: [{ id: 'hbh1', nome: 'Talas', nivel: 2, kit: 3, ramos: 1, tempo: '', efeito: 'Imobiliza.' }]
+      },
+      editor: { receitas: { folego: { preco: 500, efeito: '' }, nao_existe: { preco: 1 } }, habilidades: { acupuntura: { kit: 1 } } }
+    }, { id: 'mx1', nome: 'duplicada' }]
+  };
+  const ms = app.sanitizarMesas(raw);
+  assert.equal(ms.mesas.length, 1, 'id repetido sai');
+  assert.equal(ms.editor, true);
+  const m = ms.mesas[0];
+  assert.equal(m.homebrew.receitas.length, 1);
+  assert.equal(m.homebrew.receitas[0].ramos.map((x) => x.id).join(), 'azul', 'cor que não existe sai');
+  assert.equal(m.homebrew.habilidades[0].tempo, 'Ação');
+  assert.equal(Object.keys(m.editor.receitas).join(), 'folego');
+
+  app.aplicarMesa(m);
+  assert.equal(app.receitaById('folego').preco, 500, 'edição da mesa vale');
+  assert.equal(app.habilidadeById('acupuntura').kit, 1);
+  assert.equal(app.receitaById('hbr1').nome, 'Chá de Lua');
+  assert.ok(app.receitasDisponiveis(3, '').some((r) => r.id === 'hbr1'), 'homebrew entra na Botica no nível dele');
+  assert.ok(!app.receitasDisponiveis(2, '').some((r) => r.id === 'hbr1'));
+  assert.equal(app.custoReceita('hbr1', {}).custoPo, 100);
+  assert.equal(app.carregarEstado({ lista: [{ id: 'hbr1', qtd: 2 }] }).lista.length, 1);
+
+  const pacote = app.montarPacoteMesa(m, '2026-01-01T00:00:00Z');
+  const volta = app.validarPacoteMesa(JSON.parse(JSON.stringify(pacote)));
+  assert.ok(volta.ok);
+  assert.equal(volta.mesa.homebrew.receitas[0].nome, 'Chá de Lua');
+  assert.notEqual(volta.mesa.id, m.id, 'pacote importado vira mesa nova');
+  assert.equal(app.validarPacoteMesa({ ...pacote, nome: 'mexido' }).ok, false, 'checksum pega alteração');
+
+  app.aplicarMesa(app.mesaVazia());
+  assert.equal(app.receitaById('folego').preco, 300, 'outra mesa volta ao livro');
+  assert.equal(app.receitaById('hbr1'), null);
+  assert.equal(app.carregarEstado({ lista: [{ id: 'hbr1', qtd: 2 }] }).lista.length, 0);
 });
