@@ -181,10 +181,10 @@
         return;
       }
       document.getElementById('d-titulo').textContent = arq.nome;
-      elSub.textContent = 'Características até o ' + n + 'º nível · p. ' + arq.pagina;
-      var carac = caracteristicasAte(n, arq.id).filter(function (c) { return c.origem === arq.id; });
+      elSub.textContent = (ESTADO.modoProgressao ? 'Características até o ' + n + 'º nível' : 'Todas as características (Progressão desligada)') + ' · p. ' + arq.pagina;
+      var carac = caracteristicasAte(ESTADO.modoProgressao ? n : 20, arq.id).filter(function (c) { return c.origem === arq.id; });
       elPainel.innerHTML = '<ul class="d-caracs">' + carac.map(function (c) {
-        return '<li class="d-carac"><div class="d-carac-topo"><span class="t-name">' + c.nome + '</span><span class="d-nv">' + c.nivel + 'º nível · p. ' + c.pagina + '</span></div>' +
+        return '<li class="d-carac' + (c.nivel > n ? ' d-bloqueada' : '') + '"><div class="d-carac-topo"><span class="t-name">' + c.nome + '</span><span class="d-nv">' + c.nivel + 'º nível · p. ' + c.pagina + '</span></div>' +
           '<p class="t-sub">' + c.efeito + '</p></li>';
       }).join('') + '</ul>';
       var blocos = FERRAMENTAS[arq.id](n);

@@ -255,7 +255,7 @@ test('Lista de compras soma a cadeia e mostra o que falta', () => {
   const itens = [{ id: 'folego', qtd: 2 }, { id: 'cura_maior', qtd: 1 }];
   const l = app.listaCompras(itens, { azul: 4 });
   const azul = l.linhas.find((x) => x.cor === 'azul');
-  assert.deepEqual({ ...azul }, { cor: 'azul', precisa: 7, tem: 4, falta: 3 });
+  assert.deepEqual({ ...azul }, { cor: 'azul', precisa: 7, tem: 4, falta: 3, trocaMarrom: false });
   assert.equal(l.custoFalta, 3 * 50 + 50 + 4 * 5);
   assert.equal(app.listaCompras([{ id: 'diluido', qtd: 1 }], {}).baseIndefinida, true);
 });
@@ -490,4 +490,44 @@ test('Toda receita, habilidade, característica e arquétipo tem página do Guia
   conferir(arqs, 'arquétipo');
   arqs.forEach((a) => conferir(a.caracteristicas, a.nome));
   assert.deepEqual(sem, []);
+});
+
+test('v1.4: cores diferentes, ramo marrom na lista, dias, orçamento e Tabela 1–20', () => {
+  // Ração Vegetal pede 3 ramos de cores diferentes: um de cada, das mais baratas
+  const racao = app.ramosDaReceita('racao_vegetal').ramos;
+  assert.equal(Object.keys(racao).length, 3);
+  assert.ok(Object.values(racao).every((q) => q === 1));
+  const kit = app.listaCompras([{ id: 'kit_disfarce', qtd: 2 }], {});
+  assert.equal(kit.linhas.length, 4, '4 cores diferentes');
+  assert.ok(kit.linhas.every((l) => l.precisa === 2));
+  assert.equal(kit.custoFalta, 40);
+
+  // Ramo marrom só entra com a Regra da Casa ligada e no nível 10
+  const itens = [{ id: 'folego', qtd: 1 }];
+  const marrom = { ativo: true, preco: 1, troca: ['azul'] };
+  assert.equal(app.listaCompras(itens, {}, { marrom, nivel: 9 }).usaMarrom, false);
+  const l = app.listaCompras(itens, {}, { marrom, nivel: 10 });
+  assert.equal(l.usaMarrom, true);
+  assert.equal(l.marromNecessario, 3);
+  assert.equal(l.custoFalta, 150);
+  assert.equal(l.custoComMarrom, 3);
+
+  const d = app.planejarDias([{ id: 'folego', qtd: 700 }, { id: 'repouso_verde', qtd: 20 }], { horasDia: 8 });
+  assert.equal(d.minutos, 720);
+  assert.equal(d.dias, 2);
+  assert.equal(app.planejarDias([], {}).dias, 0);
+
+  assert.equal(app.orcamentoLista(100, 150).falta, 50);
+  assert.equal(app.orcamentoLista(200, 150).sobra, 50);
+  assert.equal(app.orcamentoLista(150, 150).cabe, true);
+
+  const t = app.tabelaNiveis('farmaceutico');
+  assert.equal(t.length, 20);
+  assert.equal(t[2].bp, 2);
+  assert.ok(t[14].caracteristicas.includes('Reagente Saturado'));
+  assert.ok(t.some((n) => n.caracteristicas.length > vm.runInContext('CURANDEIRO_PROGRESSAO', app)[n.nivel - 1].caracteristicas.length), 'o Doutorado entra na tabela');
+
+  assert.equal(app.carregarEstado({ modoProgressao: false }).modoProgressao, false);
+  assert.equal(app.carregarEstado({ modoProgressao: 'sim' }).modoProgressao, true);
+  assert.equal(app.carregarEstado({ orcamento: -5 }).orcamento, 0);
 });

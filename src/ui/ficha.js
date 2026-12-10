@@ -110,3 +110,33 @@
     aoMudarEstado(sync);
     sync();
   })();
+
+  // Chave de Progressão, Regras da Casa e Tabela 1–20 da Ficha
+  (function () {
+    var sw = document.getElementById('prog-switch');
+    var elEco = document.getElementById('rc-economia');
+    var elHoras = document.getElementById('rc-horas');
+    var elTab = document.getElementById('t-niveis');
+    sw.addEventListener('click', function () { ESTADO.modoProgressao = !ESTADO.modoProgressao; salvarEstado(); });
+    function mudarRc(campo, valor) {
+      var rc = Object.assign({}, ESTADO.regrasCasa);
+      rc[campo] = valor;
+      ESTADO.regrasCasa = sanitizarRegrasCasa(rc);
+      salvarEstado();
+    }
+    elEco.addEventListener('change', function () { mudarRc('economiaMult', num(elEco.value, 1)); });
+    elHoras.addEventListener('change', function () { mudarRc('horasDia', num(elHoras.value, 12)); });
+    document.getElementById('rc-padrao').addEventListener('click', function () { ESTADO.regrasCasa = sanitizarRegrasCasa(null); salvarEstado(); });
+    function lista(xs) { return xs.length ? xs.map(esc).join(', ') : '—'; }
+    function render() {
+      sw.setAttribute('aria-checked', ESTADO.modoProgressao ? 'true' : 'false');
+      if (document.activeElement !== elEco) elEco.value = ESTADO.regrasCasa.economiaMult;
+      elHoras.value = String(ESTADO.regrasCasa.horasDia);
+      elTab.innerHTML = '<thead><tr><th>Nível</th><th>BP</th><th>Características</th><th>Receitas</th><th>Habilidades</th></tr></thead><tbody>' +
+        tabelaNiveis(ESTADO.arquetipoCurandeiro).map(function (l) {
+          return '<tr' + (l.nivel === ESTADO.nivelCurandeiro ? ' class="t-atual"' : '') + '><td>' + l.nivel + 'º</td><td>+' + l.bp + '</td><td>' + lista(l.caracteristicas) + '</td><td>' + lista(l.receitas) + '</td><td>' + lista(l.habilidades) + '</td></tr>';
+        }).join('') + '</tbody>';
+    }
+    aoMudarEstado(render);
+    render();
+  })();

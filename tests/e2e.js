@@ -345,6 +345,57 @@ async function abrirFicha(page) { if (!(await page.evaluate(() => document.getEl
     await page.reload();
   });
 
+  await runStage('ferramentas', async () => {
+    const base = url(path.join(raiz, 'index.html'));
+    await page.evaluate(() => localStorage.clear());
+    await page.goto(base + '#r=folego&q=1');
+    await page.reload();
+    await escolher(page, '#f-nivel', '1');
+    // Progressão desligada: a Enfermaria lista o que o nível ainda não libera, mas não deixa usar
+    await page.click('#prog-switch');
+    assert.strictEqual(await page.getAttribute('#prog-switch', 'aria-checked'), 'false');
+    await aba(page, 'enfermaria');
+    await page.click('#e-combo-wrap input');
+    await page.fill('#e-combo-wrap input', 'reanima');
+    await page.keyboard.press('Enter');
+    assert.match(await texto(page, '#e-result'), /./);
+    assert.ok(await page.isDisabled('#e-usar'), 'habilidade de nível 9 fica bloqueada no nível 1');
+    await page.click('#prog-switch');
+    await aba(page, 'botica');
+    // Lista com cores diferentes, orçamento e dias
+    await page.click('#b-add');
+    await page.click('#b-combo-wrap input');
+    await page.fill('#b-combo-wrap input', 'disfarce');
+    await page.keyboard.press('Enter');
+    assert.match(await texto(page, '#b-props'), /Ramos ?4/);
+    assert.doesNotMatch(await texto(page, '#b-props'), /undefined/);
+    await page.click('#b-add');
+    assert.match(await texto(page, '#b-compras-total'), /1 Amarelo, 1 Verde, 1 Laranja, 1 Roxo, 3 Azul/);
+    await page.fill('#b-orcamento', '1000');
+    await page.dispatchEvent('#b-orcamento', 'change');
+    assert.match(await texto(page, '#b-orc-txt'), /orçamento cobre/);
+    assert.match(await texto(page, '#b-dias'), /2 itens/);
+    // Comparar A vs B
+    await page.click('#b-comparar');
+    await page.click('#comp-fixar-a');
+    await page.click('#comparador-close');
+    await page.click('#b-combo-wrap input');
+    await page.fill('#b-combo-wrap input', 'fôlego');
+    await page.keyboard.press('Enter');
+    await page.click('#b-comparar');
+    assert.match(await texto(page, '#comp-grid'), /A: Kit de Disfarce.*B: Poção do Fôlego/);
+    await page.click('#comparador-close');
+    // Regras da Casa e Tabela 1–20
+    await abrirFicha(page);
+    await page.fill('#rc-economia', '2');
+    await page.dispatchEvent('#rc-economia', 'change');
+    assert.match(await texto(page, '#b-custo'), /^300\s?PO$/, 'economia ×2 dobra o preço dos ramos');
+    assert.strictEqual(await page.locator('#t-niveis tbody tr').count(), 20);
+    await page.evaluate(() => localStorage.clear());
+    await page.goto(base);
+    await page.reload();
+  });
+
   await runStage('mobile', async () => {
     const cel = await browser.newContext({ viewport: { width: 390, height: 900 }, hasTouch: true, isMobile: true });
     const celPage = await cel.newPage();
@@ -357,7 +408,7 @@ async function abrirFicha(page) { if (!(await page.evaluate(() => document.getEl
         const vw = document.documentElement.clientWidth;
         return Array.from(document.querySelectorAll('body *')).filter((el) => {
           const r = el.getBoundingClientRect();
-          return r.width && r.right > vw + 1 && el.offsetParent !== null;
+          return r.width && r.right > vw + 1 && el.offsetParent !== null && !el.closest('.tabela-rolagem');
         }).map((el) => el.tagName + '.' + el.className).slice(0, 5);
       });
       assert.deepStrictEqual(largos, [], 'nada passa da tela no celular (' + id + ')');

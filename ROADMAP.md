@@ -64,17 +64,17 @@ Funcionalidade copiada das irmãs usa o mesmo nome, o mesmo lugar na tela e o me
   - [x] Restaurar padrão, com confirmação.
   - [x] Exportar a ficha em `.md`.
   - [x] Teste com dados velhos ou quebrados no `localStorage`: a página abre e conserta o que der, sem perder personagens.
-  - [ ] Funcionamento offline conferido depois de publicada (PWA instalada no celular).
+  - [ ] Funcionamento offline conferido depois de publicada (PWA instalada no celular). No navegador do computador já abre sem internet; falta conferir instalada no celular.
 
   Pronto quando: apagar, corromper ou importar dados nunca derruba a página.
 
-- [ ] **v1.4: Melhorias nas ferramentas**
-  - [ ] Chave de Progressão, que esconde o que o nível ainda não libera (desligada, mostra tudo com o nível pedido).
-  - [ ] Comparar duas receitas lado a lado (custo, venda, ramos, lucro).
-  - [ ] Regras da Casa completas e Tabela 1–20 na Ficha.
-  - [ ] Orçamento e Planejar dias na lista de compras.
-  - [ ] Lista de compras separando cores diferentes de verdade (Ração Vegetal, Kit de Disfarce), em vez de contar tudo na cor mais barata.
-  - [ ] Ramo marrom entrando na lista de compras quando a Regra da Casa estiver ligada.
+- [x] **v1.4: Melhorias nas ferramentas**
+  - [x] Chave de Progressão, que esconde o que o nível ainda não libera (desligada, mostra tudo com o nível pedido).
+  - [x] Comparar duas receitas lado a lado (custo, venda, ramos, lucro).
+  - [x] Regras da Casa completas e Tabela 1–20 na Ficha.
+  - [x] Orçamento e Planejar dias na lista de compras.
+  - [x] Lista de compras separando cores diferentes de verdade (Ração Vegetal, Kit de Disfarce), em vez de contar tudo na cor mais barata.
+  - [x] Ramo marrom entrando na lista de compras quando a Regra da Casa estiver ligada.
 
 - [ ] **v1.5: Integrações**
   - [ ] Resumo p/ Mestre com personagem, nível, Doutorado, kit, usos e o que está na lista.

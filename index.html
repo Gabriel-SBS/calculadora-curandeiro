@@ -2075,6 +2075,17 @@
     .li-check { width: 36px; height: 36px; }
   }
 
+  /* v1.4: plano da lista, Tabela 1–20 e características ainda bloqueadas */
+  .b-plano { display: grid; gap: var(--sp-2); margin-top: var(--sp-3); padding-top: var(--sp-3); border-top: 1px solid var(--border); }
+  .b-plano .mao-obra-note { margin: 0; }
+  .tabela-rolagem { overflow-x: auto; }
+  .dados-grid .t-niveis-bloco { grid-column: 1 / -1; }
+  #t-niveis td:nth-child(n+3) { min-width: 9rem; }
+  #t-niveis tr.t-atual td { background: color-mix(in srgb, var(--accent) 12%, transparent); font-weight: 600; }
+  .d-carac.d-bloqueada { opacity: .72; }
+  .comp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 560px) { .comp-grid { grid-template-columns: 1fr; } }
+
 </style>
 </head>
 <body>
@@ -2094,7 +2105,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v1.3</span>
+          <span class="nov-btn-ver" id="novidades-ver">v1.4</span>
         </button>
       </div>
       <p class="sub" id="hero-sub">Receitas da Botica, tratamentos e o Doutorado em Medicina do Guia de Xyleff Sualky (p. 43–56).</p>
@@ -2104,6 +2115,12 @@
         <svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
         <svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg>
       </button>
+      <label class="view-switch" title="Mostra só as receitas, tratamentos e características liberados no seu nível">
+        <span id="prog-label">Progressão</span>
+        <button type="button" class="switch" id="prog-switch" role="switch" aria-checked="true" aria-labelledby="prog-label">
+          <span class="knob"></span>
+        </button>
+      </label>
       <label class="view-switch" title="Folhas e vapor animados no fundo">
         <span id="forja-label">Modo ervas</span>
         <button type="button" class="switch" id="forja-switch" role="switch" aria-checked="false" aria-labelledby="forja-label">
@@ -2250,6 +2267,14 @@
     </div>
     <ul class="lista-items" id="b-compras"></ul>
     <div class="lista-total" id="b-compras-total"></div>
+    <div class="b-plano" id="b-plano" hidden>
+      <div class="field-group">
+        <label for="b-orcamento">Orçamento (PO)</label>
+        <input type="number" id="b-orcamento" min="0" step="1" inputmode="decimal" placeholder="Sem orçamento: compara com a Carteira">
+      </div>
+      <p class="mao-obra-note" id="b-orc-txt"></p>
+      <p class="mao-obra-note" id="b-dias"></p>
+    </div>
   </section>
 
   <details class="magicos" id="b-estoque-details" data-oficina-panel="botica">
@@ -2350,6 +2375,7 @@
         <button type="button" class="btn-ghost btn-strong" id="b-add"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg> Adicionar à lista</button>
         <button type="button" class="btn-ghost" id="b-criar">Criar do estoque</button>
         <button type="button" class="btn-ghost" id="b-link">Copiar link</button>
+        <button type="button" class="btn-ghost" id="b-comparar">Comparar A vs B</button>
       </div>
       <p class="aviso" id="b-aviso" role="status" aria-live="polite"></p>
       <div class="receipt">
@@ -2439,6 +2465,24 @@
             <label class="check"><input type="radio" name="x-modo" value="replace"> Substituir pelo do pacote</label>
           </fieldset>
         </section>
+        <section class="magicos-block">
+          <h3 class="vantagens-title">Regras da Casa</h3>
+          <p class="mao-obra-note">Valem só para este personagem. O ramo marrom fica na Botica, junto do estoque.</p>
+          <div class="field-group">
+            <label for="rc-economia">Multiplicador de economia (preço dos ramos)</label>
+            <input type="number" id="rc-economia" min="0.5" max="2" step="0.05" inputmode="decimal">
+          </div>
+          <div class="field-group">
+            <label for="rc-horas">Horas de trabalho por dia (para planejar os dias)</label>
+            <select id="rc-horas"><option value="4">4 horas</option><option value="6">6 horas</option><option value="8">8 horas</option><option value="12">12 horas</option></select>
+          </div>
+          <button type="button" class="btn-reset" id="rc-padrao">voltar ao livro</button>
+        </section>
+        <section class="magicos-block t-niveis-bloco">
+          <h3 class="vantagens-title">Tabela 1–20</h3>
+          <p class="mao-obra-note">Bônus de proficiência, características (classe e Doutorado escolhido), receitas e habilidades novas em cada nível (p. 44).</p>
+          <div class="tabela-rolagem"><table class="tabela" id="t-niveis"></table></div>
+        </section>
       </div>
       <p class="aviso" id="x-aviso" role="status" aria-live="polite"></p>
     </div>
@@ -2484,6 +2528,23 @@
   </div>
 </dialog>
 
+<dialog class="nov-dialog" id="comparador-dialog" aria-labelledby="comparador-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="comparador-title">Comparar receitas (A vs B)</h2>
+        <p class="nov-sub">Fixe uma receita como A e compare com a receita escolhida agora (B), na mesma quantidade</p>
+      </div>
+      <button type="button" class="nov-close" id="comparador-close" aria-label="Fechar comparador" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div class="result-actions"><button type="button" class="btn-ghost" id="comp-fixar-a">Fixar a receita atual como A</button></div>
+      <div class="comp-grid" id="comp-grid"></div>
+    </div>
+  </div>
+</dialog>
 <dialog class="nov-dialog" id="diag-dialog" aria-labelledby="diag-title">
   <div class="nov-card">
     <header class="nov-head">
@@ -2943,9 +3004,26 @@
     { id: 'emprestimo', nome: 'Empréstimo', prazoMeses: 1, efeito: 'Qualquer quantia, para pagar em 1 mês; entradas na conta abatem a dívida.' }
   ];
   // "O que tem de novo". Nova versão: um objeto no topo da lista e NOVIDADES_VERSAO atualizado.
-  var NOVIDADES_VERSAO = 'v1.3';
+  var NOVIDADES_VERSAO = 'v1.4';
 
   var NOVIDADES = [
+    {
+      versao: 'v1.4',
+      titulo: 'Ferramentas da Botica e da Ficha',
+      novo: [
+        "Chave de Progressão no topo: desligada, a Botica, a Enfermaria e o Doutorado mostram tudo, marcando o que o seu nível ainda não libera.",
+        "Comparar A vs B na Botica: custo, venda, lucro e ramos de duas receitas lado a lado.",
+        "Orçamento na lista de compras. Sem orçamento, ela compara com o saldo da Carteira.",
+        "A lista de compras mostra quanto tempo leva para preparar tudo e em quantos dias de trabalho.",
+        "Regras da Casa na Ficha: multiplicador de economia e horas de trabalho por dia.",
+        "Tabela 1–20 na Ficha, com características, receitas e habilidades de cada nível e o Doutorado escolhido."
+      ],
+      alterado: [
+        "Ração Vegetal e Kit de Disfarce agora pedem um ramo de cada cor, como diz o livro, e não vários da mesma cor.",
+        "Com o ramo marrom ligado, a lista de compras mostra quanto sai trocando os ramos por marrom.",
+        "Receitas gerais não mostram mais \"Nível undefinedº\"."
+      ]
+    },
     {
       versao: 'v1.3',
       titulo: 'Estabilidade, backup e links',
@@ -3124,7 +3202,8 @@
     nomePersonagem: '',
     nivelCurandeiro: 1,
     arquetipoCurandeiro: '',
-    modoProgressao: true,
+    modoProgressao: true, // desligado, a Botica, a Enfermaria e o Doutorado mostram tudo, com o nível que cada coisa pede
+    orcamento: 0, // PO para a lista de compras; 0 = sem orçamento
     carteira: { po: 0, pp: 0, pc: 0, hist: [] },
     regrasCasa: null, // preenchido com REGRAS_CASA_PADRAO em estadoPadrao(); a Ponte traz o multiplicador de economia
     // Regra da Casa, desligada por padrão; ligada, segue o livro (1 PO, troca qualquer cor)
@@ -3165,6 +3244,8 @@
     e.nivelCurandeiro = nivelCurandeiro(raw.nivelCurandeiro);
     e.arquetipoCurandeiro = arquetipoById(raw.arquetipoCurandeiro) ? raw.arquetipoCurandeiro : '';
     e.ramoMarrom = sanitizarRamoMarrom(raw.ramoMarrom);
+    e.modoProgressao = raw.modoProgressao !== false;
+    e.orcamento = Math.max(0, Math.min(1e7, num(raw.orcamento, 0)));
     e.carteira = sanitizarCarteira(raw.carteira);
     e.regrasCasa = sanitizarRegrasCasa(raw.regrasCasa);
     Object.keys(e.estoque).forEach(function (cor) {
@@ -3337,6 +3418,9 @@
     return proprias.concat(HERBAL_DB);
   }
 
+  // O arquivo das receitas gerais é o mesmo do Forjador, então a marca vem do texto do ingrediente
+  function coresDiferentes(ing) { return /cores diferentes/.test(ing.label || ''); }
+
   function ramoMaisBarato(ids) {
     return ids.reduce(function (melhor, id) {
       return !melhor || RAMOS_MAP[id].preco < RAMOS_MAP[melhor].preco ? id : melhor;
@@ -3359,11 +3443,15 @@
       cadeia.push(atual.id);
       atual.ramos.forEach(function (ing) {
         var cor = ing.id;
-        if (!cor || cor === 'qualquer') {
-          // shortcut: "cores diferentes" (Ração Vegetal, Kit de Disfarce) conta tudo numa cor só; o custo é o mesmo, o estoque não
-          var possiveis = ing.opcoes || RAMOS_DB.map(function (r) { return r.id; });
-          cor = possiveis.indexOf(escolhas[atual.id]) >= 0 ? escolhas[atual.id] : ramoMaisBarato(possiveis);
+        var possiveis = ing.opcoes || RAMOS_DB.map(function (r) { return r.id; });
+        if ((!cor || cor === 'qualquer') && coresDiferentes(ing)) {
+          // Ração Vegetal e Kit de Disfarce: um ramo de cada cor, das mais baratas
+          possiveis.slice().sort(function (a, b) { return RAMOS_MAP[a].preco - RAMOS_MAP[b].preco; }).slice(0, ing.qtd).forEach(function (c) {
+            ramos[c] = (ramos[c] || 0) + 1;
+          });
+          return;
         }
+        if (!cor || cor === 'qualquer') cor = possiveis.indexOf(escolhas[atual.id]) >= 0 ? escolhas[atual.id] : ramoMaisBarato(possiveis);
         ramos[cor] = (ramos[cor] || 0) + ing.qtd;
       });
       var proxima = atual.base || BASE_HERBAL[atual.id];
@@ -3498,14 +3586,52 @@
       });
     });
     var mult = getEconomiaMult(opts.rc);
+    var marrom = sanitizarRamoMarrom(opts.marrom);
+    var usaMarrom = marrom.ativo && nivelCurandeiro(opts.nivel) >= RAMO_MARROM.nivel;
     var custoFalta = 0;
+    var custoComMarrom = 0;
+    var marromNecessario = 0;
     var linhas = RAMOS_DB.filter(function (r) { return totais[r.id]; }).map(function (r) {
       var tem = Math.max(0, Math.floor(num((estoque || {})[r.id], 0)));
       var falta = Math.max(0, totais[r.id] - tem);
+      var troca = usaMarrom && marrom.troca.indexOf(r.id) >= 0;
       custoFalta += falta * r.preco * mult;
-      return { cor: r.id, precisa: totais[r.id], tem: tem, falta: falta };
+      custoComMarrom += falta * (troca ? marrom.preco : r.preco * mult);
+      if (troca) marromNecessario += falta;
+      return { cor: r.id, precisa: totais[r.id], tem: tem, falta: falta, trocaMarrom: troca };
     });
-    return { linhas: linhas, custoFalta: custoFalta, baseIndefinida: baseIndefinida };
+    return {
+      linhas: linhas, custoFalta: custoFalta, baseIndefinida: baseIndefinida,
+      usaMarrom: usaMarrom, marromNecessario: marromNecessario, custoComMarrom: custoComMarrom
+    };
+  }
+
+  // O Curandeiro cria cada item em 1 minuto (p. 45); o dia de trabalho vem das Regras da Casa
+  function planejarDias(itens, rc) {
+    var unidades = (itens || []).reduce(function (t, it) { return t + Math.max(1, Math.floor(num(it.qtd, 1))); }, 0);
+    var minutos = unidades * HERBALISMO_CURANDEIRO.minutosPorItem;
+    var horasDia = sanitizarRegrasCasa(rc).horasDia;
+    return { unidades: unidades, minutos: minutos, horasDia: horasDia, dias: minutos ? Math.ceil(minutos / (horasDia * 60)) : 0 };
+  }
+
+  // Orçamento contra o que falta comprar: quanto sobra ou quanto falta
+  function orcamentoLista(orcamentoPo, custoPo) {
+    var o = Math.max(0, num(orcamentoPo, 0));
+    return { cabe: custoPo <= o + 1e-9, sobra: Math.max(0, o - custoPo), falta: Math.max(0, custoPo - o) };
+  }
+
+  // Tabela 1–20 do Curandeiro: características da classe e do Doutorado, receitas e habilidades novas em cada nível
+  function tabelaNiveis(arquetipo) {
+    var arq = arquetipoById(arquetipo);
+    return CURANDEIRO_PROGRESSAO.map(function (p) {
+      return {
+        nivel: p.nivel,
+        bp: p.bp,
+        caracteristicas: p.caracteristicas.concat(arq ? arq.caracteristicas.filter(function (c) { return c.nivel === p.nivel; }).map(function (c) { return c.nome; }) : []),
+        receitas: CURANDEIRO_RECEITAS.filter(function (r) { return r.nivel === p.nivel && (!r.arquetipo || r.arquetipo === arquetipo); }).map(function (r) { return r.nome; }),
+        habilidades: CURANDEIRO_HABILIDADES.filter(function (h) { return h.nivel === p.nivel; }).map(function (h) { return h.nome; })
+      };
+    });
   }
 
   // Cria a receita gastando os ramos do estoque; se faltar algum, não mexe em nada
@@ -4741,7 +4867,7 @@
 
   // Selects fixos ganham o menu no tema do site, igual à Oficina e à Cozinha
   vestirSelect(document.getElementById('f-perfil'), { wrap: document.getElementById('f-perfil-wrap'), botao: document.getElementById('pers-btn') });
-  ['f-nivel', 'f-arquetipo', 'e-paciente'].forEach(function (id) { vestirSelect(document.getElementById(id)); });
+  ['f-nivel', 'f-arquetipo', 'e-paciente', 'rc-horas'].forEach(function (id) { vestirSelect(document.getElementById(id)); });
   vestirSegmentado(document.getElementById('x-moeda'), { classe: 'msel-moeda' });
   // Personagens salvos no navegador e a faixa acima das abas (personagem, nível, Doutorado, Carteira).
   // ESTADO é sempre o estado do personagem ativo; trocar de personagem troca a referência.
@@ -4855,6 +4981,36 @@
     aoMudarEstado(sync);
     sync();
   })();
+
+  // Chave de Progressão, Regras da Casa e Tabela 1–20 da Ficha
+  (function () {
+    var sw = document.getElementById('prog-switch');
+    var elEco = document.getElementById('rc-economia');
+    var elHoras = document.getElementById('rc-horas');
+    var elTab = document.getElementById('t-niveis');
+    sw.addEventListener('click', function () { ESTADO.modoProgressao = !ESTADO.modoProgressao; salvarEstado(); });
+    function mudarRc(campo, valor) {
+      var rc = Object.assign({}, ESTADO.regrasCasa);
+      rc[campo] = valor;
+      ESTADO.regrasCasa = sanitizarRegrasCasa(rc);
+      salvarEstado();
+    }
+    elEco.addEventListener('change', function () { mudarRc('economiaMult', num(elEco.value, 1)); });
+    elHoras.addEventListener('change', function () { mudarRc('horasDia', num(elHoras.value, 12)); });
+    document.getElementById('rc-padrao').addEventListener('click', function () { ESTADO.regrasCasa = sanitizarRegrasCasa(null); salvarEstado(); });
+    function lista(xs) { return xs.length ? xs.map(esc).join(', ') : '—'; }
+    function render() {
+      sw.setAttribute('aria-checked', ESTADO.modoProgressao ? 'true' : 'false');
+      if (document.activeElement !== elEco) elEco.value = ESTADO.regrasCasa.economiaMult;
+      elHoras.value = String(ESTADO.regrasCasa.horasDia);
+      elTab.innerHTML = '<thead><tr><th>Nível</th><th>BP</th><th>Características</th><th>Receitas</th><th>Habilidades</th></tr></thead><tbody>' +
+        tabelaNiveis(ESTADO.arquetipoCurandeiro).map(function (l) {
+          return '<tr' + (l.nivel === ESTADO.nivelCurandeiro ? ' class="t-atual"' : '') + '><td>' + l.nivel + 'º</td><td>+' + l.bp + '</td><td>' + lista(l.caracteristicas) + '</td><td>' + lista(l.receitas) + '</td><td>' + lista(l.habilidades) + '</td></tr>';
+        }).join('') + '</tbody>';
+    }
+    aoMudarEstado(render);
+    render();
+  })();
   // Aba Botica: uma receita por vez (busca, quantidade, escolhas), custo no painel da direita,
   // lista de compras, estoque, Hemograma e ramo marrom. O HTML montado aqui só usa textos dos
   // arquivos de dados, nunca o que a pessoa digita.
@@ -4899,6 +5055,11 @@
     var link = lerLink();
     if (receitaById(link.r)) { atual = link.r; qtd = Math.max(1, Math.min(999, Math.floor(num(link.q, 1)))); elQtd.value = qtd; }
     if (!receitaById(atual)) atual = null;
+    var elPlano = document.getElementById('b-plano');
+    var elOrc = document.getElementById('b-orcamento');
+    var elOrcTxt = document.getElementById('b-orc-txt');
+    var elDias = document.getElementById('b-dias');
+    elOrc.addEventListener('change', function () { ESTADO.orcamento = Math.max(0, Math.min(1e7, num(elOrc.value, 0))); salvarEstado(); });
 
     function opcoesCalculo(id) {
       return {
@@ -4923,7 +5084,8 @@
     }
 
     function disponiveis() {
-      return receitasDisponiveis(ESTADO.nivelCurandeiro, ESTADO.arquetipoCurandeiro).filter(function (r) {
+      var base = ESTADO.modoProgressao ? receitasDisponiveis(ESTADO.nivelCurandeiro, ESTADO.arquetipoCurandeiro) : CURANDEIRO_RECEITAS.concat(HERBAL_DB);
+      return base.filter(function (r) {
         if (ESTADO.filtro === 'curandeiro') return ehDoCurandeiro(r);
         if (ESTADO.filtro === 'gerais') return !ehDoCurandeiro(r);
         return true;
@@ -4970,7 +5132,7 @@
     function renderEscolhas(r) {
       var html = [];
       r.ramos.forEach(function (ing) {
-        if (ing.id && ing.id !== 'qualquer') return;
+        if ((ing.id && ing.id !== 'qualquer') || coresDiferentes(ing)) return;
         var possiveis = ing.opcoes || TODAS_CORES;
         var sel = possiveis.indexOf(ESTADO.escolhas[r.id]) >= 0 ? ESTADO.escolhas[r.id] : ramoMaisBarato(possiveis);
         var ops = possiveis.map(function (c) {
@@ -5047,7 +5209,8 @@
       if (r.preco) { elVenda.innerHTML = htmlMoeda(r.preco * qtd); elVendaSub.textContent = qtd > 1 ? '(' + qtd + ' unidades)' : ''; }
       else if (r.precoRegra) { elVenda.textContent = r.precoRegra; elVendaSub.textContent = ''; }
       else { elVenda.textContent = 'sem preço no livro'; elVendaSub.textContent = ''; }
-      var props = [propChip('Ramos', c.totalRamos * qtd), propChip('Nível', r.nivel + 'º')];
+      var props = [propChip('Ramos', c.totalRamos * qtd)];
+      if (r.nivel) props.push(propChip('Nível', r.nivel + 'º'));
       if (r.tipo) props.push(propChip('Tipo', r.tipo));
       if (r.cd) props.push(propChip('CD', r.cd));
       if (c.marromMax) props.push(propChip('Com marrom', fmtMoeda(c.custoComMarrom * qtd)));
@@ -5065,6 +5228,7 @@
       // Detalhe abaixo do painel
       var ing = r.ramos.map(function (x) {
         if (x.id && x.id !== 'qualquer') return pill(x.id, x.qtd);
+        if (coresDiferentes(x)) return '<span class="ramo-pill">' + x.qtd + ' cores diferentes</span>';
         var cor = (x.opcoes || TODAS_CORES).indexOf(ESTADO.escolhas[r.id]) >= 0 ? ESTADO.escolhas[r.id] : ramoMaisBarato(x.opcoes || TODAS_CORES);
         return pill(cor, x.qtd);
       });
@@ -5096,6 +5260,7 @@
       if (!ESTADO.lista.length) {
         elCompras.innerHTML = '<li class="mao-obra-note">Nada na lista. Escolha uma receita e use "Adicionar à lista".</li>';
         elTotal.innerHTML = '';
+        elPlano.hidden = true;
         return;
       }
       elCompras.innerHTML = ESTADO.lista.map(function (it, i) {
@@ -5116,7 +5281,22 @@
       var faltam = l.linhas.filter(function (x) { return x.falta; });
       elTotal.innerHTML = '<span class="lt-label">Para comprar o que falta</span><span class="lt-valor">' + fmtMoeda(l.custoFalta) + '</span>' +
         '<span class="lt-horas">' + (faltam.length ? 'Falta: ' + faltam.map(function (x) { return x.falta + ' ' + RAMOS_MAP[x.cor].nome; }).join(', ') : 'O estoque cobre tudo.') + '</span>' +
+        (l.usaMarrom && l.marromNecessario ? '<span class="lt-horas">Com o ramo marrom no lugar de ' + l.marromNecessario + (l.marromNecessario > 1 ? ' ramos' : ' ramo') + ': ' + fmtMoeda(l.custoComMarrom) + '</span>' : '') +
         (l.baseIndefinida ? '<span class="lt-horas">Alguma receita da lista ainda está sem base escolhida.</span>' : '');
+      renderPlano(l.usaMarrom ? l.custoComMarrom : l.custoFalta);
+    }
+
+    // Orçamento (ou o saldo da Carteira, sem orçamento) e quantos dias de preparo a lista pede
+    function renderPlano(custo) {
+      elPlano.hidden = false;
+      if (document.activeElement !== elOrc) elOrc.value = ESTADO.orcamento || '';
+      var usaCarteira = !ESTADO.orcamento;
+      var o = orcamentoLista(usaCarteira ? totalPcCarteira(ESTADO.carteira) / 100 : ESTADO.orcamento, custo);
+      var fonte = usaCarteira ? 'A Carteira' : 'O orçamento';
+      elOrcTxt.textContent = !custo ? 'Nada para comprar.' : o.cabe ? fonte + ' cobre a compra e sobram ' + fmtMoeda(o.sobra) + '.' : fonte + ' não cobre: faltam ' + fmtMoeda(o.falta) + '.';
+      var d = planejarDias(ESTADO.lista, ESTADO.regrasCasa);
+      elDias.textContent = 'Preparo: ' + d.unidades + (d.unidades > 1 ? ' itens' : ' item') + ' × 1 minuto = ' + (d.minutos >= 60 ? Math.floor(d.minutos / 60) + ' h ' + (d.minutos % 60 ? d.minutos % 60 + ' min' : '') : d.minutos + ' min') +
+        ', ' + d.dias + (d.dias > 1 ? ' dias' : ' dia') + ' de ' + d.horasDia + ' horas.';
     }
 
     function renderMarrom() {
@@ -5173,6 +5353,33 @@
       if (!atual) { elAviso.textContent = 'Escolha uma receita primeiro.'; return; }
       copiarLink('r=' + encodeURIComponent(atual) + '&q=' + qtd, elAviso);
     });
+    // Comparar A vs B: A fica fixa enquanto a pessoa troca a receita atual (B)
+    var compA = null;
+    var compDlg = document.getElementById('comparador-dialog');
+    var compGrid = document.getElementById('comp-grid');
+    function resumoComp(id) {
+      var r = receitaById(id);
+      var c = custoReceita(id, opcoesCalculo(id));
+      var venda = r.preco ? r.preco * qtd : null;
+      return { r: r, c: c, venda: venda, lucro: venda == null ? null : venda - c.custoPo * qtd };
+    }
+    function colunaComp(rotulo, x) {
+      var ramos = Object.keys(x.c.ramos).map(function (cor) { return pill(cor, x.c.ramos[cor] * qtd); }).join(' ');
+      return '<div class="diag-box"><h3>' + rotulo + ': ' + x.r.nome + '</h3>' +
+        bRow('Custo dos ramos', fmtMoeda(x.c.custoPo * qtd)) +
+        bRow('Vende por', x.venda == null ? 'sem preço no livro' : fmtMoeda(x.venda)) +
+        bRow('Lucro', x.lucro == null ? '—' : (x.lucro < 0 ? '−' : '') + fmtMoeda(Math.abs(x.lucro))) +
+        bRow('Ramos', '<span class="b-pills">' + ramos + '</span>') +
+        (x.r.nivel ? bRow('Nível', x.r.nivel + 'º') : '') + '</div>';
+    }
+    function renderComp() {
+      if (!compA || !receitaById(compA)) { compGrid.innerHTML = '<p class="mao-obra-note">Escolha uma receita e fixe como A. Depois troque a receita na busca para comparar.</p>'; return; }
+      compGrid.innerHTML = colunaComp('A', resumoComp(compA)) + (atual ? colunaComp('B', resumoComp(atual)) : '<p class="mao-obra-note">Escolha outra receita na busca para ser a B.</p>');
+    }
+    document.getElementById('b-comparar').addEventListener('click', function () { if (!compA) compA = atual; renderComp(); compDlg.showModal(); });
+    document.getElementById('comparador-close').addEventListener('click', function () { compDlg.close(); });
+    document.getElementById('comp-fixar-a').addEventListener('click', function () { compA = atual; renderComp(); });
+
     document.getElementById('b-limpar').addEventListener('click', function () { qtd = 1; elQtd.value = 1; escolher(null); });
 
     elEsc.addEventListener('change', function (ev) {
@@ -5312,7 +5519,7 @@
     if (habilidadeById(lerLink().t)) atual = lerLink().t;
 
     function tratamentos() {
-      return habilidadesDisponiveis(ESTADO.nivelCurandeiro).filter(function (h) { return h.id !== 'consulta_gratis'; });
+      return habilidadesDisponiveis(ESTADO.modoProgressao ? ESTADO.nivelCurandeiro : 20).filter(function (h) { return h.id !== 'consulta_gratis'; });
     }
 
     function habAtual() {
@@ -5390,7 +5597,8 @@
         elDetalhe.innerHTML = '<p class="mao-obra-note">Escolha um tratamento na busca para ver o custo, a cura e o limite de usos.</p>';
         return;
       }
-      elInfo.textContent = h.nivel + 'º nível · ' + h.tempo + ' · p. ' + h.pagina;
+      elInfo.textContent = (h.nivel > ESTADO.nivelCurandeiro ? 'Ainda bloqueado neste nível · ' : '') + h.nivel + 'º nível · ' + h.tempo + ' · p. ' + h.pagina;
+      if (h.nivel > ESTADO.nivelCurandeiro) elUsar.disabled = true;
       var custo = custoHabilidade(h, ESTADO.nivelCurandeiro);
       elCuraLabel.textContent = custo.bonusCura ? 'Bônus de cura' : 'Cura';
       elCura.textContent = custo.cura ? custo.cura + ' PV' : custo.bonusCura ? '+' + custo.bonusCura : '—';
@@ -5776,10 +5984,10 @@
         return;
       }
       document.getElementById('d-titulo').textContent = arq.nome;
-      elSub.textContent = 'Características até o ' + n + 'º nível · p. ' + arq.pagina;
-      var carac = caracteristicasAte(n, arq.id).filter(function (c) { return c.origem === arq.id; });
+      elSub.textContent = (ESTADO.modoProgressao ? 'Características até o ' + n + 'º nível' : 'Todas as características (Progressão desligada)') + ' · p. ' + arq.pagina;
+      var carac = caracteristicasAte(ESTADO.modoProgressao ? n : 20, arq.id).filter(function (c) { return c.origem === arq.id; });
       elPainel.innerHTML = '<ul class="d-caracs">' + carac.map(function (c) {
-        return '<li class="d-carac"><div class="d-carac-topo"><span class="t-name">' + c.nome + '</span><span class="d-nv">' + c.nivel + 'º nível · p. ' + c.pagina + '</span></div>' +
+        return '<li class="d-carac' + (c.nivel > n ? ' d-bloqueada' : '') + '"><div class="d-carac-topo"><span class="t-name">' + c.nome + '</span><span class="d-nv">' + c.nivel + 'º nível · p. ' + c.pagina + '</span></div>' +
           '<p class="t-sub">' + c.efeito + '</p></li>';
       }).join('') + '</ul>';
       var blocos = FERRAMENTAS[arq.id](n);

@@ -2053,3 +2053,14 @@
     .li-qty-btn { width: 36px; height: 36px; }
     .li-check { width: 36px; height: 36px; }
   }
+
+  /* v1.4: plano da lista, Tabela 1–20 e características ainda bloqueadas */
+  .b-plano { display: grid; gap: var(--sp-2); margin-top: var(--sp-3); padding-top: var(--sp-3); border-top: 1px solid var(--border); }
+  .b-plano .mao-obra-note { margin: 0; }
+  .tabela-rolagem { overflow-x: auto; }
+  .dados-grid .t-niveis-bloco { grid-column: 1 / -1; }
+  #t-niveis td:nth-child(n+3) { min-width: 9rem; }
+  #t-niveis tr.t-atual td { background: color-mix(in srgb, var(--accent) 12%, transparent); font-weight: 600; }
+  .d-carac.d-bloqueada { opacity: .72; }
+  .comp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 560px) { .comp-grid { grid-template-columns: 1fr; } }

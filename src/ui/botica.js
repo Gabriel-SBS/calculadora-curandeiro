@@ -42,6 +42,11 @@
     var link = lerLink();
     if (receitaById(link.r)) { atual = link.r; qtd = Math.max(1, Math.min(999, Math.floor(num(link.q, 1)))); elQtd.value = qtd; }
     if (!receitaById(atual)) atual = null;
+    var elPlano = document.getElementById('b-plano');
+    var elOrc = document.getElementById('b-orcamento');
+    var elOrcTxt = document.getElementById('b-orc-txt');
+    var elDias = document.getElementById('b-dias');
+    elOrc.addEventListener('change', function () { ESTADO.orcamento = Math.max(0, Math.min(1e7, num(elOrc.value, 0))); salvarEstado(); });
 
     function opcoesCalculo(id) {
       return {
@@ -66,7 +71,8 @@
     }
 
     function disponiveis() {
-      return receitasDisponiveis(ESTADO.nivelCurandeiro, ESTADO.arquetipoCurandeiro).filter(function (r) {
+      var base = ESTADO.modoProgressao ? receitasDisponiveis(ESTADO.nivelCurandeiro, ESTADO.arquetipoCurandeiro) : CURANDEIRO_RECEITAS.concat(HERBAL_DB);
+      return base.filter(function (r) {
         if (ESTADO.filtro === 'curandeiro') return ehDoCurandeiro(r);
         if (ESTADO.filtro === 'gerais') return !ehDoCurandeiro(r);
         return true;
@@ -113,7 +119,7 @@
     function renderEscolhas(r) {
       var html = [];
       r.ramos.forEach(function (ing) {
-        if (ing.id && ing.id !== 'qualquer') return;
+        if ((ing.id && ing.id !== 'qualquer') || coresDiferentes(ing)) return;
         var possiveis = ing.opcoes || TODAS_CORES;
         var sel = possiveis.indexOf(ESTADO.escolhas[r.id]) >= 0 ? ESTADO.escolhas[r.id] : ramoMaisBarato(possiveis);
         var ops = possiveis.map(function (c) {
@@ -190,7 +196,8 @@
       if (r.preco) { elVenda.innerHTML = htmlMoeda(r.preco * qtd); elVendaSub.textContent = qtd > 1 ? '(' + qtd + ' unidades)' : ''; }
       else if (r.precoRegra) { elVenda.textContent = r.precoRegra; elVendaSub.textContent = ''; }
       else { elVenda.textContent = 'sem preço no livro'; elVendaSub.textContent = ''; }
-      var props = [propChip('Ramos', c.totalRamos * qtd), propChip('Nível', r.nivel + 'º')];
+      var props = [propChip('Ramos', c.totalRamos * qtd)];
+      if (r.nivel) props.push(propChip('Nível', r.nivel + 'º'));
       if (r.tipo) props.push(propChip('Tipo', r.tipo));
       if (r.cd) props.push(propChip('CD', r.cd));
       if (c.marromMax) props.push(propChip('Com marrom', fmtMoeda(c.custoComMarrom * qtd)));
@@ -208,6 +215,7 @@
       // Detalhe abaixo do painel
       var ing = r.ramos.map(function (x) {
         if (x.id && x.id !== 'qualquer') return pill(x.id, x.qtd);
+        if (coresDiferentes(x)) return '<span class="ramo-pill">' + x.qtd + ' cores diferentes</span>';
         var cor = (x.opcoes || TODAS_CORES).indexOf(ESTADO.escolhas[r.id]) >= 0 ? ESTADO.escolhas[r.id] : ramoMaisBarato(x.opcoes || TODAS_CORES);
         return pill(cor, x.qtd);
       });
@@ -239,6 +247,7 @@
       if (!ESTADO.lista.length) {
         elCompras.innerHTML = '<li class="mao-obra-note">Nada na lista. Escolha uma receita e use "Adicionar à lista".</li>';
         elTotal.innerHTML = '';
+        elPlano.hidden = true;
         return;
       }
       elCompras.innerHTML = ESTADO.lista.map(function (it, i) {
@@ -259,7 +268,22 @@
       var faltam = l.linhas.filter(function (x) { return x.falta; });
       elTotal.innerHTML = '<span class="lt-label">Para comprar o que falta</span><span class="lt-valor">' + fmtMoeda(l.custoFalta) + '</span>' +
         '<span class="lt-horas">' + (faltam.length ? 'Falta: ' + faltam.map(function (x) { return x.falta + ' ' + RAMOS_MAP[x.cor].nome; }).join(', ') : 'O estoque cobre tudo.') + '</span>' +
+        (l.usaMarrom && l.marromNecessario ? '<span class="lt-horas">Com o ramo marrom no lugar de ' + l.marromNecessario + (l.marromNecessario > 1 ? ' ramos' : ' ramo') + ': ' + fmtMoeda(l.custoComMarrom) + '</span>' : '') +
         (l.baseIndefinida ? '<span class="lt-horas">Alguma receita da lista ainda está sem base escolhida.</span>' : '');
+      renderPlano(l.usaMarrom ? l.custoComMarrom : l.custoFalta);
+    }
+
+    // Orçamento (ou o saldo da Carteira, sem orçamento) e quantos dias de preparo a lista pede
+    function renderPlano(custo) {
+      elPlano.hidden = false;
+      if (document.activeElement !== elOrc) elOrc.value = ESTADO.orcamento || '';
+      var usaCarteira = !ESTADO.orcamento;
+      var o = orcamentoLista(usaCarteira ? totalPcCarteira(ESTADO.carteira) / 100 : ESTADO.orcamento, custo);
+      var fonte = usaCarteira ? 'A Carteira' : 'O orçamento';
+      elOrcTxt.textContent = !custo ? 'Nada para comprar.' : o.cabe ? fonte + ' cobre a compra e sobram ' + fmtMoeda(o.sobra) + '.' : fonte + ' não cobre: faltam ' + fmtMoeda(o.falta) + '.';
+      var d = planejarDias(ESTADO.lista, ESTADO.regrasCasa);
+      elDias.textContent = 'Preparo: ' + d.unidades + (d.unidades > 1 ? ' itens' : ' item') + ' × 1 minuto = ' + (d.minutos >= 60 ? Math.floor(d.minutos / 60) + ' h ' + (d.minutos % 60 ? d.minutos % 60 + ' min' : '') : d.minutos + ' min') +
+        ', ' + d.dias + (d.dias > 1 ? ' dias' : ' dia') + ' de ' + d.horasDia + ' horas.';
     }
 
     function renderMarrom() {
@@ -316,6 +340,33 @@
       if (!atual) { elAviso.textContent = 'Escolha uma receita primeiro.'; return; }
       copiarLink('r=' + encodeURIComponent(atual) + '&q=' + qtd, elAviso);
     });
+    // Comparar A vs B: A fica fixa enquanto a pessoa troca a receita atual (B)
+    var compA = null;
+    var compDlg = document.getElementById('comparador-dialog');
+    var compGrid = document.getElementById('comp-grid');
+    function resumoComp(id) {
+      var r = receitaById(id);
+      var c = custoReceita(id, opcoesCalculo(id));
+      var venda = r.preco ? r.preco * qtd : null;
+      return { r: r, c: c, venda: venda, lucro: venda == null ? null : venda - c.custoPo * qtd };
+    }
+    function colunaComp(rotulo, x) {
+      var ramos = Object.keys(x.c.ramos).map(function (cor) { return pill(cor, x.c.ramos[cor] * qtd); }).join(' ');
+      return '<div class="diag-box"><h3>' + rotulo + ': ' + x.r.nome + '</h3>' +
+        bRow('Custo dos ramos', fmtMoeda(x.c.custoPo * qtd)) +
+        bRow('Vende por', x.venda == null ? 'sem preço no livro' : fmtMoeda(x.venda)) +
+        bRow('Lucro', x.lucro == null ? '—' : (x.lucro < 0 ? '−' : '') + fmtMoeda(Math.abs(x.lucro))) +
+        bRow('Ramos', '<span class="b-pills">' + ramos + '</span>') +
+        (x.r.nivel ? bRow('Nível', x.r.nivel + 'º') : '') + '</div>';
+    }
+    function renderComp() {
+      if (!compA || !receitaById(compA)) { compGrid.innerHTML = '<p class="mao-obra-note">Escolha uma receita e fixe como A. Depois troque a receita na busca para comparar.</p>'; return; }
+      compGrid.innerHTML = colunaComp('A', resumoComp(compA)) + (atual ? colunaComp('B', resumoComp(atual)) : '<p class="mao-obra-note">Escolha outra receita na busca para ser a B.</p>');
+    }
+    document.getElementById('b-comparar').addEventListener('click', function () { if (!compA) compA = atual; renderComp(); compDlg.showModal(); });
+    document.getElementById('comparador-close').addEventListener('click', function () { compDlg.close(); });
+    document.getElementById('comp-fixar-a').addEventListener('click', function () { compA = atual; renderComp(); });
+
     document.getElementById('b-limpar').addEventListener('click', function () { qtd = 1; elQtd.value = 1; escolher(null); });
 
     elEsc.addEventListener('change', function (ev) {

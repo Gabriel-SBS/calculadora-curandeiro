@@ -49,6 +49,9 @@
     return proprias.concat(HERBAL_DB);
   }
 
+  // O arquivo das receitas gerais é o mesmo do Forjador, então a marca vem do texto do ingrediente
+  function coresDiferentes(ing) { return /cores diferentes/.test(ing.label || ''); }
+
   function ramoMaisBarato(ids) {
     return ids.reduce(function (melhor, id) {
       return !melhor || RAMOS_MAP[id].preco < RAMOS_MAP[melhor].preco ? id : melhor;
@@ -71,11 +74,15 @@
       cadeia.push(atual.id);
       atual.ramos.forEach(function (ing) {
         var cor = ing.id;
-        if (!cor || cor === 'qualquer') {
-          // shortcut: "cores diferentes" (Ração Vegetal, Kit de Disfarce) conta tudo numa cor só; o custo é o mesmo, o estoque não
-          var possiveis = ing.opcoes || RAMOS_DB.map(function (r) { return r.id; });
-          cor = possiveis.indexOf(escolhas[atual.id]) >= 0 ? escolhas[atual.id] : ramoMaisBarato(possiveis);
+        var possiveis = ing.opcoes || RAMOS_DB.map(function (r) { return r.id; });
+        if ((!cor || cor === 'qualquer') && coresDiferentes(ing)) {
+          // Ração Vegetal e Kit de Disfarce: um ramo de cada cor, das mais baratas
+          possiveis.slice().sort(function (a, b) { return RAMOS_MAP[a].preco - RAMOS_MAP[b].preco; }).slice(0, ing.qtd).forEach(function (c) {
+            ramos[c] = (ramos[c] || 0) + 1;
+          });
+          return;
         }
+        if (!cor || cor === 'qualquer') cor = possiveis.indexOf(escolhas[atual.id]) >= 0 ? escolhas[atual.id] : ramoMaisBarato(possiveis);
         ramos[cor] = (ramos[cor] || 0) + ing.qtd;
       });
       var proxima = atual.base || BASE_HERBAL[atual.id];
@@ -210,14 +217,52 @@
       });
     });
     var mult = getEconomiaMult(opts.rc);
+    var marrom = sanitizarRamoMarrom(opts.marrom);
+    var usaMarrom = marrom.ativo && nivelCurandeiro(opts.nivel) >= RAMO_MARROM.nivel;
     var custoFalta = 0;
+    var custoComMarrom = 0;
+    var marromNecessario = 0;
     var linhas = RAMOS_DB.filter(function (r) { return totais[r.id]; }).map(function (r) {
       var tem = Math.max(0, Math.floor(num((estoque || {})[r.id], 0)));
       var falta = Math.max(0, totais[r.id] - tem);
+      var troca = usaMarrom && marrom.troca.indexOf(r.id) >= 0;
       custoFalta += falta * r.preco * mult;
-      return { cor: r.id, precisa: totais[r.id], tem: tem, falta: falta };
+      custoComMarrom += falta * (troca ? marrom.preco : r.preco * mult);
+      if (troca) marromNecessario += falta;
+      return { cor: r.id, precisa: totais[r.id], tem: tem, falta: falta, trocaMarrom: troca };
     });
-    return { linhas: linhas, custoFalta: custoFalta, baseIndefinida: baseIndefinida };
+    return {
+      linhas: linhas, custoFalta: custoFalta, baseIndefinida: baseIndefinida,
+      usaMarrom: usaMarrom, marromNecessario: marromNecessario, custoComMarrom: custoComMarrom
+    };
+  }
+
+  // O Curandeiro cria cada item em 1 minuto (p. 45); o dia de trabalho vem das Regras da Casa
+  function planejarDias(itens, rc) {
+    var unidades = (itens || []).reduce(function (t, it) { return t + Math.max(1, Math.floor(num(it.qtd, 1))); }, 0);
+    var minutos = unidades * HERBALISMO_CURANDEIRO.minutosPorItem;
+    var horasDia = sanitizarRegrasCasa(rc).horasDia;
+    return { unidades: unidades, minutos: minutos, horasDia: horasDia, dias: minutos ? Math.ceil(minutos / (horasDia * 60)) : 0 };
+  }
+
+  // Orçamento contra o que falta comprar: quanto sobra ou quanto falta
+  function orcamentoLista(orcamentoPo, custoPo) {
+    var o = Math.max(0, num(orcamentoPo, 0));
+    return { cabe: custoPo <= o + 1e-9, sobra: Math.max(0, o - custoPo), falta: Math.max(0, custoPo - o) };
+  }
+
+  // Tabela 1–20 do Curandeiro: características da classe e do Doutorado, receitas e habilidades novas em cada nível
+  function tabelaNiveis(arquetipo) {
+    var arq = arquetipoById(arquetipo);
+    return CURANDEIRO_PROGRESSAO.map(function (p) {
+      return {
+        nivel: p.nivel,
+        bp: p.bp,
+        caracteristicas: p.caracteristicas.concat(arq ? arq.caracteristicas.filter(function (c) { return c.nivel === p.nivel; }).map(function (c) { return c.nome; }) : []),
+        receitas: CURANDEIRO_RECEITAS.filter(function (r) { return r.nivel === p.nivel && (!r.arquetipo || r.arquetipo === arquetipo); }).map(function (r) { return r.nome; }),
+        habilidades: CURANDEIRO_HABILIDADES.filter(function (h) { return h.nivel === p.nivel; }).map(function (h) { return h.nome; })
+      };
+    });
   }
 
   // Cria a receita gastando os ramos do estoque; se faltar algum, não mexe em nada

@@ -1,7 +1,24 @@
   // "O que tem de novo". Nova versão: um objeto no topo da lista e NOVIDADES_VERSAO atualizado.
-  var NOVIDADES_VERSAO = 'v1.3';
+  var NOVIDADES_VERSAO = 'v1.4';
 
   var NOVIDADES = [
+    {
+      versao: 'v1.4',
+      titulo: 'Ferramentas da Botica e da Ficha',
+      novo: [
+        "Chave de Progressão no topo: desligada, a Botica, a Enfermaria e o Doutorado mostram tudo, marcando o que o seu nível ainda não libera.",
+        "Comparar A vs B na Botica: custo, venda, lucro e ramos de duas receitas lado a lado.",
+        "Orçamento na lista de compras. Sem orçamento, ela compara com o saldo da Carteira.",
+        "A lista de compras mostra quanto tempo leva para preparar tudo e em quantos dias de trabalho.",
+        "Regras da Casa na Ficha: multiplicador de economia e horas de trabalho por dia.",
+        "Tabela 1–20 na Ficha, com características, receitas e habilidades de cada nível e o Doutorado escolhido."
+      ],
+      alterado: [
+        "Ração Vegetal e Kit de Disfarce agora pedem um ramo de cada cor, como diz o livro, e não vários da mesma cor.",
+        "Com o ramo marrom ligado, a lista de compras mostra quanto sai trocando os ramos por marrom.",
+        "Receitas gerais não mostram mais \"Nível undefinedº\"."
+      ]
+    },
     {
       versao: 'v1.3',
       titulo: 'Estabilidade, backup e links',

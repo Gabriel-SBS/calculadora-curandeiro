@@ -6,7 +6,8 @@
     nomePersonagem: '',
     nivelCurandeiro: 1,
     arquetipoCurandeiro: '',
-    modoProgressao: true,
+    modoProgressao: true, // desligado, a Botica, a Enfermaria e o Doutorado mostram tudo, com o nível que cada coisa pede
+    orcamento: 0, // PO para a lista de compras; 0 = sem orçamento
     carteira: { po: 0, pp: 0, pc: 0, hist: [] },
     regrasCasa: null, // preenchido com REGRAS_CASA_PADRAO em estadoPadrao(); a Ponte traz o multiplicador de economia
     // Regra da Casa, desligada por padrão; ligada, segue o livro (1 PO, troca qualquer cor)
@@ -47,6 +48,8 @@
     e.nivelCurandeiro = nivelCurandeiro(raw.nivelCurandeiro);
     e.arquetipoCurandeiro = arquetipoById(raw.arquetipoCurandeiro) ? raw.arquetipoCurandeiro : '';
     e.ramoMarrom = sanitizarRamoMarrom(raw.ramoMarrom);
+    e.modoProgressao = raw.modoProgressao !== false;
+    e.orcamento = Math.max(0, Math.min(1e7, num(raw.orcamento, 0)));
     e.carteira = sanitizarCarteira(raw.carteira);
     e.regrasCasa = sanitizarRegrasCasa(raw.regrasCasa);
     Object.keys(e.estoque).forEach(function (cor) {

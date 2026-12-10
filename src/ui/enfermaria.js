@@ -40,7 +40,7 @@
     if (habilidadeById(lerLink().t)) atual = lerLink().t;
 
     function tratamentos() {
-      return habilidadesDisponiveis(ESTADO.nivelCurandeiro).filter(function (h) { return h.id !== 'consulta_gratis'; });
+      return habilidadesDisponiveis(ESTADO.modoProgressao ? ESTADO.nivelCurandeiro : 20).filter(function (h) { return h.id !== 'consulta_gratis'; });
     }
 
     function habAtual() {
@@ -118,7 +118,8 @@
         elDetalhe.innerHTML = '<p class="mao-obra-note">Escolha um tratamento na busca para ver o custo, a cura e o limite de usos.</p>';
         return;
       }
-      elInfo.textContent = h.nivel + 'º nível · ' + h.tempo + ' · p. ' + h.pagina;
+      elInfo.textContent = (h.nivel > ESTADO.nivelCurandeiro ? 'Ainda bloqueado neste nível · ' : '') + h.nivel + 'º nível · ' + h.tempo + ' · p. ' + h.pagina;
+      if (h.nivel > ESTADO.nivelCurandeiro) elUsar.disabled = true;
       var custo = custoHabilidade(h, ESTADO.nivelCurandeiro);
       elCuraLabel.textContent = custo.bonusCura ? 'Bônus de cura' : 'Cura';
       elCura.textContent = custo.cura ? custo.cura + ' PV' : custo.bonusCura ? '+' + custo.bonusCura : '—';
