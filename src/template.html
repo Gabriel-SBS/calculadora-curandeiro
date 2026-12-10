@@ -31,6 +31,16 @@
     </button>
   </header>
 
+  <section class="ficha" aria-label="Personagem">
+    <label class="campo">Nível
+      <select id="f-nivel"></select>
+    </label>
+    <label class="campo">Doutorado em Medicina
+      <select id="f-arquetipo"></select>
+    </label>
+    <p class="ficha-bp" id="f-bp"></p>
+  </section>
+
   <nav class="segmented" id="abas" role="tablist" aria-label="Abas da Enfermaria">
     <button type="button" role="tab" id="tab-botica" data-aba="botica" aria-controls="painel-botica" aria-selected="true">Botica</button>
     <button type="button" role="tab" id="tab-enfermaria" data-aba="enfermaria" aria-controls="painel-enfermaria" aria-selected="false" tabindex="-1">Enfermaria</button>
@@ -39,7 +49,54 @@
 
   <main>
     <section class="painel" id="painel-botica" role="tabpanel" aria-labelledby="tab-botica">
-      <p class="em-obra">Receitas do Herbalismo e as que só o Curandeiro cria. Em construção.</p>
+      <div class="botica">
+        <div class="botica-receitas">
+          <div class="filtros">
+            <label class="campo campo-busca">Buscar receita
+              <input type="search" id="b-busca" autocomplete="off" placeholder="Nome ou efeito">
+            </label>
+            <label class="campo">Mostrar
+              <select id="b-filtro">
+                <option value="todas">Todas</option>
+                <option value="curandeiro">Só do Curandeiro</option>
+                <option value="gerais">Herbalismo geral</option>
+              </select>
+            </label>
+          </div>
+          <ul class="receitas" id="b-receitas"></ul>
+        </div>
+
+        <aside class="botica-lado">
+          <section class="bloco">
+            <h2>Estoque de ramos</h2>
+            <div class="estoque" id="b-estoque"></div>
+          </section>
+          <section class="bloco">
+            <h2>Lista de compras</h2>
+            <ul class="compras" id="b-compras"></ul>
+            <div id="b-compras-total"></div>
+            <p class="aviso" id="b-aviso" role="status" aria-live="polite"></p>
+          </section>
+          <details class="bloco">
+            <summary>Hemograma Completo <span class="pag">p. 47</span></summary>
+            <p class="nota">1 minuto, 1 gota de sangue e 1 ramo da cor da análise.</p>
+            <table class="tabela" id="b-hemograma"></table>
+          </details>
+          <details class="bloco" id="b-marrom">
+            <summary>Regra da Casa: ramo marrom <span class="pag">p. 48</span></summary>
+            <p class="nota">A Raiz (nível 10) traz um ramo marrom a cada forrageio. Quanto ele vale e quais cores troca fica a critério da mesa. Ligado sem mudar nada, segue o livro: 1 PO e troca qualquer cor.</p>
+            <label class="check"><input type="checkbox" id="m-ativo"> Usar o ramo marrom</label>
+            <label class="campo">Preço do ramo marrom (PO)
+              <input type="number" id="m-preco" min="0" max="1000" step="1" inputmode="numeric">
+            </label>
+            <fieldset class="m-troca">
+              <legend>Cores que ele pode trocar</legend>
+              <div id="m-troca"></div>
+            </fieldset>
+            <p class="nota" id="m-raiz"></p>
+          </details>
+        </aside>
+      </div>
     </section>
     <section class="painel" id="painel-enfermaria" role="tabpanel" aria-labelledby="tab-enfermaria" hidden>
       <p class="em-obra">Tratamentos, usos do kit e limites por criatura. Em construção.</p>

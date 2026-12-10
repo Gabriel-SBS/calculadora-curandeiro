@@ -61,7 +61,7 @@ test('Arquivos compartilhados continuam iguais aos do Forjador', { skip: !fs.exi
 
 test('build.py junta todos os arquivos de src/ que existem', () => {
   const build = fs.readFileSync(path.join(__dirname, '..', 'build.py'), 'utf8');
-  for (const f of ['data/ramos.js', 'data/herbalismo.js', 'data/classe.js', 'data/receitas.js', 'data/arquetipos.js', 'regras/estado.js', 'regras/curandeiro.js', 'ui/abas.js']) {
+  for (const f of ['data/ramos.js', 'data/herbalismo.js', 'data/classe.js', 'data/receitas.js', 'data/arquetipos.js', 'regras/estado.js', 'regras/curandeiro.js', 'ui/abas.js', 'ui/ficha.js', 'ui/botica.js']) {
     const [pasta, nome] = f.split('/');
     assert.ok(build.includes(`SRC / "${pasta}" / "${nome}"`), `build.py não inclui ${f}`);
   }
@@ -213,4 +213,65 @@ test('Sangue, Hematologia Tóxica, Anestésico, Consulta e Trabalho Honesto', ()
   assert.equal(t.dados, '3d100');
   assert.equal(t.qtdD100, 3);
   assert.equal(t.fracaoOuro, 0.5);
+});
+
+// Botica (etapa 4)
+
+test('Estado salvo é conferido ao carregar', () => {
+  const e = app.carregarEstado({
+    nivelCurandeiro: '50', arquetipoCurandeiro: 'bruxo',
+    estoque: { verde: '7', azul: -3, rosa: 9 },
+    lista: [{ id: 'folego', qtd: 0 }, { id: 'nao_existe', qtd: 2 }, null],
+    escolhas: { envenenamento: 'azul', folego: 'rosa' },
+    bases: { diluido: 'envenenamento', cura_melhorada: 'xxx' },
+    filtro: 'hack'
+  });
+  assert.equal(e.nivelCurandeiro, 20);
+  assert.equal(e.arquetipoCurandeiro, '');
+  assert.equal(e.estoque.verde, 7);
+  assert.equal(e.estoque.azul, 0);
+  assert.equal(e.estoque.rosa, undefined);
+  assert.deepEqual(JSON.parse(JSON.stringify(e.lista)), [{ id: 'folego', qtd: 1 }]);
+  assert.deepEqual({ ...e.escolhas }, { envenenamento: 'azul' });
+  assert.deepEqual({ ...e.bases }, { diluido: 'envenenamento' });
+  assert.equal(e.filtro, 'todas');
+  assert.equal(app.carregarEstado('lixo').nivelCurandeiro, 1);
+});
+
+test('Bases possíveis: curas e venenos que o personagem conhece', () => {
+  const curas = app.basesPossiveis('cura', 16, '').map((r) => r.id);
+  assert.ok(curas.includes('cura_menor') && curas.includes('cura_superior'));
+  assert.ok(!curas.includes('cura_melhorada'));
+  const venenos = app.basesPossiveis('veneno', 1, '').map((r) => r.id);
+  assert.ok(venenos.includes('envenenamento') && venenos.includes('veneno_5e'));
+  assert.ok(!venenos.includes('diluido'));
+});
+
+test('Lista de compras soma a cadeia e mostra o que falta', () => {
+  const itens = [{ id: 'folego', qtd: 2 }, { id: 'cura_maior', qtd: 1 }];
+  const l = app.listaCompras(itens, { azul: 4 });
+  const azul = l.linhas.find((x) => x.cor === 'azul');
+  assert.deepEqual({ ...azul }, { cor: 'azul', precisa: 7, tem: 4, falta: 3 });
+  assert.equal(l.custoFalta, 3 * 50 + 50 + 4 * 5);
+  assert.equal(app.listaCompras([{ id: 'diluido', qtd: 1 }], {}).baseIndefinida, true);
+});
+
+test('Criar do estoque desconta tudo ou nada', () => {
+  const est = { azul: 5, verde: 1 };
+  const ok = app.criarDoEstoque(est, { id: 'folego', qtd: 1 });
+  assert.equal(ok.ok, true);
+  assert.equal(ok.estoque.azul, 2);
+  assert.equal(ok.estoque.verde, 1);
+  const falha = app.criarDoEstoque(est, { id: 'folego', qtd: 2 });
+  assert.equal(falha.ok, false);
+  assert.equal(falha.faltando[0].falta, 1);
+  assert.equal(est.azul, 5, 'estoque original intacto');
+});
+
+test('Receitas gerais com ramo "qualquer" (formato do Forjador) também têm custo', () => {
+  for (const r of app.HERBAL_DB) {
+    const c = app.custoReceita(r.id);
+    assert.ok(Number.isFinite(c.custoPo) && c.custoPo > 0, r.id);
+  }
+  assert.equal(app.custoReceita('racao_vegetal').custoPo, 15);
 });

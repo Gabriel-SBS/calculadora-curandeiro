@@ -30,6 +30,8 @@ APP_PARTS = [
     SRC / "core" / "menu-sel.js",
     SRC / "core" / "notas-md.js",
     SRC / "ui" / "abas.js",
+    SRC / "ui" / "ficha.js",
+    SRC / "ui" / "botica.js",
 ]
 
 MARCADORES = ("{{STYLES}}", "{{APP_JS}}", "{{CONTROLES_JS}}", "{{TEMA_JS}}")

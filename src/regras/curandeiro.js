@@ -71,8 +71,9 @@
       cadeia.push(atual.id);
       atual.ramos.forEach(function (ing) {
         var cor = ing.id;
-        if (!cor) {
-          var possiveis = ing.qualquer ? RAMOS_DB.map(function (r) { return r.id; }) : ing.opcoes;
+        if (!cor || cor === 'qualquer') {
+          // shortcut: "cores diferentes" (Ração Vegetal, Kit de Disfarce) conta tudo numa cor só; o custo é o mesmo, o estoque não
+          var possiveis = ing.opcoes || RAMOS_DB.map(function (r) { return r.id; });
           cor = possiveis.indexOf(escolhas[atual.id]) >= 0 ? escolhas[atual.id] : ramoMaisBarato(possiveis);
         }
         ramos[cor] = (ramos[cor] || 0) + ing.qtd;
@@ -185,4 +186,46 @@
       horas: TRABALHO_HONESTO.horas,
       fracaoOuro: favor ? 0.5 : 1
     };
+  }
+
+  // Poções ou venenos que podem entrar como base do Diluído e das Melhoradas
+  function basesPossiveis(categoria, nivel, arquetipo) {
+    return receitasDisponiveis(nivel, arquetipo).filter(function (r) {
+      if (r.baseCategoria) return false;
+      if (categoria === 'cura') return /^cura_/.test(r.id);
+      return r.kit === 'venenos' || r.categoria === 'Venenos';
+    });
+  }
+
+  // Soma os ramos de todos os itens da lista (cadeia inteira) e compara com o estoque
+  function listaCompras(itens, estoque, opts) {
+    opts = opts || {};
+    var totais = {};
+    var baseIndefinida = false;
+    (itens || []).forEach(function (it) {
+      var r = ramosDaReceita(it.id, { escolhas: opts.escolhas, base: (opts.bases || {})[it.id] });
+      if (r.baseIndefinida) baseIndefinida = true;
+      Object.keys(r.ramos).forEach(function (cor) {
+        totais[cor] = (totais[cor] || 0) + r.ramos[cor] * Math.max(1, Math.floor(num(it.qtd, 1)));
+      });
+    });
+    var mult = getEconomiaMult(opts.rc);
+    var custoFalta = 0;
+    var linhas = RAMOS_DB.filter(function (r) { return totais[r.id]; }).map(function (r) {
+      var tem = Math.max(0, Math.floor(num((estoque || {})[r.id], 0)));
+      var falta = Math.max(0, totais[r.id] - tem);
+      custoFalta += falta * r.preco * mult;
+      return { cor: r.id, precisa: totais[r.id], tem: tem, falta: falta };
+    });
+    return { linhas: linhas, custoFalta: custoFalta, baseIndefinida: baseIndefinida };
+  }
+
+  // Cria a receita gastando os ramos do estoque; se faltar algum, não mexe em nada
+  function criarDoEstoque(estoque, item, opts) {
+    var l = listaCompras([item], estoque, opts);
+    var faltando = l.linhas.filter(function (x) { return x.falta > 0; });
+    if (faltando.length) return { ok: false, faltando: faltando, estoque: estoque };
+    var novo = Object.assign({}, estoque);
+    l.linhas.forEach(function (x) { novo[x.cor] = x.tem - x.precisa; });
+    return { ok: true, faltando: [], estoque: novo };
   }
