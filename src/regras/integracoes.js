@@ -23,10 +23,11 @@
   }
 
   function textoLista(e, opts) {
-    if (!e.lista.length) return '';
-    var l = listaCompras(e.lista, e.estoque, opts);
+    var pendentes = e.lista.filter(function (it) { return !it.feito; });
+    if (!pendentes.length) return '';
+    var l = listaCompras(pendentes, e.estoque, opts);
     var faltam = l.linhas.filter(function (x) { return x.falta; });
-    return ['**Lista de compras da Botica**'].concat(e.lista.map(function (it) {
+    return ['**Lista de compras da Botica**'].concat(pendentes.map(function (it) {
       var r = receitaById(it.id);
       return '- ' + it.qtd + '× ' + r.nome + ' (' + fmtMoeda(custoReceita(it.id, Object.assign({}, opts, { base: (e.bases || {})[it.id] })).custoPo * it.qtd) + ')';
     }), [
@@ -44,6 +45,7 @@
   function csvLista(e, opts) {
     var linhas = [['Receita', 'Quantidade', 'Ramos', 'Custo_PO', 'Venda_PO'].join(';')];
     e.lista.forEach(function (it) {
+      if (it.feito) return;
       var r = receitaById(it.id);
       var c = custoReceita(it.id, Object.assign({}, opts, { base: (e.bases || {})[it.id] }));
       linhas.push([
@@ -109,4 +111,70 @@
     var foundry = 'ChatMessage.create({ content: "<h3>' + aspasFoundry(h.nome) + '</h3><p><strong>' + aspasFoundry(h.tempo) + '</strong></p><p>' + aspasFoundry(h.efeito) + '</p>' +
       (cura ? '<p><strong>Cura:</strong> ' + aspasFoundry(cura) + '</p>' : '') + '" });';
     return { roll20: roll20, foundry: foundry };
+  }
+
+  // Copiar resultado: uma linha com o que está na tela, pronta para colar no chat
+  function textoResultadoReceita(id, qtd, opts) {
+    var r = receitaById(id);
+    var c = custoReceita(id, opts);
+    var ramos = Object.keys(c.ramos).map(function (cor) { return c.ramos[cor] * qtd + ' ' + RAMOS_MAP[cor].nome; }).join(', ');
+    return r.nome + (qtd > 1 ? ' ×' + qtd : '') + ': ' + fmtMoeda(c.custoPo * qtd) + ' em ramos (' + ramos + ')' +
+      (r.preco ? ', vende por ' + fmtMoeda(r.preco * qtd) : '') + '.' + (r.efeito ? ' ' + r.efeito : '');
+  }
+
+  function textoResultadoHabilidade(h, nivel) {
+    var c = custoHabilidade(h, nivel);
+    var partes = [h.tempo];
+    if (c.cura) partes.push('cura ' + c.cura + ' PV');
+    if (c.bonusCura) partes.push('+' + c.bonusCura + ' na próxima cura');
+    if (h.kit) partes.push(c.kit ? c.kit + (c.kit > 1 ? ' usos' : ' uso') + ' do kit' : 'não gasta o kit');
+    if (h.ramos) partes.push(h.ramos + (h.ramos > 1 ? ' ramos' : ' ramo'));
+    return h.nome + ' (' + partes.join(', ') + '). ' + h.efeito;
+  }
+
+  // Modo Sessão: foto do começo; no fim, a diferença vira o resumo
+  function fotoSessao(e, agora) {
+    return {
+      ts: agora || new Date().toISOString(),
+      ouroPc: totalPcCarteira(e.carteira),
+      kit: e.kitUsos,
+      ramos: Object.keys(e.estoque).reduce(function (t, c) { return t + e.estoque[c]; }, 0),
+      log: []
+    };
+  }
+
+  function sanitizarSessao(s) {
+    if (!s || typeof s !== 'object' || typeof s.ts !== 'string' || isNaN(Date.parse(s.ts))) return null;
+    return {
+      ts: s.ts,
+      ouroPc: Math.round(num(s.ouroPc, 0)),
+      kit: Math.max(0, Math.floor(num(s.kit, 0))),
+      ramos: Math.max(0, Math.floor(num(s.ramos, 0))),
+      log: (Array.isArray(s.log) ? s.log : []).filter(function (x) { return typeof x === 'string'; }).map(function (x) { return x.slice(0, 120); }).slice(-100)
+    };
+  }
+
+  function resumoSessao(inicio, e, agora) {
+    var fim = fotoSessao(e, agora);
+    var min = Math.max(0, Math.round((Date.parse(fim.ts) - Date.parse(inicio.ts)) / 60000));
+    var dOuro = fim.ouroPc - inicio.ouroPc;
+    var dRamos = fim.ramos - inicio.ramos;
+    var dKit = fim.kit - inicio.kit;
+    var partes = [];
+    if (inicio.log.length) partes.push(inicio.log.length + (inicio.log.length > 1 ? ' ações' : ' ação'));
+    if (dOuro) partes.push((dOuro > 0 ? '+' : '−') + fmtMoeda(Math.abs(dOuro) / 100));
+    if (dRamos) partes.push((dRamos > 0 ? '+' : '') + dRamos + (Math.abs(dRamos) > 1 ? ' ramos' : ' ramo'));
+    if (dKit) partes.push((dKit > 0 ? '+' : '') + dKit + ' no kit');
+    if (!partes.length) partes.push('nada mudou no ouro, nos ramos ou no kit');
+    var dur = min >= 60 ? Math.floor(min / 60) + ' h ' + (min % 60) + ' min' : min + ' min';
+    var linha = 'Sessão de ' + dur + ': ' + partes.join(' · ');
+    var discord = ['**' + (e.nomePersonagem || 'Curandeiro') + ': resumo da sessão**', linha].concat(inicio.log.slice(0, 30).map(function (x) { return '- ' + x; })).join('\n');
+    return { linha: linha, discord: discord, minutos: min };
+  }
+
+  // Dividir saque: parte igual em PC para cada um; o que não divide fica de sobra
+  function dividirSaque(totalPo, pessoas) {
+    var n = Math.max(1, Math.min(20, Math.floor(num(pessoas, 1))));
+    var pc = Math.max(0, Math.round(num(totalPo, 0) * 100));
+    return { pessoas: n, partePc: Math.floor(pc / n), sobraPc: pc % n };
   }

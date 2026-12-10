@@ -1,6 +1,7 @@
-const CACHE = 'curandeiro-v1-5';
+const CACHE = 'curandeiro-v1-6';
 const PAGINA = './index.html';
-const PRECACHE = [PAGINA, './manifest.webmanifest'];
+const GUIA = ['01-botica', '02-lista', '03-enfermaria', '04-doutorado', '05-ficha', '06-mesa'].map((n) => './assets/tutorial/' + n + '.jpg');
+const PRECACHE = [PAGINA, './manifest.webmanifest'].concat(GUIA);
 
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') {

@@ -39,6 +39,7 @@
     try { atual = localStorage.getItem(SEL_KEY); } catch (e) {}
     if (habilidadeById(lerLink().t)) atual = lerLink().t;
     ENFERMARIA_SEL = function () { return atual; };
+    ENFERMARIA_ESCOLHER = function (id) { escolher(id); };
 
     function tratamentos() {
       return habilidadesDisponiveis(ESTADO.modoProgressao ? ESTADO.nivelCurandeiro : 20).filter(function (h) { return h.id !== 'consulta_gratis'; });
@@ -235,15 +236,22 @@
       var kitGasto = ESTADO.kitUsos - r.kitUsos;
       if (kitGasto) gasto.push(kitGasto + (kitGasto > 1 ? ' usos' : ' uso') + ' do kit');
       if (r.ramosUsados.length) gasto.push(r.ramosUsados.map(function (c) { return '1 ' + RAMOS_MAP[c].nome; }).join(', '));
+      guardarDesfazer(h.nome + (pac && habPorCriatura(h) ? ' em ' + pac.nome : ''));
       ESTADO.kitUsos = r.kitUsos;
       ESTADO.estoque = r.estoque;
       ESTADO.usos = r.usos;
+      registrarSessao(h.nome + (pac && habPorCriatura(h) ? ' em ' + pac.nome : '') + (r.cura ? ' (' + r.cura + ' PV)' : ''));
       avisar(h.nome + (pac && habPorCriatura(h) ? ' em ' + pac.nome : '') + ': ' + (gasto.length ? 'gastou ' + gasto.join(' e ') : 'sem custo') +
         (r.cura ? '. Cura ' + r.cura + ' PV' : '') + (r.bonusCura ? '. Bônus de cura +' + r.bonusCura : '') + '.');
       salvarEstado();
     });
 
-    elGastar.addEventListener('click', function () { ESTADO.kitUsos = Math.max(0, ESTADO.kitUsos - 1); salvarEstado(); });
+    elGastar.addEventListener('click', function () { guardarDesfazer('Gastou 1 uso do kit'); ESTADO.kitUsos = Math.max(0, ESTADO.kitUsos - 1); salvarEstado(); });
+    document.getElementById('e-copiar').addEventListener('click', function () {
+      var h = habAtual();
+      if (!h) { avisar('Escolha um tratamento primeiro.'); return; }
+      copiarTexto(textoResultadoHabilidade(h, ESTADO.nivelCurandeiro), elAviso, 'Resultado copiado.');
+    });
     elRepor.addEventListener('click', function () { ESTADO.kitUsos = KIT_SOCORROS_USOS; salvarEstado(); });
 
     document.getElementById('e-curto').addEventListener('click', function () {
@@ -306,7 +314,9 @@
       var g = ganhoTrabalho(ESTADO.nivelCurandeiro, trabalho.rolagem, trabalho.favor);
       var r = lancarCarteira(ESTADO.carteira, g.liquido, 'Trabalho Honesto' + (trabalho.favor ? ' (com favor)' : ''));
       if (!r.ok) { avisar(r.motivo === 'saldo' ? 'A Carteira não cobre o prejuízo.' : 'Nada a lançar.'); return; }
+      guardarDesfazer('Trabalho Honesto');
       ESTADO.carteira = r.carteira;
+      registrarSessao('Trabalho Honesto: ' + (g.liquido < 0 ? '−' : '+') + fmtMoeda(Math.abs(g.liquido)));
       if (trabalho.favor) ESTADO.doutorado.favores = Math.min(999, ESTADO.doutorado.favores + 1);
       trabalho.rolagem = '';
       avisar('Trabalho Honesto lançado na Carteira: ' + (g.liquido < 0 ? '−' : '+') + fmtMoeda(Math.abs(g.liquido)) + (trabalho.favor ? ', e mais um favor a cobrar.' : '.'));

@@ -33,7 +33,9 @@
       var po = num(campo.lerPo(), 0);
       var r = lancarCarteira(ESTADO.carteira, sinal * po, elMotivo.value.trim() || (sinal > 0 ? 'Entrada' : 'Saída'));
       if (!r.ok) { avisar(r.motivo === 'saldo' ? 'Não há saldo para essa saída.' : 'Digite um valor.'); return; }
+      guardarDesfazer((sinal > 0 ? 'Entrada' : 'Saída') + ' de ' + fmtMoeda(po));
       ESTADO.carteira = r.carteira;
+      registrarSessao((sinal > 0 ? 'Entrada' : 'Saída') + ' de ' + fmtMoeda(po) + ' na Carteira');
       elValor.value = '';
       elMotivo.value = '';
       avisar((sinal > 0 ? 'Entrada' : 'Saída') + ' de ' + fmtMoeda(po) + ' lançada.');

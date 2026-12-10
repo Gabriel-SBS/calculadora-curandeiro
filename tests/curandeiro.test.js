@@ -571,3 +571,32 @@ test('v1.5: Resumo p/ Mestre, lista em texto e CSV, VTT e macros', () => {
   assert.match(mh.roll20, /\{\{Cura=5 PV\}\}/);
   assert.doesNotThrow(() => new Function(mh.foundry.replace('ChatMessage.create', 'void')));
 });
+
+test('v1.6: itens feitos, sessão, saque e Copiar resultado', () => {
+  const itens = [{ id: 'folego', qtd: 2, feito: true }, { id: 'folego', qtd: 1 }];
+  assert.equal(app.listaCompras(itens, {}).custoFalta, 150, 'item feito não pede ramos');
+  assert.equal(app.planejarDias(itens, {}).unidades, 1);
+  const e = app.carregarEstado({ lista: itens });
+  assert.equal(e.lista[0].feito, true);
+  assert.equal(e.lista[1].feito, undefined);
+  assert.equal(app.carregarEstado({ lista: [{ id: 'folego', feito: 'sim' }] }).lista[0].feito, undefined);
+  assert.equal(app.csvLista(e, {}).trim().split('\n').length, 2, 'CSV só com o que falta fazer');
+
+  const inicio = app.fotoSessao(app.carregarEstado({ carteira: { po: 10 }, estoque: { azul: 5 } }), '2026-01-01T10:00:00Z');
+  inicio.log.push('Estabilização Rápida em Thorin');
+  const depois = app.carregarEstado({ carteira: { po: 35 }, estoque: { azul: 2 }, kitUsos: 8, nomePersonagem: 'Lia' });
+  const r = app.resumoSessao(inicio, depois, '2026-01-01T11:30:00Z');
+  assert.equal(r.minutos, 90);
+  assert.equal(r.linha, 'Sessão de 1 h 30 min: 1 ação · +25 PO · -3 ramos · -2 no kit');
+  assert.match(r.discord, /^\*\*Lia: resumo da sessão\*\*/);
+  assert.match(r.discord, /- Estabilização Rápida em Thorin/);
+  assert.equal(app.sanitizarSessao({ ts: 'ontem' }), null);
+  assert.equal(app.sanitizarSessao({ ts: '2026-01-01T10:00:00Z', log: ['a', 5] }).log.length, 1);
+  assert.equal(app.carregarEstado({ sessao: 'x' }).sessao, null);
+
+  assert.deepEqual({ ...app.dividirSaque(100, 3) }, { pessoas: 3, partePc: 3333, sobraPc: 1 });
+  assert.equal(app.dividirSaque(10, 0).pessoas, 1);
+
+  assert.match(app.textoResultadoReceita('folego', 2, {}), /^Poção do Fôlego ×2: 300 PO em ramos \(6 Azul\), vende por 600 PO\./);
+  assert.match(app.textoResultadoHabilidade(app.habilidadeById('estabilizacao_rapida'), 7), /^Estabilização Rápida \(Ação bônus, cura 7 PV, não gasta o kit\)/);
+});

@@ -27,7 +27,9 @@
       var r = s && receitaById(s.id);
       if (!r || !r.preco) { elAvisoB.textContent = r ? 'Esta receita não tem preço de venda no livro.' : 'Escolha uma receita primeiro.'; return; }
       var res = lancarCarteira(ESTADO.carteira, r.preco * s.qtd, 'Venda: ' + s.qtd + '× ' + r.nome);
+      guardarDesfazer('Venda de ' + s.qtd + '× ' + r.nome);
       ESTADO.carteira = res.carteira;
+      registrarSessao('Vendeu ' + s.qtd + '× ' + r.nome + ' por ' + fmtMoeda(r.preco * s.qtd));
       salvarEstado();
       elAvisoB.textContent = 'Venda de ' + s.qtd + '× ' + r.nome + ' lançada na Carteira: +' + fmtMoeda(r.preco * s.qtd) + '.';
     });

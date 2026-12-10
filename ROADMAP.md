@@ -83,12 +83,12 @@ Funcionalidade copiada das irmãs usa o mesmo nome, o mesmo lugar na tela e o me
   - [ ] Modo Embutido testado dentro do site da Bancada de verdade, inclusive a troca de tema e de aba. O site ainda só tem links para as calculadoras; o teste de tela já abre a Enfermaria num iframe de outra origem e confere tema, aba e resumo.
   - [x] Trabalho Honesto e vendas da Botica aparecendo no histórico da Carteira com o mesmo formato das irmãs.
 
-- [ ] **v1.6: Qualidade de vida na mesa**
-  - [ ] Busca com `Ctrl+K` em receitas, tratamentos, características e ações.
-  - [ ] Guia com prints das três abas, aberto pelo mesmo botão das irmãs.
-  - [ ] Modo Sessão (Iniciar sessão) e Combate, com os contadores por rodada que fizerem sentido (Hemorragia, Hemostasia).
-  - [ ] Copiar resultado, limpar concluídos na lista, converter troco e dividir saque na Carteira.
-  - [ ] Desfazer na última ação que gasta algo (kit, ramos, Carteira).
+- [x] **v1.6: Qualidade de vida na mesa**
+  - [x] Busca com `Ctrl+K` em receitas, tratamentos, características e ações.
+  - [x] Guia com prints das três abas, aberto pelo mesmo botão das irmãs.
+  - [x] Modo Sessão (Iniciar sessão) e Combate, com os contadores por rodada que fizerem sentido (Hemorragia, Hemostasia).
+  - [x] Copiar resultado, limpar concluídos na lista, converter troco e dividir saque na Carteira.
+  - [x] Desfazer na última ação que gasta algo (kit, ramos, Carteira).
 
 - [ ] **v1.7: Recursos pequenos**
   - [ ] Grupo, Caderno e Diário na Ficha.

@@ -210,6 +210,7 @@
     var totais = {};
     var baseIndefinida = false;
     (itens || []).forEach(function (it) {
+      if (it.feito) return; // já criado: fica na lista até "limpar concluídos", mas não pede mais ramos
       var r = ramosDaReceita(it.id, { escolhas: opts.escolhas, base: (opts.bases || {})[it.id] });
       if (r.baseIndefinida) baseIndefinida = true;
       Object.keys(r.ramos).forEach(function (cor) {
@@ -239,7 +240,7 @@
 
   // O Curandeiro cria cada item em 1 minuto (p. 45); o dia de trabalho vem das Regras da Casa
   function planejarDias(itens, rc) {
-    var unidades = (itens || []).reduce(function (t, it) { return t + Math.max(1, Math.floor(num(it.qtd, 1))); }, 0);
+    var unidades = (itens || []).reduce(function (t, it) { return it.feito ? t : t + Math.max(1, Math.floor(num(it.qtd, 1))); }, 0);
     var minutos = unidades * HERBALISMO_CURANDEIRO.minutosPorItem;
     var horasDia = sanitizarRegrasCasa(rc).horasDia;
     return { unidades: unidades, minutos: minutos, horasDia: horasDia, dias: minutos ? Math.ceil(minutos / (horasDia * 60)) : 0 };

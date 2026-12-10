@@ -42,6 +42,7 @@
     var link = lerLink();
     if (receitaById(link.r)) { atual = link.r; qtd = Math.max(1, Math.min(999, Math.floor(num(link.q, 1)))); elQtd.value = qtd; }
     if (!receitaById(atual)) atual = null;
+    BOTICA_ESCOLHER = function (id) { escolher(id); };
     BOTICA_SEL = function () { return atual ? { id: atual, qtd: qtd, opts: opcoesCalculo(atual) } : null; };
     var elPlano = document.getElementById('b-plano');
     var elOrc = document.getElementById('b-orcamento');
@@ -254,8 +255,9 @@
       elCompras.innerHTML = ESTADO.lista.map(function (it, i) {
         var r = receitaById(it.id);
         var c = custoReceita(it.id, opcoesCalculo(it.id));
-        return '<li class="lista-item">' +
-          '<button type="button" class="li-check" data-criar="' + i + '" aria-label="Criar ' + r.nome + ' com os ramos do estoque" title="Criar do estoque"></button>' +
+        return '<li class="lista-item' + (it.feito ? ' done' : '') + '">' +
+          (it.feito ? '<button type="button" class="li-check" aria-pressed="true" disabled aria-label="' + r.nome + ' já criado" title="Já criado">' + ICON_CHECK + '</button>'
+            : '<button type="button" class="li-check" data-criar="' + i + '" aria-pressed="false" aria-label="Criar ' + r.nome + ' com os ramos do estoque" title="Criar do estoque"></button>') +
           '<div class="li-info"><span class="li-nome">' + r.nome + '</span>' +
           '<span class="li-sub">' + c.totalRamos * it.qtd + ' ramos · ' + rotuloOrigem(r) + '</span>' +
           '<span class="li-qty"><button type="button" class="li-qty-btn" data-menos="' + i + '" aria-label="Menos uma"' + (it.qtd <= 1 ? ' disabled' : '') + '>−</button>' +
@@ -397,8 +399,10 @@
         avisar('Faltam ramos para ' + nome + ': ' + res.faltando.map(function (f) { return f.falta + ' ' + RAMOS_MAP[f.cor].nome; }).join(', ') + '.');
         return;
       }
+      guardarDesfazer('Criou ' + item.qtd + '× ' + nome);
       ESTADO.estoque = res.estoque;
       if (depois) depois();
+      registrarSessao('Criou ' + item.qtd + '× ' + nome);
       avisar(item.qtd + '× ' + nome + ' criado. Os ramos saíram do estoque.');
       salvarEstado();
     }
@@ -410,10 +414,23 @@
         avisar(r.motivo === 'saldo' ? 'A Carteira não tem ' + fmtMoeda(r.custo) + '. Lance uma entrada na Ficha.' : 'Nada a comprar.');
         return;
       }
+      guardarDesfazer('Comprou ramos por ' + fmtMoeda(r.custo));
       ESTADO.estoque = r.estoque;
       ESTADO.carteira = r.carteira;
+      registrarSessao('Comprou ramos por ' + fmtMoeda(r.custo));
       avisar('Comprados ' + r.comprados.map(function (x) { return x.falta + ' ' + RAMOS_MAP[x.cor].nome; }).join(', ') + ' por ' + fmtMoeda(r.custo) + '.');
       salvarEstado();
+    });
+    document.getElementById('b-limpar-feitos').addEventListener('click', function () {
+      var n = ESTADO.lista.filter(function (it) { return it.feito; }).length;
+      if (!n) { avisar('Nada concluído na lista.'); return; }
+      ESTADO.lista = ESTADO.lista.filter(function (it) { return !it.feito; });
+      avisar(n + (n > 1 ? ' receitas concluídas saíram' : ' receita concluída saiu') + ' da lista.');
+      salvarEstado();
+    });
+    document.getElementById('b-copiar').addEventListener('click', function () {
+      if (!atual) { avisar('Escolha uma receita primeiro.'); return; }
+      copiarTexto(textoResultadoReceita(atual, qtd, opcoesCalculo(atual)), elAviso, 'Resultado copiado.');
     });
     document.getElementById('b-limpar-lista').addEventListener('click', function () {
       if (!ESTADO.lista.length) return;
@@ -442,7 +459,7 @@
       }
       if (b.hasAttribute('data-criar')) {
         i = +b.getAttribute('data-criar');
-        if (ESTADO.lista[i]) criar(ESTADO.lista[i], function () { ESTADO.lista.splice(i, 1); });
+        if (ESTADO.lista[i] && !ESTADO.lista[i].feito) criar(ESTADO.lista[i], function () { ESTADO.lista[i].feito = true; });
       }
     });
 

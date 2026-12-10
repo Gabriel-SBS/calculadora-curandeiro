@@ -1,7 +1,22 @@
   // "O que tem de novo". Nova versão: um objeto no topo da lista e NOVIDADES_VERSAO atualizado.
-  var NOVIDADES_VERSAO = 'v1.5';
+  var NOVIDADES_VERSAO = 'v1.6';
 
   var NOVIDADES = [
+    {
+      versao: 'v1.6',
+      titulo: 'Qualidade de vida na mesa',
+      novo: [
+        "Busca com Ctrl+K (ou a lupa no topo): acha qualquer receita, tratamento, característica do Doutorado ou ação e leva você até ela.",
+        "Guia com prints das três abas, da Ficha e do Combate, no botão Guia ao lado das Novidades.",
+        "Modo Sessão: inicie na barra do personagem e, no fim, ganhe um resumo pronto para o Discord com o ouro, o kit, os ramos e o que você fez.",
+        "Modo Combate (Alt+B): conta as rodadas, gasta o kit e usa os tratamentos de ação e ação bônus com um clique. O Hematologista ganha a Hemostasia e a Hemorragia de 1d6 a 5d6.",
+        "Desfazer: toda ação que gasta kit, ramos ou dinheiro mostra um aviso com Desfazer por alguns segundos.",
+        "Copiar resultado na Botica e na Enfermaria, e Dividir saque na Carteira."
+      ],
+      alterado: [
+        "A receita criada pela lista fica riscada em vez de sumir; \"limpar concluídos\" tira as que já foram feitas."
+      ]
+    },
     {
       versao: 'v1.5',
       titulo: 'Integrações: Mestre, Discord e VTT',

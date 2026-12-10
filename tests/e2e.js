@@ -98,7 +98,9 @@ async function abrirFicha(page) { if (!(await page.evaluate(() => document.getEl
     await page.click('#b-compras [data-criar="0"]');
     assert.match(await texto(page, '#b-aviso'), /3× Poção do Fôlego criado/);
     assert.strictEqual(await page.inputValue('[data-estoque="azul"]'), '0');
-    assert.strictEqual(await page.locator('#b-compras .lista-item').count(), 0, 'item criado sai da lista');
+    assert.strictEqual(await page.locator('#b-compras .lista-item.done').count(), 1, 'item criado fica riscado na lista');
+    await page.click('#b-limpar-feitos');
+    assert.strictEqual(await page.locator('#b-compras .lista-item').count(), 0, 'limpar concluídos tira o item');
     assert.match(await texto(page, '#f-carteira'), /750/, 'Carteira descontou 250 PO');
 
     // Ramo marrom: Regra da Casa ligada barateia a receita a partir do 10º nível
@@ -466,6 +468,69 @@ async function abrirFicha(page) { if (!(await page.evaluate(() => document.getEl
     await page.click('#cartao-close');
     await abrirFicha(page);
     assert.match(await texto(page, '#x-hist'), /Venda: 2× Poção do Fôlego.*\+600 PO/);
+    await page.evaluate(() => localStorage.clear());
+    await page.goto(base);
+    await page.reload();
+  });
+
+  await runStage('mesa', async () => {
+    const base = url(path.join(raiz, 'index.html'));
+    await page.evaluate(() => localStorage.clear());
+    await page.goto(base + '#r=folego&q=1');
+    await page.reload();
+
+    // Desfazer devolve a Carteira como estava
+    await page.click('#b-vender');
+    assert.match(await texto(page, '#f-carteira'), /300/);
+    assert.ok(await page.evaluate(() => document.getElementById('toast').classList.contains('show')), 'aviso com Desfazer aparece');
+    await page.click('#toast-desfazer');
+    assert.match(await texto(page, '#f-carteira'), /^0\s?PO$/);
+
+    // Copiar resultado não quebra, mesmo sem acesso à área de transferência
+    await page.click('#b-copiar');
+    assert.match(await texto(page, '#b-aviso'), /Resultado copiado|copie à mão/);
+
+    // Modo Sessão: começa, registra a venda e devolve o resumo no fim
+    await page.click('#sessao-btn');
+    assert.strictEqual(await texto(page, '#sessao-btn'), 'Encerrar sessão');
+    await page.click('#b-vender');
+    await page.click('#sessao-btn');
+    assert.strictEqual(await texto(page, '#sessao-btn'), 'Iniciar sessão');
+    assert.match(await texto(page, '#f-dica'), /\+300 PO|300/);
+
+    // Dividir saque por 4
+    await abrirFicha(page);
+    await page.fill('#x-saque', '100');
+    await page.click('#x-saque-btn');
+    assert.match(await texto(page, '#x-aviso'), /Sua parte: \+25 PO/);
+    assert.match(await texto(page, '#f-carteira'), /325/);
+    await page.click('#ficha-btn');
+
+    // Ctrl+K acha um tratamento e abre a Enfermaria nele
+    await page.keyboard.press('Control+k');
+    assert.ok(await page.evaluate(() => document.getElementById('paleta-dialog').open), 'Ctrl+K abre a busca');
+    await page.fill('#paleta-input', 'estabiliza');
+    await page.keyboard.press('Enter');
+    assert.strictEqual(await page.getAttribute('#tab-enfermaria', 'aria-selected'), 'true');
+    assert.match(await page.inputValue('#e-combo-wrap input'), /Estabilização Rápida/);
+
+    // Combate: rodada e tratamento de ação bônus com um clique
+    await page.click('#combate-btn');
+    await page.click('#combate-body [data-c="mais"]');
+    assert.strictEqual(await texto(page, '#comb-rodada'), '2');
+    await page.click('#combate-body [data-hab="estabilizacao_rapida"]');
+    assert.strictEqual(await texto(page, '#comb-kit'), '9', 'gastou 1 uso do kit');
+    assert.match(await texto(page, '#combate-aviso'), /Estabilização Rápida/);
+    await page.click('#combate-close');
+
+    // Guia: abre, anda um passo e o print existe
+    await page.click('#tutorial-btn');
+    await page.click('#tut-next');
+    assert.strictEqual(await texto(page, '#tut-step-title'), 'Lista de compras e estoque');
+    await page.waitForFunction(() => document.getElementById('tut-img').complete);
+    assert.ok(await page.evaluate(() => document.getElementById('tut-img').naturalWidth > 0), 'print do Guia carrega');
+    await page.click('#tutorial-close');
+
     await page.evaluate(() => localStorage.clear());
     await page.goto(base);
     await page.reload();

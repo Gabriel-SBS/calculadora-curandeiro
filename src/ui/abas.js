@@ -31,5 +31,5 @@
 
   // Selects fixos ganham o menu no tema do site, igual à Oficina e à Cozinha
   vestirSelect(document.getElementById('f-perfil'), { wrap: document.getElementById('f-perfil-wrap'), botao: document.getElementById('pers-btn') });
-  ['f-nivel', 'f-arquetipo', 'e-paciente', 'rc-horas'].forEach(function (id) { vestirSelect(document.getElementById(id)); });
+  ['f-nivel', 'f-arquetipo', 'e-paciente', 'rc-horas', 'x-saque-n'].forEach(function (id) { vestirSelect(document.getElementById(id)); });
   vestirSegmentado(document.getElementById('x-moeda'), { classe: 'msel-moeda' });

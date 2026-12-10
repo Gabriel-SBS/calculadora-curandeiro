@@ -39,12 +39,18 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v1.5</span>
+          <span class="nov-btn-ver" id="novidades-ver">v1.6</span>
+        </button>
+        <button type="button" class="nov-btn tut-btn" id="tutorial-btn" title="Guia com prints mostrando onde fica cada função">
+          <span>Guia</span>
         </button>
       </div>
       <p class="sub" id="hero-sub">Receitas da Botica, tratamentos e o Doutorado em Medicina do Guia de Xyleff Sualky (p. 43–56).</p>
     </div>
     <div class="view-bar" role="group" aria-label="Exibição">
+      <button type="button" class="theme-btn" id="paleta-btn" aria-label="Buscar (Ctrl+K)" title="Buscar receita, tratamento ou ação (Ctrl+K)">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></g></svg>
+      </button>
       <button type="button" class="theme-btn" id="theme-btn" aria-label="Mudar para tema noturno" title="Mudar para tema noturno">
         <svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
         <svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg>
@@ -107,6 +113,8 @@
     <button type="button" class="btn-ghost coz-bar-btn" id="e-longo" title="Zera os limites diários e de descanso; vale como um dia novo">Descanso longo (+1d)</button>
     <button type="button" class="btn-ghost btn-strong coz-bar-btn" id="ficha-btn" title="Ficha: personagem, Carteira, backup e Ponte">Ficha <span class="ficha-btn-ouro" id="f-carteira">0 PO</span></button>
     <button type="button" class="btn-ghost coz-bar-btn" id="resumo-mestre-btn" title="Copiar resumo do Curandeiro para o Discord ou o Mestre (Alt+R)">Resumo p/ Mestre</button>
+    <button type="button" class="btn-ghost coz-bar-btn" id="sessao-btn" title="Iniciar ou encerrar o Modo Sessão, com resumo no fim">Iniciar sessão</button>
+    <button type="button" class="btn-ghost coz-bar-btn" id="combate-btn" title="Modo Combate: rodadas, kit e tratamentos rápidos (Alt+B)">Combate</button>
     <span class="coz-qp-hint" id="f-dica"></span>
   </section>
 
@@ -200,6 +208,7 @@
         <button type="button" class="btn-ghost" id="b-lista-copiar" title="Copia a lista no formato do Discord">Copiar lista</button>
         <button type="button" class="btn-ghost" id="b-lista-csv">CSV</button>
         <button type="button" class="btn-ghost" id="b-lista-share">Compartilhar</button>
+        <button type="button" class="btn-reset" id="b-limpar-feitos">limpar concluídos</button>
         <button type="button" class="btn-reset" id="b-limpar-lista">limpar</button>
       </div>
     </div>
@@ -316,6 +325,7 @@
         <button type="button" class="btn-ghost" id="b-comparar">Comparar A vs B</button>
         <button type="button" class="btn-ghost" id="b-vender">Vender</button>
         <button type="button" class="btn-ghost" id="b-cartao">Cartão PNG</button>
+        <button type="button" class="btn-ghost" id="b-copiar">Copiar resultado</button>
       </div>
       <p class="aviso" id="b-aviso" role="status" aria-live="polite"></p>
       <div class="receipt">
@@ -341,6 +351,7 @@
         <button type="button" class="btn-ghost" id="e-repor">Kit novo</button>
         <button type="button" class="btn-ghost" id="e-link">Copiar link</button>
         <button type="button" class="btn-ghost" id="e-cartao">Cartão PNG</button>
+        <button type="button" class="btn-ghost" id="e-copiar">Copiar resultado</button>
       </div>
       <p class="aviso" id="e-aviso" role="status" aria-live="polite"></p>
     </section>
@@ -385,6 +396,15 @@
               <button type="submit" class="btn-ghost" data-sinal="-1">Saída</button>
             </div>
           </form>
+          <div class="field-group">
+            <label for="x-saque">Dividir saque (PO)</label>
+            <div class="input-acao">
+              <input type="number" id="x-saque" min="0" step="0.01" inputmode="decimal" placeholder="Total do saque">
+              <select id="x-saque-n" aria-label="Dividir por quantas pessoas"><option value="2">por 2</option><option value="3">por 3</option><option value="4" selected>por 4</option><option value="5">por 5</option><option value="6">por 6</option><option value="7">por 7</option><option value="8">por 8</option></select>
+              <button type="button" class="btn-ghost" id="x-saque-btn">Somar minha parte</button>
+            </div>
+          </div>
+          <p class="mao-obra-note">O troco já se converte sozinho: 10 PC viram 1 PP e 10 PP viram 1 PO a cada lançamento.</p>
           <ul class="lista-items" id="x-hist"></ul>
         </section>
         <section class="magicos-block">
@@ -429,6 +449,8 @@
     </div>
   </details>
 
+  <div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-txt"></span><button type="button" class="toast-btn" id="toast-desfazer">Desfazer</button></div>
+
   <footer class="foot">
     <div>
       <p>Conteúdo de fã, não oficial. Dungeons &amp; Dragons é marca da Wizards of the Coast. A classe O Curandeiro é do Guia de Xyleff Sualky para Coisas Impensáveis, de Felix Klaus.</p>
@@ -462,6 +484,8 @@
         <div class="diag-row"><span>Abrir a Ficha do Curandeiro</span><strong>Alt + F</strong></div>
         <div class="diag-row"><span>Lançar na Carteira</span><strong>Alt + C</strong></div>
         <div class="diag-row"><span>Copiar o Resumo p/ Mestre</span><strong>Alt + R</strong></div>
+        <div class="diag-row"><span>Buscar receita, tratamento ou ação</span><strong>Ctrl + K</strong></div>
+        <div class="diag-row"><span>Modo Combate</span><strong>Alt + B</strong></div>
         <div class="diag-row"><span>Descanso curto · Descanso longo</span><strong>Alt + S · Alt + L</strong></div>
         <div class="diag-row"><span>Abrir esta janela de atalhos</span><strong>?</strong></div>
         <div class="diag-row"><span>Fechar janela ou menu aberto</span><strong>Esc</strong></div>
@@ -528,6 +552,71 @@
         <button type="button" class="btn-ghost" id="cartao-foundry">Macro Foundry</button>
       </div>
       <p class="aviso" id="cartao-aviso" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+</dialog>
+<dialog class="nov-dialog" id="paleta-dialog" aria-labelledby="paleta-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="paleta-title">Buscar</h2>
+        <p class="nov-sub">Receitas, tratamentos, características e ações. Use ↑ ↓ e Enter (Ctrl+K)</p>
+      </div>
+      <button type="button" class="nov-close" id="paleta-close" aria-label="Fechar" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <input id="paleta-input" type="search" placeholder="Ex.: fôlego, estabilização, hemorragia, backup" autocomplete="off" aria-label="O que procurar" aria-controls="paleta-list">
+      <div class="paleta-list" id="paleta-list" role="listbox" aria-label="Resultados"></div>
+    </div>
+  </div>
+</dialog>
+<dialog class="nov-dialog tutorial-dialog" id="tutorial-dialog" aria-labelledby="tutorial-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="tutorial-title">Guia da Enfermaria do Curandeiro</h2>
+        <p class="nov-sub">Onde fica cada ferramenta e como usar na mesa</p>
+      </div>
+      <button type="button" class="nov-close" id="tutorial-close" aria-label="Fechar" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div class="tut-nav" id="tut-nav" role="navigation" aria-label="Capítulos do guia"></div>
+      <div class="tut-head-row">
+        <h3 id="tut-step-title" class="tut-step-title"></h3>
+        <span class="mao-obra-note" id="tut-step-lbl" style="margin:0"></span>
+      </div>
+      <p class="tut-onde" id="tut-onde"></p>
+      <div class="tut-img-wrap">
+        <img id="tut-img" class="tut-img" alt="" loading="lazy">
+        <p id="tut-img-fallback" class="mao-obra-note tut-img-fallback" hidden>O print aparece na versão online (GitHub Pages) ou com a pasta <code>assets/tutorial/</code> junto do arquivo.</p>
+      </div>
+      <p class="tut-texto" id="tut-texto"></p>
+      <div class="tut-foot">
+        <button type="button" class="btn-ghost" id="tut-prev">← Anterior</button>
+        <button type="button" class="btn-ghost btn-strong" id="tut-go">Abrir agora</button>
+        <button type="button" class="btn-ghost" id="tut-next">Próximo →</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+<dialog class="nov-dialog" id="combate-dialog" aria-labelledby="combate-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="combate-title">Modo Combate</h2>
+        <p class="nov-sub">Rodadas, kit, tratamentos de ação e ação bônus e o Hematologista (Alt+B)</p>
+      </div>
+      <button type="button" class="nov-close" id="combate-close" aria-label="Fechar" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div id="combate-body"></div>
+      <p class="aviso" id="combate-aviso" role="status" aria-live="polite"></p>
     </div>
   </div>
 </dialog>

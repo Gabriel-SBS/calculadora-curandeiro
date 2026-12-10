@@ -8,6 +8,7 @@
     arquetipoCurandeiro: '',
     modoProgressao: true, // desligado, a Botica, a Enfermaria e o Doutorado mostram tudo, com o nível que cada coisa pede
     orcamento: 0, // PO para a lista de compras; 0 = sem orçamento
+    sessao: null, // Modo Sessão: foto do começo e o que foi feito, até encerrar
     carteira: { po: 0, pp: 0, pc: 0, hist: [] },
     regrasCasa: null, // preenchido com REGRAS_CASA_PADRAO em estadoPadrao(); a Ponte traz o multiplicador de economia
     // Regra da Casa, desligada por padrão; ligada, segue o livro (1 PO, troca qualquer cor)
@@ -50,6 +51,7 @@
     e.ramoMarrom = sanitizarRamoMarrom(raw.ramoMarrom);
     e.modoProgressao = raw.modoProgressao !== false;
     e.orcamento = Math.max(0, Math.min(1e7, num(raw.orcamento, 0)));
+    e.sessao = sanitizarSessao(raw.sessao);
     e.carteira = sanitizarCarteira(raw.carteira);
     e.regrasCasa = sanitizarRegrasCasa(raw.regrasCasa);
     Object.keys(e.estoque).forEach(function (cor) {
@@ -58,7 +60,9 @@
     e.lista = (Array.isArray(raw.lista) ? raw.lista : []).filter(function (it) {
       return it && receitaById(it.id);
     }).map(function (it) {
-      return { id: it.id, qtd: Math.max(1, Math.min(999, Math.floor(num(it.qtd, 1)))) };
+      var item = { id: it.id, qtd: Math.max(1, Math.min(999, Math.floor(num(it.qtd, 1)))) };
+      if (it.feito === true) item.feito = true;
+      return item;
     }).slice(0, 200);
     ['escolhas', 'bases'].forEach(function (campo) {
       var src = raw[campo] && typeof raw[campo] === 'object' ? raw[campo] : {};

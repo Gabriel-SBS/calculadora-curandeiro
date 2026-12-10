@@ -17,6 +17,11 @@
     }
 
     document.addEventListener('keydown', function (ev) {
+      if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'k' && !ev.altKey) {
+        var aberto = document.querySelector('dialog[open]');
+        if (!aberto || aberto.id === 'paleta-dialog') { ev.preventDefault(); document.getElementById('paleta-btn').click(); }
+        return;
+      }
       if (ev.defaultPrevented || ev.ctrlKey || ev.metaKey) return;
       var alvo = ev.target;
       var digitando = alvo && (alvo.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(alvo.tagName));
@@ -32,6 +37,7 @@
         var k = ev.key.toLowerCase();
         var acao = { f: function () { abrirFicha(); }, c: function () { abrirFicha('x-valor'); },
           r: function () { document.getElementById('resumo-mestre-btn').click(); },
+          b: function () { document.getElementById('combate-btn').click(); },
           s: function () { document.getElementById('e-curto').click(); }, l: function () { document.getElementById('e-longo').click(); } }[k];
         if (acao) { ev.preventDefault(); acao(); }
         return;
