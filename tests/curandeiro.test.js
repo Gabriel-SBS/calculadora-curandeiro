@@ -17,6 +17,7 @@ const ARQUIVOS = [
   'core/notas-md.js',
   'regras/estado.js',
   'regras/comum.js',
+  'regras/curandeiro.js',
 ];
 
 // btoa/atob são da web e não existem num contexto vm vazio
@@ -60,7 +61,7 @@ test('Arquivos compartilhados continuam iguais aos do Forjador', { skip: !fs.exi
 
 test('build.py junta todos os arquivos de src/ que existem', () => {
   const build = fs.readFileSync(path.join(__dirname, '..', 'build.py'), 'utf8');
-  for (const f of ['data/ramos.js', 'data/herbalismo.js', 'data/classe.js', 'data/receitas.js', 'data/arquetipos.js', 'regras/estado.js', 'ui/abas.js']) {
+  for (const f of ['data/ramos.js', 'data/herbalismo.js', 'data/classe.js', 'data/receitas.js', 'data/arquetipos.js', 'regras/estado.js', 'regras/curandeiro.js', 'ui/abas.js']) {
     const [pasta, nome] = f.split('/');
     assert.ok(build.includes(`SRC / "${pasta}" / "${nome}"`), `build.py não inclui ${f}`);
   }
@@ -124,4 +125,92 @@ test('Anestésico e Hemograma cobrem os 8 ramos', () => {
   const cores = [...app.RAMOS_DB.map((r) => r.id)].sort();
   assert.deepEqual(Object.keys(app.ANESTESICO_RAMOS).sort(), cores);
   assert.deepEqual([...app.HEMOGRAMA_ANALISES.map((h) => h.ramo)].sort(), cores);
+});
+
+// Regras (etapa 3)
+
+test('Bônus de proficiência e características até o nível, com as do arquétipo', () => {
+  assert.equal(app.bpCurandeiro(1), 2);
+  assert.equal(app.bpCurandeiro(20), 6);
+  assert.equal(app.bpCurandeiro(99), 6);
+  const ate6 = app.caracteristicasAte(6, 'hematologista').map((c) => c.nome);
+  assert.ok(ate6.includes('Transfusão Sanguínea'));
+  assert.ok(!ate6.includes('Hemostasia'));
+  assert.equal(app.caracteristicasAte(2, '').length, 6);
+});
+
+test('Receitas disponíveis dependem do nível e do arquétipo', () => {
+  const ids = (n, a) => app.receitasDisponiveis(n, a).map((r) => r.id);
+  assert.ok(ids(1, '').includes('cura_menor'), 'conhece todas as gerais');
+  assert.ok(!ids(15, 'farmaceutico').includes('cura_superior'));
+  assert.ok(ids(16, 'farmaceutico').includes('cura_superior'));
+  assert.ok(ids(15, 'farmaceutico').includes('ultra_energetico'));
+  assert.ok(!ids(20, 'hematologista').includes('ultra_energetico'));
+});
+
+test('Custo soma a cadeia inteira de poções', () => {
+  // Completa = Suprema + Superior + Maior + Menor
+  const c = app.custoReceita('cura_completa', { nivel: 16 });
+  assert.deepEqual([...c.cadeia], ['cura_completa', 'cura_suprema', 'cura_superior', 'cura_maior', 'cura_menor']);
+  assert.deepEqual({ ...c.ramos }, { branco: 7, preto: 7, vermelho: 2, azul: 2, roxo: 1, amarelo: 1, laranja: 1, verde: 1 });
+  assert.equal(c.custoPo, 7 * 150 * 2 + 2 * 50 * 2 + 4 * 5);
+});
+
+test('Ramo "qualquer" e "X ou Y" usam o mais barato, ou a escolha feita', () => {
+  assert.equal(app.custoReceita('envenenamento').custoPo, 5 + 150 + 150);
+  assert.equal(app.custoReceita('envenenamento', { escolhas: { envenenamento: 'azul' } }).custoPo, 50 + 300);
+  assert.equal(app.custoReceita('anestesico', { escolhas: { anestesico: 'vermelho' } }).ramos.vermelho, 1);
+});
+
+test('Receitas sobre qualquer base: sem base avisam, com base somam', () => {
+  assert.equal(app.custoReceita('cura_melhorada').baseIndefinida, true);
+  const c = app.custoReceita('cura_melhorada', { base: 'cura_maior' });
+  assert.equal(c.baseIndefinida, false);
+  assert.equal(c.custoPo, 5 * 150 + 5 * 50 + 50 + 50 + 4 * 5);
+});
+
+test('Ramo marrom: Regra da Casa desligada por padrão, só a partir do nível 10', () => {
+  const livro = { ...app.estadoPadrao().ramoMarrom, ativo: true };
+  assert.equal(app.estadoPadrao().ramoMarrom.ativo, false);
+  assert.equal(app.custoReceita('ultima_pocao', { nivel: 20 }).custoComMarrom, 4500, 'desligado');
+  assert.equal(app.custoReceita('ultima_pocao', { nivel: 9, marrom: livro }).custoComMarrom, 4500, 'sem Raiz');
+  const tudo = app.custoReceita('ultima_pocao', { nivel: 10, marrom: livro });
+  assert.equal(tudo.marromMax, 50);
+  assert.equal(tudo.custoComMarrom, 50);
+  const casa = app.custoReceita('ultima_pocao', { nivel: 10, marrom: { ativo: true, preco: 10, troca: ['vermelho', 'azul'] } });
+  assert.equal(casa.marromMax, 30);
+  assert.equal(casa.custoComMarrom, 3000 + 30 * 10);
+});
+
+test('Ramo marrom: valores estranhos de backup viram algo seguro', () => {
+  const s = app.sanitizarRamoMarrom({ ativo: 'sim', preco: -5, troca: ['azul', 'azul', 'rosa'] });
+  assert.deepEqual({ ...s, troca: [...s.troca] }, { ativo: false, preco: 0, troca: ['azul'] });
+  assert.equal(app.sanitizarRamoMarrom(null).ativo, false);
+});
+
+test('Regras da Casa: multiplicador de economia muda o preço dos ramos', () => {
+  assert.equal(app.custoReceita('folego', { rc: { economiaMult: 2 } }).custoPo, 300);
+});
+
+test('Mão Firme zera o kit no nível 7; cura usa o nível', () => {
+  const estab = app.CURANDEIRO_HABILIDADES.find((h) => h.id === 'estabilizacao_rapida');
+  assert.deepEqual({ ...app.custoHabilidade(estab, 6) }, { kit: 1, ramos: 0, cura: 6, bonusCura: 0 });
+  assert.equal(app.custoHabilidade(estab, 7).kit, 0);
+  const consulta = app.CURANDEIRO_HABILIDADES.find((h) => h.id === 'consulta_gratis');
+  assert.deepEqual({ ...app.limiteHabilidade(consulta) }, { usos: 3, janela: 'criatura-total' });
+  assert.equal(app.limiteHabilidade(app.CURANDEIRO_HABILIDADES[0]), null);
+});
+
+test('Sangue, Hematologia Tóxica, Anestésico, Consulta e Trabalho Honesto', () => {
+  assert.equal(app.podeDoarSangue('O-', 'AB+'), true);
+  assert.equal(app.podeDoarSangue('AB+', 'O-'), false);
+  const v = app.venenosHematologia(30);
+  assert.deepEqual([...v.map((l) => l.possivel)], [true, true, false, false, false, false]);
+  assert.equal(app.vulnerabilidadeAnestesico(1), 30);
+  assert.equal(app.vulnerabilidadeAnestesico(3), 90);
+  assert.equal(app.palpiteConsulta(0, 51), 25);
+  const t = app.trabalhoHonesto(9, true);
+  assert.equal(t.dados, '3d100');
+  assert.equal(t.qtdD100, 3);
+  assert.equal(t.fracaoOuro, 0.5);
 });

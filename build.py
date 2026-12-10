@@ -24,6 +24,7 @@ APP_PARTS = [
     SRC / "core" / "icones.js",
     SRC / "regras" / "estado.js",
     SRC / "regras" / "comum.js",
+    SRC / "regras" / "curandeiro.js",
     SRC / "core" / "combo.js",
     SRC / "core" / "campo-moeda.js",
     SRC / "core" / "menu-sel.js",

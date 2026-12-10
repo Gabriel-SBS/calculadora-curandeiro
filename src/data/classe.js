@@ -52,7 +52,8 @@
   };
 
   // Raiz (p. 48): todo forrageio bem-sucedido também traz 1 ramo marrom, que substitui qualquer planta.
-  // confirmar: o texto deixa substituir também Branco e Preto (150 PO) por 1 PO, até a receita inteira.
+  // Na calculadora é Regra da Casa: a mesa liga, define o preço e quais cores ele troca (estado.ramoMarrom).
+  // O preço e o "troca tudo" daqui são os do livro, usados quando a mesa liga sem mudar nada.
   var RAMO_MARROM = { id: 'marrom', nome: 'Marrom', preco: 1, podeComprar: false, nivel: 10, pagina: 48 };
 
   // Trabalho Honesto (p. 47): 8 horas e 25 PO de material, paga conforme o nível

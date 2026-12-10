@@ -6,7 +6,9 @@
     nomePersonagem: '',
     nivelCurandeiro: 1,
     arquetipoCurandeiro: '',
-    modoProgressao: true
+    modoProgressao: true,
+    // Regra da Casa, desligada por padrão; ligada, segue o livro (1 PO, troca qualquer cor)
+    ramoMarrom: { ativo: false, preco: 1, troca: ['amarelo', 'verde', 'laranja', 'roxo', 'vermelho', 'azul', 'branco', 'preto'] }
   };
 
   function estadoPadrao() {
