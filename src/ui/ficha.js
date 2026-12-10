@@ -116,6 +116,7 @@
     var sw = document.getElementById('prog-switch');
     var elEco = document.getElementById('rc-economia');
     var elHoras = document.getElementById('rc-horas');
+    var elArt = document.getElementById('rc-artesao-desc');
     var elTab = document.getElementById('t-niveis');
     sw.addEventListener('click', function () { ESTADO.modoProgressao = !ESTADO.modoProgressao; salvarEstado(); });
     function mudarRc(campo, valor) {
@@ -125,6 +126,7 @@
       salvarEstado();
     }
     elEco.addEventListener('change', function () { mudarRc('economiaMult', num(elEco.value, 1)); });
+    elArt.addEventListener('change', function () { mudarRc('artesaoDesconto', num(elArt.value, 20)); elArt.value = ESTADO.regrasCasa.artesaoDesconto; });
     elHoras.addEventListener('change', function () { mudarRc('horasDia', num(elHoras.value, 12)); });
     document.getElementById('rc-padrao').addEventListener('click', function () { ESTADO.regrasCasa = sanitizarRegrasCasa(null); salvarEstado(); });
     function lista(xs) { return xs.length ? xs.map(esc).join(', ') : '—'; }
@@ -132,6 +134,7 @@
       sw.setAttribute('aria-checked', ESTADO.modoProgressao ? 'true' : 'false');
       if (document.activeElement !== elEco) elEco.value = ESTADO.regrasCasa.economiaMult;
       elHoras.value = String(ESTADO.regrasCasa.horasDia);
+      if (document.activeElement !== elArt) elArt.value = ESTADO.regrasCasa.artesaoDesconto;
       elTab.innerHTML = '<thead><tr><th>Nível</th><th>BP</th><th>Características</th><th>Receitas</th><th>Habilidades</th></tr></thead><tbody>' +
         tabelaNiveis(ESTADO.arquetipoCurandeiro).map(function (l) {
           return '<tr' + (l.nivel === ESTADO.nivelCurandeiro ? ' class="t-atual"' : '') + '><td>' + l.nivel + 'º</td><td>+' + l.bp + '</td><td>' + lista(l.caracteristicas) + '</td><td>' + lista(l.receitas) + '</td><td>' + lista(l.habilidades) + '</td></tr>';

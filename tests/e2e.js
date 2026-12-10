@@ -97,6 +97,17 @@ async function abrirFicha(page) { if (!(await page.evaluate(() => document.getEl
     // Talento Artesão: −20% na compra
     await page.click('#b-artesao');
     assert.match(await texto(page, '#b-custo'), /^360\s?PO$/, 'Artesão tira 20%');
+    // a porcentagem vem das Regras da Casa na Ficha
+    await abrirFicha(page);
+    await page.fill('#rc-artesao-desc', '50');
+    await page.dispatchEvent('#rc-artesao-desc', 'change');
+    assert.match(await texto(page, '#b-artesao-nome'), /−50%/);
+    assert.match(await texto(page, '#b-custo'), /^225\s?PO$/, 'Artesão de 50%');
+    await page.fill('#rc-artesao-desc', '90');
+    await page.dispatchEvent('#rc-artesao-desc', 'change');
+    assert.strictEqual(await page.inputValue('#rc-artesao-desc'), '50', 'acima de 50% volta para o limite');
+    await page.click('#rc-padrao');
+    assert.match(await texto(page, '#b-artesao-nome'), /−20%/);
     await page.click('#b-artesao');
     assert.match(await texto(page, '#b-compras-total'), /Falta: 5 Azul/, 'lista mostra o que falta');
 
