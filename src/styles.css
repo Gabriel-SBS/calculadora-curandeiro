@@ -1,19 +1,19 @@
-  /* Tokens do Curandeiro (verde-jade). Daqui para baixo o arquivo é o styles.css da Cozinha do Cozinheiro,
+  /* Tokens do Curandeiro. Daqui para baixo o arquivo é o styles.css da Cozinha do Cozinheiro,
      copiado sem mudanças fora dos nomes das abas, para as três calculadoras terem a mesma cara. */
   :root {
     accent-color: var(--accent);
-    /* Botica: verde-jade */
-    --bg: #e5eee9;
-    --surface: #f3f8f5;
-    --surface-2: #e7f0eb;
-    --border: #c3d5cb;
-    --border-strong: #9fbcad;
-    --text: #15241d;
-    --text-dim: #44604f;
-    --accent: #1b6f50;
-    --accent-ink: #f3fbf7;
-    --ember: #2e9b6e;
-    --ember-hot: #9ee6c4;
+    /* Botica: ouro-mel */
+    --bg: #f2eee2;
+    --surface: #faf8f1;
+    --surface-2: #eee8d7;
+    --border: #d8ceb2;
+    --border-strong: #b0a78e;
+    --text: #241e0e;
+    --text-dim: #635634;
+    --accent: #755500;
+    --accent-ink: #fffcf2;
+    --ember: #b88c1a;
+    --ember-hot: #dfcb98;
     --danger: #b3261e;
     --warn: #9a5410;
     --good: #2f7a45;
@@ -59,17 +59,17 @@
     --t-med: .3s;
   }
   :root[data-theme="dark"] {
-    --bg: #101814;
-    --surface: #17211c;
-    --surface-2: #1f2b25;
-    --border: #2d3d35;
-    --border-strong: #42574c;
-    --text: #e2eee8;
-    --text-dim: #93ac9f;
-    --accent: #5fcf9c;
-    --accent-ink: #0b1a13;
-    --ember: #3fae7f;
-    --ember-hot: #9ee6c4;
+    --bg: #17140b;
+    --surface: #211d11;
+    --surface-2: #2b2617;
+    --border: #453c24;
+    --border-strong: #6b634c;
+    --text: #f2ecdc;
+    --text-dim: #b5a782;
+    --accent: #e8c156;
+    --accent-ink: #1c1504;
+    --ember: #cca029;
+    --ember-hot: #e8d49f;
     --danger: #f2867b;
     --warn: #e5ad55;
     --good: #8fcb8a;
@@ -81,17 +81,17 @@
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #101814;
-      --surface: #17211c;
-      --surface-2: #1f2b25;
-      --border: #2d3d35;
-      --border-strong: #42574c;
-      --text: #e2eee8;
-      --text-dim: #93ac9f;
-      --accent: #5fcf9c;
-      --accent-ink: #0b1a13;
-      --ember: #3fae7f;
-      --ember-hot: #9ee6c4;
+      --bg: #17140b;
+      --surface: #211d11;
+      --surface-2: #2b2617;
+      --border: #453c24;
+      --border-strong: #6b634c;
+      --text: #f2ecdc;
+      --text-dim: #b5a782;
+      --accent: #e8c156;
+      --accent-ink: #1c1504;
+      --ember: #cca029;
+      --ember-hot: #e8d49f;
       --danger: #f2867b;
       --warn: #e5ad55;
       --good: #8fcb8a;
@@ -103,50 +103,50 @@
     }
   }
 
-  /* Enfermaria: verde-água */
+  /* Enfermaria: verde-esmeralda */
   :root[data-oficina="enfermaria"] {
-    --bg: #e4eeee;
-    --surface: #f2f8f8;
-    --surface-2: #e6f0f0;
-    --border: #c1d6d6;
-    --border-strong: #9cbdbd;
-    --text: #142426;
-    --text-dim: #415d60;
-    --accent: #13676c;
-    --accent-ink: #f2fbfb;
-    --ember: #23959b;
-    --ember-hot: #9fe3e6;
+    --bg: #e8f3ec;
+    --surface: #f6fbf8;
+    --surface-2: #e6f2ea;
+    --border: #bfd9c8;
+    --border-strong: #98b1a1;
+    --text: #102418;
+    --text-dim: #3b6149;
+    --accent: #006d2f;
+    --accent-ink: #f4fcf7;
+    --ember: #16a34a;
+    --ember-hot: #96d6ae;
   }
   :root[data-oficina="enfermaria"][data-theme="dark"] {
-    --bg: #0f1819;
-    --surface: #162122;
-    --surface-2: #1e2b2c;
-    --border: #2b3d3e;
-    --border-strong: #405859;
-    --text: #e1eeee;
-    --text-dim: #8fabac;
-    --accent: #5cc8cc;
-    --accent-ink: #0a1819;
-    --ember: #2fa6ab;
-    --ember-hot: #9fe3e6;
+    --bg: #0c1710;
+    --surface: #122118;
+    --surface-2: #192c21;
+    --border: #274533;
+    --border-strong: #516b5b;
+    --text: #e4f3e9;
+    --text-dim: #8ab098;
+    --accent: #34d399;
+    --accent-ink: #071a0e;
+    --ember: #22c55e;
+    --ember-hot: #9ce5b7;
   }
   @media (prefers-color-scheme: dark) {
     :root[data-oficina="enfermaria"]:not([data-theme="light"]) {
-      --bg: #0f1819;
-      --surface: #162122;
-      --surface-2: #1e2b2c;
-      --border: #2b3d3e;
-      --border-strong: #405859;
-      --text: #e1eeee;
-      --text-dim: #8fabac;
-      --accent: #5cc8cc;
-      --accent-ink: #0a1819;
-      --ember: #2fa6ab;
-      --ember-hot: #9fe3e6;
+      --bg: #0c1710;
+      --surface: #122118;
+      --surface-2: #192c21;
+      --border: #274533;
+      --border-strong: #516b5b;
+      --text: #e4f3e9;
+      --text-dim: #8ab098;
+      --accent: #34d399;
+      --accent-ink: #071a0e;
+      --ember: #22c55e;
+      --ember-hot: #9ce5b7;
     }
   }
 
-  /* Doutorado: verde-garrafa */
+  /* Doutorado: verde-garrafa enquanto o personagem não tem doutorado; com doutorado, a cor do arquétipo */
   :root[data-oficina="doutorado"] {
     --bg: #e6ebe3;
     --surface: #f3f6f0;
@@ -186,6 +186,217 @@
       --accent-ink: #0f1a0c;
       --ember: #5f9e4f;
       --ember-hot: #c3e6a8;
+    }
+  }
+
+  /* Carmim */
+  :root[data-oficina="doutorado"][data-arquetipo="hematologista"] {
+    --bg: #f4e9ea;
+    --surface: #fbf5f5;
+    --surface-2: #f2e4e5;
+    --border: #dfc4c7;
+    --border-strong: #b79c9f;
+    --text: #2a1013;
+    --text-dim: #6e3f45;
+    --accent: #a3122f;
+    --accent-ink: #fff5f6;
+    --ember: #c8283f;
+    --ember-hot: #e69ea9;
+  }
+  :root[data-oficina="doutorado"][data-arquetipo="hematologista"][data-theme="dark"] {
+    --bg: #1a0d0f;
+    --surface: #241316;
+    --surface-2: #2e1a1e;
+    --border: #4a2a30;
+    --border-strong: #705358;
+    --text: #f6e6e8;
+    --text-dim: #c3959c;
+    --accent: #ff6b81;
+    --accent-ink: #24080d;
+    --ember: #e0455c;
+    --ember-hot: #f1abb6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root[data-oficina="doutorado"][data-arquetipo="hematologista"]:not([data-theme="light"]) {
+      --bg: #1a0d0f;
+      --surface: #241316;
+      --surface-2: #2e1a1e;
+      --border: #4a2a30;
+      --border-strong: #705358;
+      --text: #f6e6e8;
+      --text-dim: #c3959c;
+      --accent: #ff6b81;
+      --accent-ink: #24080d;
+      --ember: #e0455c;
+      --ember-hot: #f1abb6;
+    }
+  }
+  /* Verde-veneno */
+  :root[data-oficina="doutorado"][data-arquetipo="dr_morte"] {
+    --bg: #ecf0e2;
+    --surface: #f7f9f1;
+    --surface-2: #e9eedd;
+    --border: #cbd5b4;
+    --border-strong: #a4ae90;
+    --text: #1a2210;
+    --text-dim: #4f5e3a;
+    --accent: #426707;
+    --accent-ink: #f7fbef;
+    --ember: #6aa11a;
+    --ember-hot: #bcd598;
+  }
+  :root[data-oficina="doutorado"][data-arquetipo="dr_morte"][data-theme="dark"] {
+    --bg: #0e120a;
+    --surface: #161c10;
+    --surface-2: #1f2716;
+    --border: #334022;
+    --border-strong: #5b674a;
+    --text: #e8f2da;
+    --text-dim: #a3b78a;
+    --accent: #a3e635;
+    --accent-ink: #121a06;
+    --ember: #84cc16;
+    --ember-hot: #c8e896;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root[data-oficina="doutorado"][data-arquetipo="dr_morte"]:not([data-theme="light"]) {
+      --bg: #0e120a;
+      --surface: #161c10;
+      --surface-2: #1f2716;
+      --border: #334022;
+      --border-strong: #5b674a;
+      --text: #e8f2da;
+      --text-dim: #a3b78a;
+      --accent: #a3e635;
+      --accent-ink: #121a06;
+      --ember: #84cc16;
+      --ember-hot: #c8e896;
+    }
+  }
+  /* Ciano-farmácia */
+  :root[data-oficina="doutorado"][data-arquetipo="farmaceutico"] {
+    --bg: #e4f1f4;
+    --surface: #f3f9fb;
+    --surface-2: #e3f0f3;
+    --border: #bcd7de;
+    --border-strong: #96afb6;
+    --text: #0f2228;
+    --text-dim: #3c5f68;
+    --accent: #006580;
+    --accent-ink: #f2fbfd;
+    --ember: #1499b8;
+    --ember-hot: #95d1df;
+  }
+  :root[data-oficina="doutorado"][data-arquetipo="farmaceutico"][data-theme="dark"] {
+    --bg: #0b1619;
+    --surface: #112025;
+    --surface-2: #182b31;
+    --border: #25434c;
+    --border-strong: #4e6971;
+    --text: #e0f1f5;
+    --text-dim: #88afb8;
+    --accent: #4fd1ea;
+    --accent-ink: #05191e;
+    --ember: #22b3d1;
+    --ember-hot: #9cddea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root[data-oficina="doutorado"][data-arquetipo="farmaceutico"]:not([data-theme="light"]) {
+      --bg: #0b1619;
+      --surface: #112025;
+      --surface-2: #182b31;
+      --border: #25434c;
+      --border-strong: #4e6971;
+      --text: #e0f1f5;
+      --text-dim: #88afb8;
+      --accent: #4fd1ea;
+      --accent-ink: #05191e;
+      --ember: #22b3d1;
+      --ember-hot: #9cddea;
+    }
+  }
+  /* Grafite e âmbar */
+  :root[data-oficina="doutorado"][data-arquetipo="medico_clandestino"] {
+    --bg: #ebe9e6;
+    --surface: #f6f5f3;
+    --surface-2: #e8e5e1;
+    --border: #cdc8c1;
+    --border-strong: #a6a29c;
+    --text: #1c1a17;
+    --text-dim: #58524a;
+    --accent: #7a4f1d;
+    --accent-ink: #fbf6ef;
+    --ember: #a8742e;
+    --ember-hot: #d8c0a1;
+  }
+  :root[data-oficina="doutorado"][data-arquetipo="medico_clandestino"][data-theme="dark"] {
+    --bg: #121212;
+    --surface: #1a1a1a;
+    --surface-2: #232323;
+    --border: #353331;
+    --border-strong: #5d5b59;
+    --text: #ecebe8;
+    --text-dim: #a8a39b;
+    --accent: #e0a458;
+    --accent-ink: #1a1206;
+    --ember: #c98a3c;
+    --ember-hot: #e7caa7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root[data-oficina="doutorado"][data-arquetipo="medico_clandestino"]:not([data-theme="light"]) {
+      --bg: #121212;
+      --surface: #1a1a1a;
+      --surface-2: #232323;
+      --border: #353331;
+      --border-strong: #5d5b59;
+      --text: #ecebe8;
+      --text-dim: #a8a39b;
+      --accent: #e0a458;
+      --accent-ink: #1a1206;
+      --ember: #c98a3c;
+      --ember-hot: #e7caa7;
+    }
+  }
+  /* Laranja-energia */
+  :root[data-oficina="doutorado"][data-arquetipo="personal_trainer"] {
+    --bg: #f6ece4;
+    --surface: #fcf6f1;
+    --surface-2: #f3e6dc;
+    --border: #e0c9b8;
+    --border-strong: #b8a292;
+    --text: #2a170c;
+    --text-dim: #6e4a33;
+    --accent: #a32d00;
+    --accent-ink: #fff7f0;
+    --ember: #ea580c;
+    --ember-hot: #f6b492;
+  }
+  :root[data-oficina="doutorado"][data-arquetipo="personal_trainer"][data-theme="dark"] {
+    --bg: #18100a;
+    --surface: #221710;
+    --surface-2: #2c1e15;
+    --border: #4a3324;
+    --border-strong: #705b4e;
+    --text: #f6ebe2;
+    --text-dim: #c4a189;
+    --accent: #fb923c;
+    --accent-ink: #200d02;
+    --ember: #f97316;
+    --ember-hot: #fcc096;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root[data-oficina="doutorado"][data-arquetipo="personal_trainer"]:not([data-theme="light"]) {
+      --bg: #18100a;
+      --surface: #221710;
+      --surface-2: #2c1e15;
+      --border: #4a3324;
+      --border-strong: #705b4e;
+      --text: #f6ebe2;
+      --text-dim: #c4a189;
+      --accent: #fb923c;
+      --accent-ink: #200d02;
+      --ember: #f97316;
+      --ember-hot: #fcc096;
     }
   }
 
@@ -1271,7 +1482,7 @@
       transition-property: opacity, background-color, color, border-color;
       will-change: auto;
     }
-    .seg-btn:active, .btn-ghost:active, .btn-chip:active, .btn-remove:active, .theme-btn:active, .btn-reset:active, .magicos-summary:active, .explain > summary:active, .switch:active { transform: none; }
+    .seg-btn:active, .btn-ghost:active, .btn-chip:active, .btn-remove:active, .theme-btn:active, .btn-reset:active, .magicos-summary:active, .explain > summary:active, .switch:active, .pers-pill-btn:active, .cartao-cor-btn:active { transform: none; }
     .mat-clear-btn:active { transform: translateY(-50%); }
     .theme-btn svg { transform: none !important; }
   }
@@ -1630,7 +1841,7 @@
     cursor: pointer;
     transition: border-color var(--t-fast), background-color var(--t-fast);
   }
-  .msel-btn:hover { border-color: var(--border-strong); }
+  @media (hover: hover) and (pointer: fine) { .msel-btn:hover { border-color: var(--border-strong); } }
   .msel.is-aberto .msel-btn { border-color: var(--accent); }
   .msel-txt {
     overflow: hidden;
@@ -1642,7 +1853,7 @@
     height: 16px;
     flex-shrink: 0;
     color: var(--text-dim);
-    transition: transform var(--t-fast);
+    transition: transform var(--t-fast) var(--ease-out);
   }
   .msel.is-aberto .msel-seta { transform: rotate(180deg); }
   .msel-menu {
@@ -1780,13 +1991,15 @@
     font: inherit;
     text-align: left;
     cursor: pointer;
-    transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+    transition: border-color 160ms ease, box-shadow 160ms ease, transform var(--t-press) var(--ease-out);
   }
-  .pers-pill-btn:hover {
-    border-color: var(--accent);
-    box-shadow: 0 2px 10px color-mix(in srgb, var(--accent) 18%, transparent);
+  @media (hover: hover) and (pointer: fine) { 
+    .pers-pill-btn:hover {
+      border-color: var(--accent);
+      box-shadow: 0 2px 10px color-mix(in srgb, var(--accent) 18%, transparent);
+    }
   }
-  .pers-pill-btn:active { transform: translateY(1px); }
+  .pers-pill-btn:active { transform: scale(0.97); }
   .pers-pill-btn:focus-visible {
     outline: none;
     border-color: var(--accent);
@@ -1845,7 +2058,7 @@
     flex-shrink: 0;
     transition: color 160ms ease;
   }
-  .pers-pill-btn:hover .pers-pill-seta { color: var(--accent); }
+  @media (hover: hover) and (pointer: fine) { .pers-pill-btn:hover .pers-pill-seta { color: var(--accent); } }
   .coz-quick-perfil {
     gap: 8px 12px;
     padding: 10px 14px;
@@ -1905,7 +2118,7 @@
     text-decoration: none;
     border-bottom: 1px dotted var(--border-strong);
   }
-  .foot-credit a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+  @media (hover: hover) and (pointer: fine) { .foot-credit a:hover { color: var(--accent); border-bottom-color: var(--accent); } }
 
   /* v4.0: Modo Embutido (?embed=1) para a Bancada Multiversal */
   [data-embed="1"] .hero-mark,
@@ -1969,6 +2182,8 @@
   .d-nv { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-dim); white-space: nowrap; }
   .d-gavetas { display: flex; flex-direction: column; gap: var(--gap, var(--sp-4)); }
   .d-linha { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--sp-3); }
+  /* campos de um formulário do Doutorado não encostam no botão logo abaixo */
+  .d-linha + .result-actions { margin-top: var(--sp-3); }
   .d-contador { display: flex; align-items: baseline; gap: var(--sp-2); }
   .d-num { font-family: var(--font-mono); font-size: 2.4rem; font-weight: 600; color: var(--accent); line-height: 1; font-variant-numeric: tabular-nums; }
   .d-rot { color: var(--text-dim); font-size: var(--fs-sm); }
@@ -2070,7 +2285,8 @@
   .coz-downtime-lbl { font-size: var(--fs-xs); font-weight: 700; color: var(--text-dim); }
   .coz-inline-form { display: flex; gap: 8px; flex-wrap: wrap; margin: var(--sp-3) 0; }
   .coz-inline-form input { flex: 1; min-width: 180px; }
-  .cartao-cor-btn { width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; background: var(--c); cursor: pointer; padding: 0; }
+  .cartao-cor-btn { width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; background: var(--c); cursor: pointer; padding: 0; transition: border-color var(--t-fast), transform var(--t-press) var(--ease-out); }
+  .cartao-cor-btn:active { transform: scale(0.92); }
   .cartao-cor-btn.active { border-color: var(--text); box-shadow: 0 0 0 2px var(--surface); }
   @media (pointer: coarse), (max-width: 600px) { .cartao-cor-btn { width: 40px; height: 40px; } }
   .cartao-preview-wrap { display: flex; justify-content: center; padding: 8px; margin-bottom: var(--sp-3); border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); }
@@ -2240,9 +2456,11 @@
     cursor: pointer;
     line-height: 1;
   }
-  .notas-fmt-btn:hover:not(:disabled) {
-    border-color: var(--accent);
-    color: var(--accent);
+  @media (hover: hover) and (pointer: fine) { 
+    .notas-fmt-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
   }
   .notas-fmt-btn:disabled {
     opacity: 0.45;

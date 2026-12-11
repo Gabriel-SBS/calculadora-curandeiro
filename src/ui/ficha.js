@@ -62,6 +62,11 @@
       }
       selNivel.value = ESTADO.nivelCurandeiro;
       selArq.value = ESTADO.arquetipoCurandeiro;
+      // A cor e o fundo do Doutorado seguem o arquétipo (styles.css e particulas.js leem este atributo)
+      if (document.documentElement.getAttribute('data-arquetipo') !== (ESTADO.arquetipoCurandeiro || '')) {
+        document.documentElement.setAttribute('data-arquetipo', ESTADO.arquetipoCurandeiro || '');
+        window.dispatchEvent(new CustomEvent('oficina-change', { detail: { oficina: document.documentElement.getAttribute('data-oficina') } }));
+      }
       selArq.disabled = ESTADO.nivelCurandeiro < DOUTORADO_NIVEIS[0];
       document.getElementById('f-excluir').disabled = PERFIS.perfis.length < 2;
       elBp.textContent = 'BP +' + bpCurandeiro(ESTADO.nivelCurandeiro);

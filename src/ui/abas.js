@@ -14,6 +14,8 @@
       });
       Array.prototype.forEach.call(blocos, function (el) { el.hidden = el.getAttribute('data-oficina-panel') !== id; });
       document.documentElement.setAttribute('data-oficina', id);
+      // Como na Oficina do Forjador: o tema.js ouve isto para pintar a barra do navegador
+      window.dispatchEvent(new CustomEvent('oficina-change', { detail: { oficina: id } }));
       safeStorageSet(ABA_KEY, id);
     }
 
