@@ -2639,7 +2639,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v1.9</span>
+          <span class="nov-btn-ver" id="novidades-ver">v2.0</span>
         </button>
         <button type="button" class="nov-btn tut-btn" id="tutorial-btn" title="Guia com prints mostrando onde fica cada função">
           <span>Guia</span>
@@ -3874,9 +3874,26 @@
     { id: 'emprestimo', nome: 'Empréstimo', prazoMeses: 1, efeito: 'Qualquer quantia, para pagar em 1 mês; entradas na conta abatem a dívida.' }
   ];
   // "O que tem de novo". Nova versão: um objeto no topo da lista e NOVIDADES_VERSAO atualizado.
-  var NOVIDADES_VERSAO = 'v1.9';
+  var NOVIDADES_VERSAO = 'v2.0';
 
   var NOVIDADES = [
+    {
+      versao: 'v2.0',
+      titulo: 'Cores e fundos de cada aba',
+      novo: [
+        "Cada aba tem a sua cor: ouro-mel na Botica, verde-esmeralda na Enfermaria. No Doutorado, a cor segue o arquétipo escolhido na Ficha (carmim no Hematologista, verde-veneno no Dr. Morte, ciano no Farmacêutico, grafite e âmbar no Médico Clandestino e laranja no Personal Trainer).",
+        "Fundos animados novos. Na Botica, os 8 ramos caem como plantas, cada um na sua cor, levados por um vento que muda de direção. Na Enfermaria, cruzes de cura acendem, sobem um pouco e se apagam. No Doutorado, cada arquétipo tem a sua cena: glóbulos, bolhas de veneno e caveiras, cápsulas, um beco com chuva e moedas, ou o monitor cardíaco.",
+        "Origem dos ramos na Botica: comprar, forrageados, do estoque ou comprar pronto. Do estoque, a página avisa o que falta e só desconta quando tem tudo.",
+        "Talento Artesão na Botica, que tira 20% de toda compra de ramos. A porcentagem muda nas Regras da Casa, na Ficha."
+      ],
+      alterado: [
+        "Nada no fundo pisca. Com \"menos movimento\" ligado no sistema, cada aba mostra um quadro parado.",
+        "No tema claro, as cores de destaque ficaram um pouco mais escuras, para os textos pequenos ficarem legíveis.",
+        "No celular, a barra do navegador acompanha a cor da aba e do arquétipo.",
+        "Os campos dos formulários do Doutorado não encostam mais no botão logo abaixo.",
+        "O botão do personagem e as bolinhas de cor do cartão respondem ao toque."
+      ]
+    },
     {
       versao: 'v1.9',
       titulo: 'Estabilização',

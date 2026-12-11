@@ -10,6 +10,8 @@ Ela fica em https://gabriel-sbs.github.io/calculadora-curandeiro/, num único `i
 - **Enfermaria:** você escolhe o paciente e o tratamento e aperta Usar. O kit e os ramos saem sozinhos, e os limites por criatura, por dia e por descanso ficam marcados. Também tem a Consulta Grátis, que estreita a faixa de PV a cada resposta do Mestre, e o Trabalho Honesto.
 - **Doutorado:** um painel por arquétipo. Tabela de sangue e Hemorragia do Hematologista, venenos pagos com PV do Dr. Morte, doses do Anestésico e do Ultra Energético do Farmacêutico, favores e serviços do Médico Clandestino, treinos do Personal Trainer.
 
+Cada aba tem a sua cor e um fundo animado discreto, que liga e desliga no botão do topo. No Doutorado, a cor e o fundo seguem o arquétipo do personagem.
+
 Na mesa, o Ctrl+K acha qualquer receita, tratamento ou ação. O Combate (Alt+B) conta rodadas e usa tratamentos de ação com um clique, e o Modo Sessão devolve um resumo pronto para o Discord no fim. Gastou kit ou dinheiro sem querer? O aviso embaixo da tela tem Desfazer por alguns segundos. O Resumo p/ Mestre copia o estado do personagem, e o Cartão PNG exporta a receita ou o tratamento para o Foundry e o Roll20.
 
 A Ficha guarda os personagens, cada um com Carteira em PO/PP/PC, mais Caderno, Diário, Efeitos no Grupo, a Tabela 1–20 e o Imprimir / PDF. O Backup baixa um `.json` com todos eles. A Ponte leva e traz Carteira, os 8 ramos e o multiplicador de economia no mesmo pacote `bancada-pacote-v1` do Forjador e do Cozinheiro.

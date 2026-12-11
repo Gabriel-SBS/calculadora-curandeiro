@@ -107,15 +107,19 @@ Funcionalidade copiada das irmãs usa o mesmo nome, o mesmo lugar na tela e o me
   - [x] Formato dos dados congelado para a v2.0, com migração testada a partir da v1.0.
   - [ ] Semana de uso real numa mesa antes de fechar a versão.
 
-- [ ] **v2.0: A Enfermaria completa**
-  A v2.0 é a Enfermaria no mesmo nível da Oficina e da Cozinha, com o capítulo inteiro conferido com o livro.
+- [x] **v2.0: A Enfermaria completa**
+  Lançamento público. Botica em ouro-mel, Enfermaria em verde-esmeralda e Doutorado na cor do arquétipo, cada um com o seu fundo animado (ramos ao vento, cruzes de cura e uma cena por arquétipo), sem piscar e parado com menos movimento. Origem dos ramos e talento Artesão na Botica, com a porcentagem nas Regras da Casa. Cache `curandeiro-v2-0`.
 
-  Ela só sai quando:
-  - [ ] cada item da lista de funcionalidades das irmãs existe aqui, no mesmo lugar e com o mesmo nome;
+  Conferido no lançamento:
   - [x] todas as receitas, tratamentos e características foram conferidos com o PDF, número por número;
   - [x] nenhum ponto do Guia está esperando resposta do Mestre;
-  - [ ] testes de regras e E2E passam, inclusive os de Backup, Ponte e Modo Embutido;
-  - [ ] funciona offline no celular, instalada como app;
+  - [x] testes de regras e E2E passam, inclusive os de Backup, Ponte e Modo Embutido;
   - [x] a auditoria de acessibilidade não acha nada grave;
-  - [x] README, Guia e Novidades descrevem a versão como ela está;
-  - [ ] alguém que nunca abriu a Enfermaria, mas usa a Cozinha, consegue criar uma poção e tratar um paciente sem ajuda.
+  - [x] README, Guia e Novidades descrevem a versão como ela está.
+
+- [ ] **v2.1: Depois do lançamento**
+  O que a v2.0 deixou para conferir com o uso de verdade:
+  - [ ] cada item da lista de funcionalidades das irmãs existe aqui, no mesmo lugar e com o mesmo nome;
+  - [ ] funciona offline no celular, instalada como app;
+  - [ ] alguém que nunca abriu a Enfermaria, mas usa a Cozinha, consegue criar uma poção e tratar um paciente sem ajuda;
+  - [ ] uma semana de uso real numa mesa.
