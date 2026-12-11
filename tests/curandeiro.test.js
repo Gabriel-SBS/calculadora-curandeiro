@@ -758,3 +758,44 @@ test('talento Artesão tira 20% (ou o das Regras da Casa) da compra de ramos', (
   assert.equal(l2.custoFalta, l1.custoFalta * 0.8);
   assert.equal(app.carregarEstado({ artesao: 'sim' }).artesao, false);
 });
+
+test('Cura entra no PV do paciente, com o Bálsamo só abaixo da metade', () => {
+  assert.deepEqual(JSON.parse(JSON.stringify(app.curarPaciente({ atual: 4, max: 20 }, 3, 2))), { total: 5, extra: 2, pv: { atual: 9, max: 20 } });
+  assert.deepEqual(JSON.parse(JSON.stringify(app.curarPaciente({ atual: 15, max: 20 }, 3, 2))), { total: 3, extra: 0, pv: { atual: 18, max: 20 } });
+  assert.equal(app.curarPaciente({ atual: 19, max: 20 }, 5, 0).pv.atual, 20, 'não passa do máximo');
+  assert.equal(app.curarPaciente({ atual: 25, max: 20 }, 5, 0).pv.atual, 25, 'PV acima do máximo não cai');
+  assert.deepEqual(JSON.parse(JSON.stringify(app.curarPaciente({ atual: null, max: null }, 3, 2))), { total: 3, extra: 0, pv: { atual: null, max: null } });
+  assert.equal(app.curarPaciente({ atual: 7, max: null }, 3, 0).pv.atual, 10);
+  assert.equal(app.curarPaciente({ atual: 4, max: 20 }, 0, 2).total, 0, 'sem cura o Bálsamo não soma');
+});
+
+test('PV e histórico do paciente são conferidos ao carregar', () => {
+  const e = app.carregarEstado({ pacientes: [
+    { id: 'p1', nome: 'Thorin', pv: { atual: '12', max: 0 }, historico: [{ h: 'estabilizacao_rapida', cura: 3.7 }, { h: 'voar', cura: 1 }, null] },
+    { id: 'p2', nome: 'Lia', pv: { atual: 'x', max: 99999 } },
+    { id: 'p3', nome: 'Velho' }
+  ] });
+  assert.deepEqual({ ...e.pacientes[0].pv }, { atual: 12, max: 1 });
+  assert.deepEqual(e.pacientes[0].historico.map(x => ({ ...x })), [{ h: 'estabilizacao_rapida', cura: 3 }]);
+  assert.deepEqual({ ...e.pacientes[1].pv }, { atual: null, max: 9999 });
+  assert.deepEqual({ ...e.pacientes[2].pv }, { atual: null, max: null });
+  assert.equal(e.pacientes[2].historico.length, 0);
+});
+
+test('Doutorado: tipo sanguíneo pelo d8 digitado, transfusão, veneno e kit rústico', () => {
+  const j = (v) => JSON.parse(JSON.stringify(v));
+  assert.strictEqual(app.tipoPorDado(8), 'O-');
+  assert.strictEqual(app.tipoPorDado(9), '');
+  // Transfusão para no PV do doador e no espaço do receptor
+  const t = j(app.transfusao({ id: 'a', pv: { atual: 5, max: 20 }, tipo: 'O-' }, { id: 'b', pv: { atual: 18, max: 20 }, tipo: 'A+' }, 10));
+  assert.ok(t.ok); assert.strictEqual(t.qtd, 2);
+  assert.strictEqual(j(app.transfusao({ id: 'a', pv: { atual: 0, max: 20 }, tipo: 'O-' }, { id: 'b', pv: { atual: 1, max: 20 }, tipo: 'A+' }, 3)).ok, false);
+  assert.strictEqual(j(app.transfusao({ id: 'a', pv: { atual: 9, max: 20 }, tipo: 'A+' }, { id: 'b', pv: { atual: 1, max: 20 }, tipo: 'O-' }, 3)).motivo, 'incompativel');
+  // Criar veneno nunca deixa você com menos de 1 PV
+  assert.strictEqual(j(app.criarVeneno(5, 5, { preto: 1 })).ok, false);
+  const v = j(app.criarVeneno(10, 4, { preto: 2, branco: 0 }));
+  assert.ok(v.ok);
+  // Kit rústico é gasto antes do normal
+  const k = j(app.gastarKits(3, 2, 3));
+  assert.strictEqual(k.rustico, 0); assert.strictEqual(k.kit, 2);
+});

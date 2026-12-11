@@ -27,7 +27,7 @@
     origemRamos: 'comprar-ramos', // de onde vêm os ramos da receita escolhida (como na Oficina e na Cozinha)
     // Enfermaria
     kitUsos: KIT_SOCORROS_USOS,
-    pacientes: [], // [{ id, nome, consulta: { min, max, tentativas } }]
+    pacientes: [], // [{ id, nome, tipo, consulta: { min, max, tentativas }, pv: { atual, max }, historico: [{ h, cura }] }]
     pacienteAtual: '',
     usos: {}, // { 'idHabilidade|idPaciente': vezes } dentro da janela atual
     // Doutorado: só contadores que duram mais que uma rodada
@@ -35,7 +35,16 @@
       anestesicoDoses: 0, ultraDoses: 0, sucoDoses: 0,
       favores: 0, favorGrandesUsado: false, oCaraUsado: false,
       inspiradorUsado: false,
-      treinos: [] // [{ aluno, pericia }]
+      treinos: [], // [{ aluno, pericia, modo: 'prof' | 'esp' }]
+      hemostasia: '', // paciente protegido pela Hemostasia
+      sintoma: 0, // Patologia Pestilenta: 1 a 20, 0 = nenhum
+      pv: null, pvPresos: 0, frascos: {}, armaInvocada: false, // Dr. Morte: seus PV, os que só voltam com água e descanso, venenos por custo em PV
+      placebo: {}, // Efeito Placebo: 'paciente|receita' -> doses seguidas
+      curasVitais: [], // [{ p: paciente, v: dano que chega em 24 h }]
+      ultimaPocao: '', // paciente sob a Última Poção
+      kitRustico: 0, rusticoHoje: false, // Medicina Rústica
+      divida: 0, saldoLavagem: 0, // Fornecimento Ilícito, em PO
+      manuais: [] // [{ aluno, atributo, horas, dias }]
     }
   };
 
@@ -94,6 +103,12 @@
     e.artesao = raw.artesao === true;
     e.origemRamos = ORIGENS_RAMOS.indexOf(raw.origemRamos) >= 0 ? raw.origemRamos : 'comprar-ramos';
     e.kitUsos = Math.max(0, Math.min(KIT_SOCORROS_USOS, Math.floor(num(raw.kitUsos, KIT_SOCORROS_USOS))));
+    // PV em branco fica null; o resto vira inteiro entre o mínimo e 9999
+    function pvCampo(v, min) {
+      if (v == null || v === '') return null;
+      var n = Math.floor(parseFloat(v));
+      return isFinite(n) ? Math.max(min, Math.min(9999, n)) : null;
+    }
     e.pacientes = (Array.isArray(raw.pacientes) ? raw.pacientes : []).filter(function (pc) {
       return pc && typeof pc.id === 'string' && /^[a-z0-9]{1,20}$/.test(pc.id) && typeof pc.nome === 'string';
     }).slice(0, 30).map(function (pc) {
@@ -101,11 +116,16 @@
       return {
         id: pc.id,
         nome: pc.nome.slice(0, 40),
+        tipo: COMPATIBILIDADE_SANGUINEA.some(function (t) { return t.tipo === pc.tipo; }) ? pc.tipo : '',
         consulta: {
           min: Math.max(0, Math.floor(num(c.min, 0))),
           max: c.max == null || c.max === '' ? null : Math.max(0, Math.floor(num(c.max, 0))),
           tentativas: Math.max(0, Math.min(3, Math.floor(num(c.tentativas, 0))))
-        }
+        },
+        pv: { atual: pvCampo(pc.pv && pc.pv.atual, 0), max: pvCampo(pc.pv && pc.pv.max, 1) },
+        historico: (Array.isArray(pc.historico) ? pc.historico : []).filter(function (x) {
+          return x && habilidadeById(x.h);
+        }).slice(-20).map(function (x) { return { h: x.h, cura: Math.max(0, Math.min(9999, Math.floor(num(x.cura, 0)))) }; })
       };
     });
     e.pacienteAtual = e.pacientes.some(function (pc) { return pc.id === raw.pacienteAtual; }) ? raw.pacienteAtual : '';
@@ -119,9 +139,36 @@
     ['anestesicoDoses', 'ultraDoses', 'sucoDoses', 'favores'].forEach(function (k) {
       e.doutorado[k] = Math.max(0, Math.min(999, Math.floor(num(d[k], 0))));
     });
-    ['favorGrandesUsado', 'oCaraUsado', 'inspiradorUsado'].forEach(function (k) { e.doutorado[k] = d[k] === true; });
+    ['favorGrandesUsado', 'oCaraUsado', 'inspiradorUsado', 'armaInvocada', 'rusticoHoje'].forEach(function (k) { e.doutorado[k] = d[k] === true; });
     e.doutorado.treinos = (Array.isArray(d.treinos) ? d.treinos : []).filter(function (t) {
       return t && typeof t.aluno === 'string' && typeof t.pericia === 'string';
-    }).slice(0, 50).map(function (t) { return { aluno: t.aluno.slice(0, 40), pericia: t.pericia.slice(0, 40) }; });
+    }).slice(0, 50).map(function (t) { return { aluno: t.aluno.slice(0, 40), pericia: t.pericia.slice(0, 40), modo: t.modo === 'esp' ? 'esp' : 'prof' }; });
+    var ids = e.pacientes.map(function (pc) { return pc.id; });
+    e.doutorado.hemostasia = ids.indexOf(d.hemostasia) >= 0 ? d.hemostasia : '';
+    e.doutorado.ultimaPocao = ids.indexOf(d.ultimaPocao) >= 0 ? d.ultimaPocao : '';
+    e.doutorado.sintoma = Math.max(0, Math.min(SINTOMAS_DR_MORTE.length, Math.floor(num(d.sintoma, 0))));
+    e.doutorado.pv = pvCampo(d.pv, 0);
+    ['pvPresos', 'kitRustico'].forEach(function (k) { e.doutorado[k] = Math.max(0, Math.min(9999, Math.floor(num(d[k], 0)))); });
+    e.doutorado.kitRustico = Math.min(99, e.doutorado.kitRustico);
+    ['divida', 'saldoLavagem'].forEach(function (k) { e.doutorado[k] = Math.max(0, Math.min(1e7, Math.round(num(d[k], 0) * 100) / 100)); });
+    e.doutorado.frascos = {};
+    HEMATOLOGIA_TOXICA.forEach(function (l) {
+      var q = Math.floor(num(d.frascos && d.frascos[l.pv], 0));
+      if (q > 0) e.doutorado.frascos[l.pv] = Math.min(99, q);
+    });
+    e.doutorado.placebo = {};
+    Object.keys(d.placebo && typeof d.placebo === 'object' ? d.placebo : {}).forEach(function (k) {
+      var partes = k.split('|');
+      var q = Math.floor(num(d.placebo[k], 0));
+      if (ids.indexOf(partes[0]) >= 0 && receitaById(partes[1]) && q > 0) e.doutorado.placebo[k] = Math.min(2, q);
+    });
+    e.doutorado.curasVitais = (Array.isArray(d.curasVitais) ? d.curasVitais : []).filter(function (c) {
+      return c && ids.indexOf(c.p) >= 0;
+    }).slice(0, 30).map(function (c) { return { p: c.p, v: Math.max(0, Math.min(999, Math.floor(num(c.v, 0)))) }; });
+    e.doutorado.manuais = (Array.isArray(d.manuais) ? d.manuais : []).filter(function (m) {
+      return m && typeof m.aluno === 'string' && ATRIBUTOS.indexOf(m.atributo) >= 0;
+    }).slice(0, 30).map(function (m) {
+      return { aluno: m.aluno.slice(0, 40), atributo: m.atributo, horas: Math.max(0, Math.min(999, Math.floor(num(m.horas, 0)))), dias: Math.max(1, Math.min(99, Math.floor(num(m.dias, 1)))) };
+    });
     return e;
   }

@@ -82,3 +82,36 @@
     { id: 'lavagem', nome: 'Lavagem de dinheiro', rendimentoMes: 0.10, efeito: 'O dinheiro na conta da organização rende 10% ao mês.' },
     { id: 'emprestimo', nome: 'Empréstimo', prazoMeses: 1, efeito: 'Qualquer quantia, para pagar em 1 mês; entradas na conta abatem a dívida.' }
   ];
+
+  // Patologia Pestilenta do Dr. Morte (p. 51): só interpretação; escolhe um ou rola 1d20 na mesa
+  var SINTOMAS_DR_MORTE = [
+    'Sua pele fica com uma coloração pálida e esbranquiçada.',
+    'Seus olhos ficam com uma aparência turva e amarelada.',
+    'Seu hálito tem um odor forte e desagradável de putrefação.',
+    'Suas mãos e pés ficam constantemente úmidos e frios.',
+    'Você sofre de tremores constantes em momentos calmos, que melhoram em momentos de estresse.',
+    'Você fica com dificuldade em controlar seus músculos faciais, o que causa caretas involuntárias.',
+    'Você tem dificuldade em se concentrar, especialmente em ambientes barulhentos.',
+    'Você sente coceira constante em várias partes do corpo.',
+    'Sua voz fica rouca, falhada e você constantemente tem tosses fortes.',
+    'Você tem um apetite insaciável e se alimenta de maneira voraz.',
+    'Você tem dificuldade em dormir e fica constantemente sonolento durante o dia.',
+    'Você sofre de alucinações visuais, que podem variar de manchas na visão a visões completas.',
+    'Seus cabelos costumam cair constantemente.',
+    'Você tem dificuldade em respirar profundamente, especialmente em ambientes fechados.',
+    'Você tem um problema de pele que dá uma aparência horrenda e putrefata.',
+    'Você tem o hábito de morder objetos inapropriados, como seus próprios dedos ou objetos aleatórios.',
+    'Seu corpo produz um cheiro forte e ruim que atrai insetos.',
+    'Você frequentemente esquece quem você é e imita outra pessoa pensando ser ela.',
+    'Você tem dificuldades para ouvir o que as pessoas dizem às vezes.',
+    'Você fica com dificuldade em distinguir cores e formas, especialmente em ambientes iluminados.'
+  ];
+
+  // Treinamento Intensivo (Personal Trainer, p. 55): as 18 perícias do Livro do Jogador
+  var PERICIAS = ['Acrobacia', 'Adestrar Animais', 'Arcanismo', 'Atletismo', 'Atuação', 'Enganação', 'Furtividade', 'História',
+    'Intimidação', 'Intuição', 'Investigação', 'Medicina', 'Natureza', 'Percepção', 'Persuasão', 'Prestidigitação', 'Religião', 'Sobrevivência'];
+
+  // Manual do Exercício (Personal Trainer, p. 56): 48 horas em até 7 dias, +2 num atributo (máximo 20)
+  var ATRIBUTOS = ['Força', 'Destreza', 'Constituição', 'Inteligência', 'Sabedoria', 'Carisma'];
+  var MANUAL_HORAS = 48;
+  var MANUAL_DIAS = 7;

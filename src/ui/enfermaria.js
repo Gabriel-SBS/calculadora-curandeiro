@@ -14,6 +14,7 @@
     var elCuraSub = document.getElementById('e-cura-sub');
     var elProps = document.getElementById('e-props');
     var elUsar = document.getElementById('e-usar');
+    var elUsarTodos = document.getElementById('e-usar-todos');
     var elGastar = document.getElementById('e-gastar');
     var elRepor = document.getElementById('e-repor');
     document.getElementById('e-link').addEventListener('click', function () {
@@ -57,6 +58,51 @@
 
     function temBalsamo() {
       return ESTADO.arquetipoCurandeiro === 'medico_clandestino' && ESTADO.nivelCurandeiro >= 6;
+    }
+
+    function abaixoDaMetade(pac) {
+      return pac.pv.atual != null && pac.pv.max != null && pac.pv.atual < pac.pv.max / 2;
+    }
+
+    // Aplica o tratamento numa cópia do estado (est); quem chama copia de volta se deu certo
+    function temRustico() {
+      return ESTADO.arquetipoCurandeiro === 'medico_clandestino' && ESTADO.nivelCurandeiro >= 3;
+    }
+
+    function aplicarEm(est, h, pac) {
+      var rust = temRustico() ? est.doutorado.kitRustico : 0;
+      var r = usarHabilidade(Object.assign({}, est, { kitUsos: est.kitUsos + rust }), h, pac ? pac.id : '');
+      if (!r.ok) return r;
+      r.kitGasto = est.kitUsos + rust - r.kitUsos;
+      var g = gastarKits(est.kitUsos, rust, r.kitGasto);
+      est.kitUsos = g.kit;
+      if (rust) est.doutorado.kitRustico = g.rustico;
+      est.estoque = r.estoque;
+      est.usos = r.usos;
+      r.curaFinal = r.cura;
+      r.extra = 0;
+      if (pac) {
+        if (r.cura) {
+          var c = curarPaciente(pac.pv, r.cura, temBalsamo() ? bpCurandeiro(est.nivelCurandeiro) : 0);
+          pac.pv = c.pv;
+          r.curaFinal = c.total;
+          r.extra = c.extra;
+        }
+        pac.historico = pac.historico.concat([{ h: h.id, cura: r.curaFinal }]).slice(-20);
+      }
+      return r;
+    }
+
+    function copiarDe(est) {
+      ESTADO.kitUsos = est.kitUsos;
+      ESTADO.doutorado.kitRustico = est.doutorado.kitRustico;
+      ESTADO.estoque = est.estoque;
+      ESTADO.usos = est.usos;
+      ESTADO.pacientes = est.pacientes;
+    }
+
+    function textoPv(pac) {
+      return pac.pv.atual == null ? '' : pac.pv.atual + (pac.pv.max != null ? '/' + pac.pv.max : '') + ' PV';
     }
 
     function avisar(txt) { elAviso.textContent = txt; }
@@ -112,13 +158,15 @@
       elKitNum.textContent = maoFirme ? '∞' : ESTADO.kitUsos;
       elKitNota.textContent = maoFirme
         ? 'Mão Firme (p. 48): as habilidades não gastam mais usos do kit. Só precisa ter um com você.'
-        : 'de ' + KIT_SOCORROS_USOS + ' usos. O Guia não diz quantos usos o kit tem; os 10 são do Livro do Jogador.';
+        : 'de ' + KIT_SOCORROS_USOS + ' usos. O Guia não diz quantos usos o kit tem; os 10 são do Livro do Jogador.' +
+          (temRustico() && ESTADO.doutorado.kitRustico ? ' Mais ' + ESTADO.doutorado.kitRustico + ' no kit improvisado da Medicina Rústica, que gasta primeiro.' : '');
       elGastar.hidden = elRepor.hidden = maoFirme;
       elGastar.disabled = !ESTADO.kitUsos;
 
       var h = habAtual();
       var pac = pacienteAtual();
       elUsar.disabled = !h;
+      elUsarTodos.hidden = !h || ESTADO.pacientes.length < 2;
       if (!h) {
         elInfo.textContent = '';
         elCura.textContent = '—';
@@ -129,6 +177,7 @@
       }
       elInfo.textContent = (h.nivel > ESTADO.nivelCurandeiro ? 'Ainda bloqueado neste nível · ' : '') + h.nivel + 'º nível · ' + h.tempo + ' · p. ' + h.pagina;
       if (h.nivel > ESTADO.nivelCurandeiro) elUsar.disabled = true;
+      elUsarTodos.disabled = h.nivel > ESTADO.nivelCurandeiro;
       var custo = custoHabilidade(h, ESTADO.nivelCurandeiro);
       elCuraLabel.textContent = custo.bonusCura ? 'Bônus de cura' : 'Cura';
       elCura.textContent = custo.cura ? custo.cura + ' PV' : custo.bonusCura ? '+' + custo.bonusCura : '—';
@@ -153,17 +202,40 @@
         elPacientes.innerHTML = '<li class="mao-obra-note">Ninguém cadastrado ainda.</li>';
         return;
       }
+      var h = habAtual();
+      var porCriatura = h && h.limite && habPorCriatura(h);
       elPacientes.innerHTML = ESTADO.pacientes.map(function (p) {
         var on = p.id === ESTADO.pacienteAtual;
+        var nome = esc(p.nome);
+        var hist = p.historico.slice(-3).reverse().map(function (x) {
+          var hb = habilidadeById(x.h);
+          return hb.nome + (x.cura ? ' +' + x.cura : '');
+        });
+        var mais = p.historico.length - hist.length;
+        var nums = '';
+        if (porCriatura) {
+          var restam = usosRestantes(h, ESTADO.usos, p.id);
+          nums += '<span class="li-valor">' + restam + '</span><span class="li-sub">' + (restam === 1 ? 'resta' : 'restam') + '</span>';
+        }
+        if (abaixoDaMetade(p)) nums += '<span class="li-sub li-alerta">abaixo da metade</span>';
         return '<li class="lista-item">' +
-          '<button type="button" class="li-check' + (on ? ' checked' : '') + '" data-pac="' + p.id + '" aria-pressed="' + on + '" aria-label="Tratar ' + esc(p.nome) + '">' + (on ? ICON_CHECK : '') + '</button>' +
-          '<div class="li-info"><span class="li-nome">' + esc(p.nome) + '</span>' +
-          '<span class="li-sub">' + (on ? 'Recebendo o tratamento' : 'Toque no círculo para tratar') + '</span></div>' +
-          '<div class="li-nums"></div>' +
-          '<button type="button" class="btn-remove" data-tirar="' + p.id + '" aria-label="Tirar ' + esc(p.nome) + '">' + ICON_X + '</button></li>';
+          '<button type="button" class="li-check' + (on ? ' checked' : '') + '" data-pac="' + p.id + '" aria-pressed="' + on + '" aria-label="Tratar ' + nome + '">' + (on ? ICON_CHECK : '') + '</button>' +
+          '<div class="li-info"><span class="li-nome">' + nome + '</span>' +
+          '<span class="li-sub">' + (on ? 'Recebendo o tratamento' : 'Toque no círculo para tratar') + '</span>' +
+          '<span class="li-pv">' +
+            '<span aria-hidden="true">PV</span>' +
+            '<label class="sr-only" for="pv-a-' + p.id + '">PV atual de ' + nome + '</label>' +
+            '<input type="number" class="pv-input" id="pv-a-' + p.id + '" data-pv="atual" data-id="' + p.id + '" min="0" max="9999" step="1" inputmode="numeric" placeholder="PV" value="' + (p.pv.atual == null ? '' : p.pv.atual) + '">' +
+            '<span aria-hidden="true">/</span>' +
+            '<label class="sr-only" for="pv-m-' + p.id + '">PV máximo de ' + nome + '</label>' +
+            '<input type="number" class="pv-input" id="pv-m-' + p.id + '" data-pv="max" data-id="' + p.id + '" min="1" max="9999" step="1" inputmode="numeric" placeholder="máx" value="' + (p.pv.max == null ? '' : p.pv.max) + '">' +
+          '</span>' +
+          (hist.length ? '<span class="li-sub">Recebeu: ' + hist.join(', ') + (mais > 0 ? ' e mais ' + mais : '') + '</span>' : '') +
+          '</div>' +
+          '<div class="li-nums">' + nums + '</div>' +
+          '<button type="button" class="btn-remove" data-tirar="' + p.id + '" aria-label="Tirar ' + nome + '">' + ICON_X + '</button></li>';
       }).join('');
     }
-
     function renderConsulta() {
       var hab = habilidadeById('consulta_gratis');
       if (ESTADO.nivelCurandeiro < hab.nivel) {
@@ -225,11 +297,16 @@
     });
     elPaciente.addEventListener('change', function () { ESTADO.pacienteAtual = elPaciente.value; salvarEstado(); });
 
+    var MOTIVOS = {
+      kit: 'o kit não tem usos suficientes',
+      ramos: 'faltam ramos no estoque da Botica'
+    };
     elUsar.addEventListener('click', function () {
       var h = habAtual();
       if (!h) return;
-      var pac = pacienteAtual();
-      var r = usarHabilidade(ESTADO, h, pac ? pac.id : '');
+      var est = JSON.parse(JSON.stringify(ESTADO));
+      var pac = est.pacientes.filter(function (p) { return p.id === est.pacienteAtual; })[0] || null;
+      var r = aplicarEm(est, h, pac);
       if (!r.ok) {
         avisar({
           paciente: 'Escolha o paciente antes: ' + h.nome + ' tem limite por criatura.',
@@ -240,19 +317,42 @@
         return;
       }
       var gasto = [];
-      var kitGasto = ESTADO.kitUsos - r.kitUsos;
-      if (kitGasto) gasto.push(kitGasto + (kitGasto > 1 ? ' usos' : ' uso') + ' do kit');
+      if (r.kitGasto) gasto.push(r.kitGasto + (r.kitGasto > 1 ? ' usos' : ' uso') + ' do kit');
       if (r.ramosUsados.length) gasto.push(r.ramosUsados.map(function (c) { return '1 ' + RAMOS_MAP[c].nome; }).join(', '));
-      guardarDesfazer(h.nome + (pac && habPorCriatura(h) ? ' em ' + pac.nome : ''));
-      ESTADO.kitUsos = r.kitUsos;
-      ESTADO.estoque = r.estoque;
-      ESTADO.usos = r.usos;
-      registrarSessao(h.nome + (pac && habPorCriatura(h) ? ' em ' + pac.nome : '') + (r.cura ? ' (' + r.cura + ' PV)' : ''));
-      avisar(h.nome + (pac && habPorCriatura(h) ? ' em ' + pac.nome : '') + ': ' + (gasto.length ? 'gastou ' + gasto.join(' e ') : 'sem custo') +
-        (r.cura ? '. Cura ' + r.cura + ' PV' : '') + (r.bonusCura ? '. Bônus de cura +' + r.bonusCura : '') + '.');
+      var alvo = h.nome + (pac ? ' em ' + pac.nome : '');
+      guardarDesfazer(alvo);
+      copiarDe(est);
+      registrarSessao(alvo + (r.curaFinal ? ' (' + r.curaFinal + ' PV)' : ''));
+      avisar(alvo + ': ' + (gasto.length ? 'gastou ' + gasto.join(' e ') : 'sem custo') +
+        (r.curaFinal ? '. Cura ' + r.curaFinal + ' PV' + (r.extra ? ', com +' + r.extra + ' do Bálsamo' : '') : '') +
+        (r.bonusCura ? '. Bônus de cura +' + r.bonusCura : '') +
+        (pac && r.cura && pac.pv.atual != null ? '. ' + pac.nome + ' fica com ' + textoPv(pac) : '') + '.');
       salvarEstado();
     });
-
+    // Mesmo tratamento em todos os pacientes, na ordem da lista; pula quem já está com o PV cheio
+    elUsarTodos.addEventListener('click', function () {
+      var h = habAtual();
+      if (!h) return;
+      var est = JSON.parse(JSON.stringify(ESTADO));
+      var feitos = [], pulados = [], parou = '';
+      est.pacientes.forEach(function (pac) {
+        if (parou) return;
+        if (h.cura && pac.pv.atual != null && pac.pv.max != null && pac.pv.atual >= pac.pv.max) { pulados.push(pac.nome + ' (PV cheio)'); return; }
+        var r = aplicarEm(est, h, pac);
+        if (r.ok) { feitos.push(pac.nome + (r.curaFinal ? ' +' + r.curaFinal + ' PV' : '')); return; }
+        if (r.motivo === 'limite') pulados.push(pac.nome + ' (limite)');
+        else parou = r.motivo;
+      });
+      if (!feitos.length) {
+        avisar('Ninguém recebeu ' + h.nome + (parou ? ': ' + MOTIVOS[parou] : '') + (pulados.length ? '. Pulou ' + pulados.join(', ') : '') + '.');
+        return;
+      }
+      guardarDesfazer(h.nome + ' em ' + feitos.length + (feitos.length > 1 ? ' pacientes' : ' paciente'));
+      copiarDe(est);
+      registrarSessao(h.nome + ' em ' + feitos.join(', '));
+      avisar(h.nome + ': ' + feitos.join(', ') + '.' + (pulados.length ? ' Pulou ' + pulados.join(', ') + '.' : '') + (parou ? ' Parou porque ' + MOTIVOS[parou] + '.' : ''));
+      salvarEstado();
+    });
     elGastar.addEventListener('click', function () { guardarDesfazer('Gastou 1 uso do kit'); ESTADO.kitUsos = Math.max(0, ESTADO.kitUsos - 1); salvarEstado(); });
     elFav.addEventListener('click', function () {
       if (!atual) { avisar('Escolha um tratamento primeiro.'); return; }
@@ -278,7 +378,9 @@
     document.getElementById('e-longo').addEventListener('click', function () {
       ESTADO.usos = aplicarDescanso(ESTADO.usos, 'longo');
       ESTADO.doutorado.inspiradorUsado = false; // Treino Inspirador: 1 vez por descanso longo
-      avisar('Descanso longo: limites diários e de descanso zerados. A Consulta Grátis não volta.');
+      ESTADO.pacientes.forEach(function (p) { p.historico = []; });
+      ESTADO.doutorado.rusticoHoje = false; // Medicina Rústica: 1 kit improvisado por dia
+      avisar('Descanso longo: limites diários e de descanso zerados e histórico dos pacientes limpo. A Consulta Grátis não volta.');
       salvarEstado();
     });
 
@@ -287,7 +389,7 @@
       var nome = elNome.value.trim().slice(0, 40);
       if (!nome || ESTADO.pacientes.length >= 30) return;
       var id = 'p' + Date.now().toString(36);
-      ESTADO.pacientes.push({ id: id, nome: nome, consulta: { min: 0, max: null, tentativas: 0 } });
+      ESTADO.pacientes.push({ id: id, nome: nome, consulta: { min: 0, max: null, tentativas: 0 }, tipo: '', pv: { atual: null, max: null }, historico: [] });
       ESTADO.pacienteAtual = id;
       elNome.value = '';
       salvarEstado();
@@ -306,10 +408,25 @@
       var id = b.getAttribute('data-tirar');
       ESTADO.pacientes = ESTADO.pacientes.filter(function (p) { return p.id !== id; });
       Object.keys(ESTADO.usos).forEach(function (k) { if (k.split('|')[1] === id) delete ESTADO.usos[k]; });
+      var d = ESTADO.doutorado;
+      if (d.hemostasia === id) d.hemostasia = '';
+      if (d.ultimaPocao === id) d.ultimaPocao = '';
+      Object.keys(d.placebo).forEach(function (k) { if (k.split('|')[0] === id) delete d.placebo[k]; });
+      d.curasVitais = d.curasVitais.filter(function (c) { return c.p !== id; });
       if (ESTADO.pacienteAtual === id) ESTADO.pacienteAtual = '';
       salvarEstado();
     });
 
+    // PV digitado na lista: em branco volta a ser "não anotado"
+    elPacientes.addEventListener('change', function (ev) {
+      var campo = ev.target.getAttribute && ev.target.getAttribute('data-pv');
+      if (!campo) return;
+      var pac = ESTADO.pacientes.filter(function (p) { return p.id === ev.target.getAttribute('data-id'); })[0];
+      if (!pac) return;
+      var v = ev.target.value === '' ? null : Math.floor(parseFloat(ev.target.value));
+      pac.pv[campo] = v == null || !isFinite(v) ? null : Math.max(campo === 'max' ? 1 : 0, Math.min(9999, v));
+      salvarEstado();
+    });
     elConsulta.addEventListener('click', function (ev) {
       var b = ev.target.closest('[data-consulta]');
       var pac = pacienteAtual();

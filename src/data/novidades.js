@@ -1,7 +1,25 @@
   // "O que tem de novo". Nova versão: um objeto no topo da lista e NOVIDADES_VERSAO atualizado.
-  var NOVIDADES_VERSAO = 'v2.0';
+  var NOVIDADES_VERSAO = 'v2.1';
 
   var NOVIDADES = [
+    {
+      versao: 'v2.1',
+      titulo: 'Pacientes com PV e um Doutorado que faz coisas',
+      novo: [
+        "Enfermaria: cada paciente guarda PV atual e máximo. A cura entra no PV sozinha e o Bálsamo de Risco soma o BP quando o paciente está abaixo da metade.",
+        "Enfermaria: botão Usar em todos, que aplica o mesmo tratamento em quem está na lista, pula quem está com PV cheio ou sem usos e volta tudo com um Desfazer.",
+        "Enfermaria: cada paciente mostra os usos que ainda tem do tratamento escolhido e os 3 últimos que recebeu. O descanso longo limpa o histórico.",
+        "Doutorado com ferramentas em todos os arquétipos: tipo sanguíneo e Transfusão no Hematologista; tabela de sintomas, criação de veneno com PV e Arma Endógena no Dr. Morte; Efeito Placebo, Cura Vital e Última Poção no Farmacêutico; kit rústico, Sangria, Acupuntura, dívida e lavagem no Médico Clandestino; perícias e Manual do Exercício no Personal Trainer.",
+        "Antes do 3º nível, o Doutorado compara os cinco arquétipos em duas colunas. Clique num deles para ver o que cada característica faz.",
+        "Fundo da Enfermaria com cruzes em relevo, selos de kit, gotas de soro e ataduras sobre uma luz suave."
+      ],
+      alterado: [
+        "Onde o Guia pede dado, a página mostra qual é e você digita o resultado tirado na mesa ou no Discord. Nada é rolado pelo app.",
+        "Antes do 3º nível, o Doutorado agora é índigo, para não se confundir com o verde da Enfermaria.",
+        "No tema claro, os elementos do fundo da Enfermaria ficaram mais fortes.",
+        "Personagens salvos na v2.0 continuam abrindo sem perder nada."
+      ]
+    },
     {
       versao: 'v2.0',
       titulo: 'Cores e fundos de cada aba',

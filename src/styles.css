@@ -146,46 +146,46 @@
     }
   }
 
-  /* Doutorado: verde-garrafa enquanto o personagem não tem doutorado; com doutorado, a cor do arquétipo */
+  /* Doutorado: índigo-tinta enquanto o personagem não tem doutorado; com doutorado, a cor do arquétipo */
   :root[data-oficina="doutorado"] {
-    --bg: #e6ebe3;
-    --surface: #f3f6f0;
-    --surface-2: #e8ede4;
-    --border: #c6d1bf;
-    --border-strong: #a3b598;
-    --text: #19221a;
-    --text-dim: #485b43;
-    --accent: #2d5e2a;
-    --accent-ink: #f4faf1;
-    --ember: #4c8a3f;
-    --ember-hot: #c3e6a8;
+    --bg: #e9eaf4;
+    --surface: #f6f6fc;
+    --surface-2: #e8e9f5;
+    --border: #c6c9e2;
+    --border-strong: #9ea2c6;
+    --text: #171936;
+    --text-dim: #464a78;
+    --accent: #3a32a8;
+    --accent-ink: #f4f4fe;
+    --ember: #5b52e0;
+    --ember-hot: #c9ccf8;
   }
   :root[data-oficina="doutorado"][data-theme="dark"] {
-    --bg: #111611;
-    --surface: #192019;
-    --surface-2: #212a21;
-    --border: #303d2f;
-    --border-strong: #475a45;
-    --text: #e4ece2;
-    --text-dim: #98aa93;
-    --accent: #8fcf7e;
-    --accent-ink: #0f1a0c;
-    --ember: #5f9e4f;
-    --ember-hot: #c3e6a8;
+    --bg: #0f1021;
+    --surface: #171931;
+    --surface-2: #1f2141;
+    --border: #2f3262;
+    --border-strong: #4a4e88;
+    --text: #e6e7f8;
+    --text-dim: #9b9ecf;
+    --accent: #a9b4fc;
+    --accent-ink: #12133a;
+    --ember: #6d66f0;
+    --ember-hot: #c9d1fd;
   }
   @media (prefers-color-scheme: dark) {
     :root[data-oficina="doutorado"]:not([data-theme="light"]) {
-      --bg: #111611;
-      --surface: #192019;
-      --surface-2: #212a21;
-      --border: #303d2f;
-      --border-strong: #475a45;
-      --text: #e4ece2;
-      --text-dim: #98aa93;
-      --accent: #8fcf7e;
-      --accent-ink: #0f1a0c;
-      --ember: #5f9e4f;
-      --ember-hot: #c3e6a8;
+      --bg: #0f1021;
+      --surface: #171931;
+      --surface-2: #1f2141;
+      --border: #2f3262;
+      --border-strong: #4a4e88;
+      --text: #e6e7f8;
+      --text-dim: #9b9ecf;
+      --accent: #a9b4fc;
+      --accent-ink: #12133a;
+      --ember: #6d66f0;
+      --ember-hot: #c9d1fd;
     }
   }
 
@@ -1092,6 +1092,9 @@
     color: var(--text);
   }
   .li-nums { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+  .li-alerta { color: var(--danger); font-weight: 600; }
+  .li-pv { display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; color: var(--text-dim); font-family: var(--font-mono); font-size: var(--fs-xs); }
+  .li-pv .pv-input { width: 5.5em; min-height: 36px; padding: 4px 8px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: var(--fs-sm); }
   .li-valor { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
   .lista-item .btn-remove { height: 36px; }
   .lista-total {
@@ -2189,6 +2192,27 @@
   .d-rot { color: var(--text-dim); font-size: var(--fs-sm); }
   .d-total { margin: 0; font-size: var(--fs-sm); }
   .d-total strong { color: var(--accent); }
+  .d-mini { margin: var(--sp-2) 0 0; padding-left: 1.1em; display: grid; gap: 4px; font-size: var(--fs-sm); color: var(--text-dim); }
+  .d-mini strong { color: var(--text); }
+  /* Comparação antes do 3º nível: dois arquétipos por linha, com o que cada característica faz */
+  .d-comp { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--sp-5); }
+  .d-comp .d-carac:nth-child(2) { border-top: none; padding-top: 0; }
+  .d-comp .d-mini { list-style: none; padding-left: 0; gap: var(--sp-2); }
+  .d-comp .d-mini li { display: grid; gap: 2px; line-height: 1.45; }
+  .d-comp .d-mini strong { font-weight: 600; }
+  .d-comp { align-items: start; }
+  .d-comp summary { list-style: none; cursor: pointer; display: block; border-radius: var(--r-sm, 6px); }
+  .d-comp summary::-webkit-details-marker { display: none; }
+  .d-comp summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  .d-comp .d-carac-topo .t-name::after { content: 'ver o que faz'; margin-left: 10px; font-size: var(--fs-xs, 12px); font-weight: 500; color: var(--accent); }
+  .d-comp details[open] .d-carac-topo .t-name::after { content: 'fechar'; }
+  .d-comp details:not([open]) .d-mini { gap: 4px; }
+  .d-comp details:not([open]) .d-mini span { display: none; }
+  .d-comp details:not([open]) .d-mini strong { font-weight: 400; color: var(--text-dim); }
+  @media (max-width: 640px) { .d-comp { grid-template-columns: 1fr; } .d-comp .d-carac:nth-child(2) { border-top: 1px solid var(--border); padding-top: var(--sp-3); } }
+  .tabela tr.d-sel td { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--text); font-weight: 600; }
+  .d-arq-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; }
+  .d-item .li-info .result-actions { margin-top: var(--sp-2); }
 
   /* Tabelas do Guia (sangue, Hematologia, Anestésico) */
   .tabela { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }

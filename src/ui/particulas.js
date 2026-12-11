@@ -848,8 +848,17 @@
           ax: Math.random() * 6.28, ay: Math.random() * 6.28, fq: 0.9 + Math.random() * 0.7, amp: 0.7 + Math.random() * 0.6, vyBase: 12 + Math.random() * 14 };
       }
       if (aba === 'enfermaria') {
+        // de vez em quando, no lugar da cruz: gota de soro descendo ou atadura flutuando de lado
+        var sorte = Math.random();
+        if (sorte < 0.22) {
+          var ehSoro = sorte < 0.16, edur = 7 + Math.random() * 5;
+          var e = { t: ehSoro ? 'soro' : 'atadura', x: Math.random() * W, y: Math.random() * H, z: z, fase: Math.random() * 10, rot: ehSoro ? 0 : Math.random() * 6.28, vr: 0, vx: (Math.random() - 0.5) * 6, vy: 0, dur: edur, vida: y != null ? Math.random() * edur : 0 };
+          if (ehSoro) { e.r = (6 + Math.random() * 4) * (0.6 + 0.4 * z); e.vy = 8 + Math.random() * 8; }
+          else { e.r = (22 + Math.random() * 10) * (0.6 + 0.4 * z); e.vx = (Math.random() < 0.5 ? -1 : 1) * (6 + Math.random() * 6); e.vy = -2 + Math.random() * 4; e.vr = (Math.random() - 0.5) * 0.25; }
+          return e;
+        }
         // cruzes nascem em qualquer altura, longe umas das outras, acendem, sobem um trecho e se apagam
-        var ehHalo = Math.random() < 0.3;
+        var ehHalo = dark && Math.random() < 0.3; // no claro o halo vira mancha; a luz de fundo já faz esse papel
         var dur = 5 + Math.random() * 4;
         var nx = Math.random() * W, ny = Math.random() * H;
         for (var tent = 0; !ehHalo && tent < 12; tent++) {
@@ -859,7 +868,7 @@
         // as de trás (z menor) são menores, além de mais lentas e apagadas
         var rBase = ehHalo ? 30 + Math.random() * 38 : (13 + Math.random() * 10) * (0.55 + 0.45 * ((z - 0.55) / 0.45));
         return { t: ehHalo ? 'halo' : 'cruz_verde', x: nx, y: ny, r: rBase, vx: (Math.random() - 0.5) * 8, vy: -(12 + Math.random() * 16), rot: 0, vr: 0, fase: Math.random() * 10, z: z,
-          dur: dur, vida: y != null ? Math.random() * dur : 0 };
+          dur: dur, vida: y != null ? Math.random() * dur : 0, selo: !ehHalo && Math.random() < 0.33 };
       }
       // Doutorado sem arquétipo: gotas de reagente descendo e micro-bolhas subindo
       var ehM = Math.random() < 0.45;
@@ -875,12 +884,35 @@
       for (var i = 0; i < n; i++) parts.push(nova(Math.random() * H));
     }
 
+    function caminhoCruz(L, h) {
+      ctx.beginPath();
+      ctx.moveTo(-h, -L); ctx.lineTo(h, -L);
+      ctx.lineTo(h, -h);  ctx.lineTo(L, -h);
+      ctx.lineTo(L, h);   ctx.lineTo(h, h);
+      ctx.lineTo(h, L);   ctx.lineTo(-h, L);
+      ctx.lineTo(-h, h);  ctx.lineTo(-L, h);
+      ctx.lineTo(-L, -h); ctx.lineTo(-h, -h);
+      ctx.closePath();
+    }
+
     function draw(dt, t) {
       ctx.clearRect(0, 0, W, H);
       if (cenaArqAtiva()) { desenharCena(dt, t); return; }
       var comVento = aba === 'botica';
       if (comVento) { atualizarVento(dt, t); desenharFundoVento(dt, t); }
       var baseAlpha = dark ? 0.5 : 0.36;
+      if (aba === 'enfermaria') {
+        // luz de fundo: intensidade fixa, só a posição anda, bem devagar (uma volta leva uns 3 minutos)
+        var RL = Math.max(W, H) * 0.42;
+        for (var lk = 0; lk < 3; lk++) {
+          var lx = W * (0.5 + 0.38 * Math.sin(t * 0.035 + lk * 2.1)), ly = H * (0.5 + 0.34 * Math.cos(t * 0.028 + lk * 1.7));
+          var gl = ctx.createRadialGradient(lx, ly, 0, lx, ly, RL);
+          gl.addColorStop(0, emberCor); gl.addColorStop(1, 'transparent');
+          ctx.globalAlpha = dark ? 0.09 : 0.08; ctx.fillStyle = gl;
+          ctx.fillRect(0, 0, W, H);
+        }
+        ctx.globalAlpha = 1;
+      }
       parts.forEach(function (p, i) {
         p.x += (p.vx + Math.sin(t * 0.7 + p.fase) * (p.t === 'gota' ? 3 : 9)) * dt * p.z;
         p.y += p.vy * dt * p.z;
@@ -894,8 +926,11 @@
         ctx.strokeStyle = c;
         ctx.lineWidth = p.t === 'bolha' ? 1.8 : 1.3;
         var alpha = p.z * baseAlpha;
+        // no claro tudo fica mais forte: as de trás também aparecem, em vez de sumir no fundo
         if (p.t === 'cruz_verde') {
-          alpha = p.z * (dark ? 0.68 : 0.72) * (0.85 + 0.15 * Math.sin(t * 1.8 + p.fase));
+          alpha = (dark ? p.z * 0.68 : 0.45 + 0.5 * p.z) * (0.85 + 0.15 * Math.sin(t * 1.8 + p.fase));
+        } else if (p.t === 'soro' || p.t === 'atadura') {
+          alpha = dark ? p.z * 0.62 : 0.45 + 0.5 * p.z;
         }
         var aceso = 1;
         if (p.dur) {
@@ -986,16 +1021,56 @@
             ctx.beginPath(); ctx.arc(0, 0, L * 2.4, 0, Math.PI * 2); ctx.fill(); ctx.restore();
           }
           ctx.fillStyle = c;
-          if (claro) { ctx.shadowColor = 'rgba(10, 40, 25, 0.22)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2; }
-          ctx.beginPath();
-          ctx.moveTo(-h, -L); ctx.lineTo(h, -L);
-          ctx.lineTo(h, -h);  ctx.lineTo(L, -h);
-          ctx.lineTo(L, h);   ctx.lineTo(h, h);
-          ctx.lineTo(h, L);   ctx.lineTo(-h, L);
-          ctx.lineTo(-h, h);  ctx.lineTo(-L, h);
-          ctx.lineTo(-L, -h); ctx.lineTo(-h, -h);
-          ctx.closePath();
+          if (claro) { ctx.shadowColor = 'rgba(10, 40, 25, 0.28)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2; }
+          if (p.selo) {
+            // selo de kit: quadrado de cantos redondos em volta, como a tampa de um kit
+            var S = L * 1.62, rs = S * 0.32;
+            ctx.lineWidth = Math.max(1.2, L * 0.09); ctx.strokeStyle = c;
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(-S, -S, 2 * S, 2 * S, rs); else ctx.rect(-S, -S, 2 * S, 2 * S);
+            ctx.stroke();
+          }
+          caminhoCruz(L, h);
           ctx.fill();
+          // relevo: luz em cima, sombra embaixo e um filete claro na borda
+          ctx.shadowColor = 'transparent';
+          var gv = ctx.createLinearGradient(0, -L, 0, L);
+          gv.addColorStop(0, claro ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.42)'); gv.addColorStop(0.45, 'rgba(255,255,255,0.04)'); gv.addColorStop(1, claro ? 'rgba(0,30,10,0.28)' : 'rgba(0,0,0,0.22)');
+          ctx.fillStyle = gv; ctx.fill();
+          ctx.save(); ctx.clip();
+          ctx.lineWidth = Math.max(1, L * 0.12); ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+          ctx.translate(0, L * 0.06); caminhoCruz(L, h); ctx.translate(0, -L * 0.06);
+          ctx.stroke(); ctx.restore();
+          ctx.restore();
+        } else if (p.t === 'soro') {
+          ctx.save(); ctx.translate(p.x, p.y);
+          if (claro) { ctx.shadowColor = 'rgba(10, 40, 25, 0.22)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1.5; }
+          var R = p.r;
+          ctx.beginPath(); ctx.moveTo(0, -R * 1.5);
+          ctx.bezierCurveTo(R * 0.9, -R * 0.3, R, R * 0.95, 0, R);
+          ctx.bezierCurveTo(-R, R * 0.95, -R * 0.9, -R * 0.3, 0, -R * 1.5);
+          var gs = ctx.createLinearGradient(-R, -R, R, R);
+          gs.addColorStop(0, 'rgba(255,255,255,0.55)'); gs.addColorStop(0.35, c); gs.addColorStop(1, c);
+          ctx.fillStyle = gs; ctx.globalAlpha = alpha * (claro ? 0.95 : 0.75); ctx.fill();
+          ctx.shadowColor = 'transparent';
+          ctx.globalAlpha = alpha; ctx.lineWidth = 1; ctx.strokeStyle = c; ctx.stroke();
+          ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.ellipse(-R * 0.35, -R * 0.05, R * 0.16, R * 0.32, -0.4, 0, 6.283); ctx.fill();
+          ctx.restore();
+        } else if (p.t === 'atadura') {
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot + Math.sin(t * 0.5 + p.fase) * 0.25);
+          if (claro) { ctx.shadowColor = 'rgba(10, 40, 25, 0.22)'; ctx.shadowBlur = 5; ctx.shadowOffsetY = 2; }
+          var A = p.r, hb = A * 0.22, onda = Math.sin(t * 0.9 + p.fase) * hb * 0.6;
+          // faixa ondulada: a borda de cima e a de baixo seguem a mesma onda
+          ctx.beginPath();
+          ctx.moveTo(-A, -hb); ctx.bezierCurveTo(-A * 0.35, -hb - onda, A * 0.35, -hb + onda, A, -hb);
+          ctx.lineTo(A, hb); ctx.bezierCurveTo(A * 0.35, hb + onda, -A * 0.35, hb - onda, -A, hb); ctx.closePath();
+          ctx.globalAlpha = alpha * (claro ? 0.9 : 0.55); ctx.fillStyle = dark ? 'rgba(236,246,240,0.9)' : '#ffffff'; ctx.fill();
+          ctx.shadowColor = 'transparent';
+          ctx.globalAlpha = alpha; ctx.lineWidth = claro ? 1.4 : 1.1; ctx.strokeStyle = c; ctx.stroke();
+          ctx.setLineDash([3, 3]); ctx.lineWidth = 0.9;
+          ctx.beginPath(); ctx.moveTo(-A * 0.9, 0); ctx.bezierCurveTo(-A * 0.3, -onda * 0.5, A * 0.3, onda * 0.5, A * 0.9, 0); ctx.stroke();
+          ctx.setLineDash([]);
+          var cz = hb * 0.55; ctx.fillStyle = c; ctx.fillRect(-cz * 0.3, -cz, cz * 0.6, cz * 2); ctx.fillRect(-cz, -cz * 0.3, cz * 2, cz * 0.6);
           ctx.restore();
         } else if (p.t === 'halo') {
           var g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);

@@ -167,46 +167,46 @@
     }
   }
 
-  /* Doutorado: verde-garrafa enquanto o personagem não tem doutorado; com doutorado, a cor do arquétipo */
+  /* Doutorado: índigo-tinta enquanto o personagem não tem doutorado; com doutorado, a cor do arquétipo */
   :root[data-oficina="doutorado"] {
-    --bg: #e6ebe3;
-    --surface: #f3f6f0;
-    --surface-2: #e8ede4;
-    --border: #c6d1bf;
-    --border-strong: #a3b598;
-    --text: #19221a;
-    --text-dim: #485b43;
-    --accent: #2d5e2a;
-    --accent-ink: #f4faf1;
-    --ember: #4c8a3f;
-    --ember-hot: #c3e6a8;
+    --bg: #e9eaf4;
+    --surface: #f6f6fc;
+    --surface-2: #e8e9f5;
+    --border: #c6c9e2;
+    --border-strong: #9ea2c6;
+    --text: #171936;
+    --text-dim: #464a78;
+    --accent: #3a32a8;
+    --accent-ink: #f4f4fe;
+    --ember: #5b52e0;
+    --ember-hot: #c9ccf8;
   }
   :root[data-oficina="doutorado"][data-theme="dark"] {
-    --bg: #111611;
-    --surface: #192019;
-    --surface-2: #212a21;
-    --border: #303d2f;
-    --border-strong: #475a45;
-    --text: #e4ece2;
-    --text-dim: #98aa93;
-    --accent: #8fcf7e;
-    --accent-ink: #0f1a0c;
-    --ember: #5f9e4f;
-    --ember-hot: #c3e6a8;
+    --bg: #0f1021;
+    --surface: #171931;
+    --surface-2: #1f2141;
+    --border: #2f3262;
+    --border-strong: #4a4e88;
+    --text: #e6e7f8;
+    --text-dim: #9b9ecf;
+    --accent: #a9b4fc;
+    --accent-ink: #12133a;
+    --ember: #6d66f0;
+    --ember-hot: #c9d1fd;
   }
   @media (prefers-color-scheme: dark) {
     :root[data-oficina="doutorado"]:not([data-theme="light"]) {
-      --bg: #111611;
-      --surface: #192019;
-      --surface-2: #212a21;
-      --border: #303d2f;
-      --border-strong: #475a45;
-      --text: #e4ece2;
-      --text-dim: #98aa93;
-      --accent: #8fcf7e;
-      --accent-ink: #0f1a0c;
-      --ember: #5f9e4f;
-      --ember-hot: #c3e6a8;
+      --bg: #0f1021;
+      --surface: #171931;
+      --surface-2: #1f2141;
+      --border: #2f3262;
+      --border-strong: #4a4e88;
+      --text: #e6e7f8;
+      --text-dim: #9b9ecf;
+      --accent: #a9b4fc;
+      --accent-ink: #12133a;
+      --ember: #6d66f0;
+      --ember-hot: #c9d1fd;
     }
   }
 
@@ -1113,6 +1113,9 @@
     color: var(--text);
   }
   .li-nums { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+  .li-alerta { color: var(--danger); font-weight: 600; }
+  .li-pv { display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; color: var(--text-dim); font-family: var(--font-mono); font-size: var(--fs-xs); }
+  .li-pv .pv-input { width: 5.5em; min-height: 36px; padding: 4px 8px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: var(--fs-sm); }
   .li-valor { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
   .lista-item .btn-remove { height: 36px; }
   .lista-total {
@@ -2210,6 +2213,27 @@
   .d-rot { color: var(--text-dim); font-size: var(--fs-sm); }
   .d-total { margin: 0; font-size: var(--fs-sm); }
   .d-total strong { color: var(--accent); }
+  .d-mini { margin: var(--sp-2) 0 0; padding-left: 1.1em; display: grid; gap: 4px; font-size: var(--fs-sm); color: var(--text-dim); }
+  .d-mini strong { color: var(--text); }
+  /* Comparação antes do 3º nível: dois arquétipos por linha, com o que cada característica faz */
+  .d-comp { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--sp-5); }
+  .d-comp .d-carac:nth-child(2) { border-top: none; padding-top: 0; }
+  .d-comp .d-mini { list-style: none; padding-left: 0; gap: var(--sp-2); }
+  .d-comp .d-mini li { display: grid; gap: 2px; line-height: 1.45; }
+  .d-comp .d-mini strong { font-weight: 600; }
+  .d-comp { align-items: start; }
+  .d-comp summary { list-style: none; cursor: pointer; display: block; border-radius: var(--r-sm, 6px); }
+  .d-comp summary::-webkit-details-marker { display: none; }
+  .d-comp summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  .d-comp .d-carac-topo .t-name::after { content: 'ver o que faz'; margin-left: 10px; font-size: var(--fs-xs, 12px); font-weight: 500; color: var(--accent); }
+  .d-comp details[open] .d-carac-topo .t-name::after { content: 'fechar'; }
+  .d-comp details:not([open]) .d-mini { gap: 4px; }
+  .d-comp details:not([open]) .d-mini span { display: none; }
+  .d-comp details:not([open]) .d-mini strong { font-weight: 400; color: var(--text-dim); }
+  @media (max-width: 640px) { .d-comp { grid-template-columns: 1fr; } .d-comp .d-carac:nth-child(2) { border-top: 1px solid var(--border); padding-top: var(--sp-3); } }
+  .tabela tr.d-sel td { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--text); font-weight: 600; }
+  .d-arq-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; }
+  .d-item .li-info .result-actions { margin-top: var(--sp-2); }
 
   /* Tabelas do Guia (sangue, Hematologia, Anestésico) */
   .tabela { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
@@ -2639,7 +2663,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v2.0</span>
+          <span class="nov-btn-ver" id="novidades-ver">v2.1</span>
         </button>
         <button type="button" class="nov-btn tut-btn" id="tutorial-btn" title="Guia com prints mostrando onde fica cada função">
           <span>Guia</span>
@@ -2992,6 +3016,7 @@
       <div class="result-props" id="e-props"></div>
       <div class="result-actions">
         <button type="button" class="btn-ghost btn-strong" id="e-usar">Usar</button>
+        <button type="button" class="btn-ghost" id="e-usar-todos" hidden>Usar em todos</button>
         <button type="button" class="btn-ghost" id="e-gastar">Gastar 1 do kit</button>
         <button type="button" class="btn-ghost" id="e-repor">Kit novo</button>
         <button type="button" class="btn-ghost" id="e-link">Copiar link</button>
@@ -3873,10 +3898,61 @@
     { id: 'lavagem', nome: 'Lavagem de dinheiro', rendimentoMes: 0.10, efeito: 'O dinheiro na conta da organização rende 10% ao mês.' },
     { id: 'emprestimo', nome: 'Empréstimo', prazoMeses: 1, efeito: 'Qualquer quantia, para pagar em 1 mês; entradas na conta abatem a dívida.' }
   ];
+
+  // Patologia Pestilenta do Dr. Morte (p. 51): só interpretação; escolhe um ou rola 1d20 na mesa
+  var SINTOMAS_DR_MORTE = [
+    'Sua pele fica com uma coloração pálida e esbranquiçada.',
+    'Seus olhos ficam com uma aparência turva e amarelada.',
+    'Seu hálito tem um odor forte e desagradável de putrefação.',
+    'Suas mãos e pés ficam constantemente úmidos e frios.',
+    'Você sofre de tremores constantes em momentos calmos, que melhoram em momentos de estresse.',
+    'Você fica com dificuldade em controlar seus músculos faciais, o que causa caretas involuntárias.',
+    'Você tem dificuldade em se concentrar, especialmente em ambientes barulhentos.',
+    'Você sente coceira constante em várias partes do corpo.',
+    'Sua voz fica rouca, falhada e você constantemente tem tosses fortes.',
+    'Você tem um apetite insaciável e se alimenta de maneira voraz.',
+    'Você tem dificuldade em dormir e fica constantemente sonolento durante o dia.',
+    'Você sofre de alucinações visuais, que podem variar de manchas na visão a visões completas.',
+    'Seus cabelos costumam cair constantemente.',
+    'Você tem dificuldade em respirar profundamente, especialmente em ambientes fechados.',
+    'Você tem um problema de pele que dá uma aparência horrenda e putrefata.',
+    'Você tem o hábito de morder objetos inapropriados, como seus próprios dedos ou objetos aleatórios.',
+    'Seu corpo produz um cheiro forte e ruim que atrai insetos.',
+    'Você frequentemente esquece quem você é e imita outra pessoa pensando ser ela.',
+    'Você tem dificuldades para ouvir o que as pessoas dizem às vezes.',
+    'Você fica com dificuldade em distinguir cores e formas, especialmente em ambientes iluminados.'
+  ];
+
+  // Treinamento Intensivo (Personal Trainer, p. 55): as 18 perícias do Livro do Jogador
+  var PERICIAS = ['Acrobacia', 'Adestrar Animais', 'Arcanismo', 'Atletismo', 'Atuação', 'Enganação', 'Furtividade', 'História',
+    'Intimidação', 'Intuição', 'Investigação', 'Medicina', 'Natureza', 'Percepção', 'Persuasão', 'Prestidigitação', 'Religião', 'Sobrevivência'];
+
+  // Manual do Exercício (Personal Trainer, p. 56): 48 horas em até 7 dias, +2 num atributo (máximo 20)
+  var ATRIBUTOS = ['Força', 'Destreza', 'Constituição', 'Inteligência', 'Sabedoria', 'Carisma'];
+  var MANUAL_HORAS = 48;
+  var MANUAL_DIAS = 7;
   // "O que tem de novo". Nova versão: um objeto no topo da lista e NOVIDADES_VERSAO atualizado.
-  var NOVIDADES_VERSAO = 'v2.0';
+  var NOVIDADES_VERSAO = 'v2.1';
 
   var NOVIDADES = [
+    {
+      versao: 'v2.1',
+      titulo: 'Pacientes com PV e um Doutorado que faz coisas',
+      novo: [
+        "Enfermaria: cada paciente guarda PV atual e máximo. A cura entra no PV sozinha e o Bálsamo de Risco soma o BP quando o paciente está abaixo da metade.",
+        "Enfermaria: botão Usar em todos, que aplica o mesmo tratamento em quem está na lista, pula quem está com PV cheio ou sem usos e volta tudo com um Desfazer.",
+        "Enfermaria: cada paciente mostra os usos que ainda tem do tratamento escolhido e os 3 últimos que recebeu. O descanso longo limpa o histórico.",
+        "Doutorado com ferramentas em todos os arquétipos: tipo sanguíneo e Transfusão no Hematologista; tabela de sintomas, criação de veneno com PV e Arma Endógena no Dr. Morte; Efeito Placebo, Cura Vital e Última Poção no Farmacêutico; kit rústico, Sangria, Acupuntura, dívida e lavagem no Médico Clandestino; perícias e Manual do Exercício no Personal Trainer.",
+        "Antes do 3º nível, o Doutorado compara os cinco arquétipos em duas colunas. Clique num deles para ver o que cada característica faz.",
+        "Fundo da Enfermaria com cruzes em relevo, selos de kit, gotas de soro e ataduras sobre uma luz suave."
+      ],
+      alterado: [
+        "Onde o Guia pede dado, a página mostra qual é e você digita o resultado tirado na mesa ou no Discord. Nada é rolado pelo app.",
+        "Antes do 3º nível, o Doutorado agora é índigo, para não se confundir com o verde da Enfermaria.",
+        "No tema claro, os elementos do fundo da Enfermaria ficaram mais fortes.",
+        "Personagens salvos na v2.0 continuam abrindo sem perder nada."
+      ]
+    },
     {
       versao: 'v2.0',
       titulo: 'Cores e fundos de cada aba',
@@ -4176,7 +4252,7 @@
     origemRamos: 'comprar-ramos', // de onde vêm os ramos da receita escolhida (como na Oficina e na Cozinha)
     // Enfermaria
     kitUsos: KIT_SOCORROS_USOS,
-    pacientes: [], // [{ id, nome, consulta: { min, max, tentativas } }]
+    pacientes: [], // [{ id, nome, tipo, consulta: { min, max, tentativas }, pv: { atual, max }, historico: [{ h, cura }] }]
     pacienteAtual: '',
     usos: {}, // { 'idHabilidade|idPaciente': vezes } dentro da janela atual
     // Doutorado: só contadores que duram mais que uma rodada
@@ -4184,7 +4260,16 @@
       anestesicoDoses: 0, ultraDoses: 0, sucoDoses: 0,
       favores: 0, favorGrandesUsado: false, oCaraUsado: false,
       inspiradorUsado: false,
-      treinos: [] // [{ aluno, pericia }]
+      treinos: [], // [{ aluno, pericia, modo: 'prof' | 'esp' }]
+      hemostasia: '', // paciente protegido pela Hemostasia
+      sintoma: 0, // Patologia Pestilenta: 1 a 20, 0 = nenhum
+      pv: null, pvPresos: 0, frascos: {}, armaInvocada: false, // Dr. Morte: seus PV, os que só voltam com água e descanso, venenos por custo em PV
+      placebo: {}, // Efeito Placebo: 'paciente|receita' -> doses seguidas
+      curasVitais: [], // [{ p: paciente, v: dano que chega em 24 h }]
+      ultimaPocao: '', // paciente sob a Última Poção
+      kitRustico: 0, rusticoHoje: false, // Medicina Rústica
+      divida: 0, saldoLavagem: 0, // Fornecimento Ilícito, em PO
+      manuais: [] // [{ aluno, atributo, horas, dias }]
     }
   };
 
@@ -4243,6 +4328,12 @@
     e.artesao = raw.artesao === true;
     e.origemRamos = ORIGENS_RAMOS.indexOf(raw.origemRamos) >= 0 ? raw.origemRamos : 'comprar-ramos';
     e.kitUsos = Math.max(0, Math.min(KIT_SOCORROS_USOS, Math.floor(num(raw.kitUsos, KIT_SOCORROS_USOS))));
+    // PV em branco fica null; o resto vira inteiro entre o mínimo e 9999
+    function pvCampo(v, min) {
+      if (v == null || v === '') return null;
+      var n = Math.floor(parseFloat(v));
+      return isFinite(n) ? Math.max(min, Math.min(9999, n)) : null;
+    }
     e.pacientes = (Array.isArray(raw.pacientes) ? raw.pacientes : []).filter(function (pc) {
       return pc && typeof pc.id === 'string' && /^[a-z0-9]{1,20}$/.test(pc.id) && typeof pc.nome === 'string';
     }).slice(0, 30).map(function (pc) {
@@ -4250,11 +4341,16 @@
       return {
         id: pc.id,
         nome: pc.nome.slice(0, 40),
+        tipo: COMPATIBILIDADE_SANGUINEA.some(function (t) { return t.tipo === pc.tipo; }) ? pc.tipo : '',
         consulta: {
           min: Math.max(0, Math.floor(num(c.min, 0))),
           max: c.max == null || c.max === '' ? null : Math.max(0, Math.floor(num(c.max, 0))),
           tentativas: Math.max(0, Math.min(3, Math.floor(num(c.tentativas, 0))))
-        }
+        },
+        pv: { atual: pvCampo(pc.pv && pc.pv.atual, 0), max: pvCampo(pc.pv && pc.pv.max, 1) },
+        historico: (Array.isArray(pc.historico) ? pc.historico : []).filter(function (x) {
+          return x && habilidadeById(x.h);
+        }).slice(-20).map(function (x) { return { h: x.h, cura: Math.max(0, Math.min(9999, Math.floor(num(x.cura, 0)))) }; })
       };
     });
     e.pacienteAtual = e.pacientes.some(function (pc) { return pc.id === raw.pacienteAtual; }) ? raw.pacienteAtual : '';
@@ -4268,10 +4364,37 @@
     ['anestesicoDoses', 'ultraDoses', 'sucoDoses', 'favores'].forEach(function (k) {
       e.doutorado[k] = Math.max(0, Math.min(999, Math.floor(num(d[k], 0))));
     });
-    ['favorGrandesUsado', 'oCaraUsado', 'inspiradorUsado'].forEach(function (k) { e.doutorado[k] = d[k] === true; });
+    ['favorGrandesUsado', 'oCaraUsado', 'inspiradorUsado', 'armaInvocada', 'rusticoHoje'].forEach(function (k) { e.doutorado[k] = d[k] === true; });
     e.doutorado.treinos = (Array.isArray(d.treinos) ? d.treinos : []).filter(function (t) {
       return t && typeof t.aluno === 'string' && typeof t.pericia === 'string';
-    }).slice(0, 50).map(function (t) { return { aluno: t.aluno.slice(0, 40), pericia: t.pericia.slice(0, 40) }; });
+    }).slice(0, 50).map(function (t) { return { aluno: t.aluno.slice(0, 40), pericia: t.pericia.slice(0, 40), modo: t.modo === 'esp' ? 'esp' : 'prof' }; });
+    var ids = e.pacientes.map(function (pc) { return pc.id; });
+    e.doutorado.hemostasia = ids.indexOf(d.hemostasia) >= 0 ? d.hemostasia : '';
+    e.doutorado.ultimaPocao = ids.indexOf(d.ultimaPocao) >= 0 ? d.ultimaPocao : '';
+    e.doutorado.sintoma = Math.max(0, Math.min(SINTOMAS_DR_MORTE.length, Math.floor(num(d.sintoma, 0))));
+    e.doutorado.pv = pvCampo(d.pv, 0);
+    ['pvPresos', 'kitRustico'].forEach(function (k) { e.doutorado[k] = Math.max(0, Math.min(9999, Math.floor(num(d[k], 0)))); });
+    e.doutorado.kitRustico = Math.min(99, e.doutorado.kitRustico);
+    ['divida', 'saldoLavagem'].forEach(function (k) { e.doutorado[k] = Math.max(0, Math.min(1e7, Math.round(num(d[k], 0) * 100) / 100)); });
+    e.doutorado.frascos = {};
+    HEMATOLOGIA_TOXICA.forEach(function (l) {
+      var q = Math.floor(num(d.frascos && d.frascos[l.pv], 0));
+      if (q > 0) e.doutorado.frascos[l.pv] = Math.min(99, q);
+    });
+    e.doutorado.placebo = {};
+    Object.keys(d.placebo && typeof d.placebo === 'object' ? d.placebo : {}).forEach(function (k) {
+      var partes = k.split('|');
+      var q = Math.floor(num(d.placebo[k], 0));
+      if (ids.indexOf(partes[0]) >= 0 && receitaById(partes[1]) && q > 0) e.doutorado.placebo[k] = Math.min(2, q);
+    });
+    e.doutorado.curasVitais = (Array.isArray(d.curasVitais) ? d.curasVitais : []).filter(function (c) {
+      return c && ids.indexOf(c.p) >= 0;
+    }).slice(0, 30).map(function (c) { return { p: c.p, v: Math.max(0, Math.min(999, Math.floor(num(c.v, 0)))) }; });
+    e.doutorado.manuais = (Array.isArray(d.manuais) ? d.manuais : []).filter(function (m) {
+      return m && typeof m.aluno === 'string' && ATRIBUTOS.indexOf(m.atributo) >= 0;
+    }).slice(0, 30).map(function (m) {
+      return { aluno: m.aluno.slice(0, 40), atributo: m.atributo, horas: Math.max(0, Math.min(999, Math.floor(num(m.horas, 0)))), dias: Math.max(1, Math.min(99, Math.floor(num(m.dias, 1)))) };
+    });
     return e;
   }
   // Regras que valem para mais de uma classe. Talento Artesão: 20% de desconto
@@ -4693,6 +4816,16 @@
     return { ok: true, kitUsos: est.kitUsos - custo.kit, estoque: ramos.estoque, usos: usos, ramosUsados: ramos.cores, cura: custo.cura, bonusCura: custo.bonusCura };
   }
 
+  // Cura no PV anotado do paciente. O Bálsamo soma o BP se ele estava abaixo da metade;
+  // sem PV anotado não dá para saber, então o Bálsamo fica de fora e o PV continua em branco
+  function curarPaciente(pv, cura, balsamo) {
+    var atual = pv && pv.atual != null ? pv.atual : null, max = pv && pv.max != null ? pv.max : null;
+    var extra = balsamo && atual != null && max != null && atual < max / 2 ? balsamo : 0;
+    var total = cura ? cura + extra : 0;
+    var novo = atual == null ? null : max == null ? atual + total : Math.max(atual, Math.min(max, atual + total));
+    return { total: total, extra: extra, pv: { atual: novo, max: max } };
+  }
+
   // Descanso curto zera os limites "por descanso curto"; o longo zera também os diários
   function aplicarDescanso(usos, tipo) {
     var zera = tipo === 'longo'
@@ -4735,6 +4868,44 @@
   function danoArmaEndogena(nivel) {
     var n = nivelCurandeiro(nivel);
     return (n >= 20 ? 3 : n >= 15 ? 2 : 1) + 'd8';
+  }
+
+  // Controle Sanguíneo (Hematologista, p. 50): o número do d8 da tabela dá o tipo
+  function tipoPorDado(d8) {
+    var n = Math.floor(num(d8, 0));
+    var t = COMPATIBILIDADE_SANGUINEA.filter(function (x) { return x.dado === n; })[0];
+    return t ? t.tipo : '';
+  }
+
+  // Transfusão Sanguínea (p. 50): passa PV entre pacientes de sangue compatível.
+  // Não tira mais do que o doador tem nem passa do máximo de quem recebe
+  function transfusao(doador, receptor, qtd) {
+    if (!doador || !receptor || doador.id === receptor.id) return { ok: false, motivo: 'pacientes' };
+    if (!doador.tipo || !receptor.tipo) return { ok: false, motivo: 'tipo' };
+    if (!podeDoarSangue(doador.tipo, receptor.tipo)) return { ok: false, motivo: 'incompativel' };
+    if (doador.pv.atual == null || receptor.pv.atual == null) return { ok: false, motivo: 'pv' };
+    var espaco = receptor.pv.max == null ? Infinity : Math.max(0, receptor.pv.max - receptor.pv.atual);
+    var q = Math.min(Math.max(0, Math.floor(num(qtd, 0))), doador.pv.atual, espaco);
+    if (!q) return { ok: false, motivo: 'zero' };
+    return { ok: true, qtd: q, doador: { atual: doador.pv.atual - q, max: doador.pv.max }, receptor: { atual: receptor.pv.atual + q, max: receptor.pv.max } };
+  }
+
+  // Hematologia Tóxica (Dr. Morte, p. 51): gasta PV e 1 ramo preto ou branco (o mais barato que tiver).
+  // Cair a 0 PV assim é morte, então a conta recusa
+  function criarVeneno(pvAtual, custoPv, estoque) {
+    var pv = Math.floor(num(pvAtual, 0));
+    if (pv - custoPv < 1) return { ok: false, motivo: 'pv' };
+    var cor = ramoMaisBarato(['preto', 'branco'].filter(function (c) { return (estoque[c] || 0) > 0; }));
+    if (!cor) return { ok: false, motivo: 'ramo' };
+    var novo = Object.assign({}, estoque);
+    novo[cor]--;
+    return { ok: true, pv: pv - custoPv, estoque: novo, ramo: cor };
+  }
+
+  // Medicina Rústica (Médico Clandestino, p. 53): o kit improvisado gasta primeiro, porque dá para montar outro no dia seguinte
+  function gastarKits(kit, rustico, qtd) {
+    var r = Math.min(rustico, qtd);
+    return { kit: kit - (qtd - r), rustico: rustico - r };
   }
 
   // Ultra Energético (Farmacêutico, p. 53): exaustão 2 no fim (3 junto com Velocidade); mais de 3 no dia mata
@@ -6957,6 +7128,7 @@
     var elCuraSub = document.getElementById('e-cura-sub');
     var elProps = document.getElementById('e-props');
     var elUsar = document.getElementById('e-usar');
+    var elUsarTodos = document.getElementById('e-usar-todos');
     var elGastar = document.getElementById('e-gastar');
     var elRepor = document.getElementById('e-repor');
     document.getElementById('e-link').addEventListener('click', function () {
@@ -7000,6 +7172,51 @@
 
     function temBalsamo() {
       return ESTADO.arquetipoCurandeiro === 'medico_clandestino' && ESTADO.nivelCurandeiro >= 6;
+    }
+
+    function abaixoDaMetade(pac) {
+      return pac.pv.atual != null && pac.pv.max != null && pac.pv.atual < pac.pv.max / 2;
+    }
+
+    // Aplica o tratamento numa cópia do estado (est); quem chama copia de volta se deu certo
+    function temRustico() {
+      return ESTADO.arquetipoCurandeiro === 'medico_clandestino' && ESTADO.nivelCurandeiro >= 3;
+    }
+
+    function aplicarEm(est, h, pac) {
+      var rust = temRustico() ? est.doutorado.kitRustico : 0;
+      var r = usarHabilidade(Object.assign({}, est, { kitUsos: est.kitUsos + rust }), h, pac ? pac.id : '');
+      if (!r.ok) return r;
+      r.kitGasto = est.kitUsos + rust - r.kitUsos;
+      var g = gastarKits(est.kitUsos, rust, r.kitGasto);
+      est.kitUsos = g.kit;
+      if (rust) est.doutorado.kitRustico = g.rustico;
+      est.estoque = r.estoque;
+      est.usos = r.usos;
+      r.curaFinal = r.cura;
+      r.extra = 0;
+      if (pac) {
+        if (r.cura) {
+          var c = curarPaciente(pac.pv, r.cura, temBalsamo() ? bpCurandeiro(est.nivelCurandeiro) : 0);
+          pac.pv = c.pv;
+          r.curaFinal = c.total;
+          r.extra = c.extra;
+        }
+        pac.historico = pac.historico.concat([{ h: h.id, cura: r.curaFinal }]).slice(-20);
+      }
+      return r;
+    }
+
+    function copiarDe(est) {
+      ESTADO.kitUsos = est.kitUsos;
+      ESTADO.doutorado.kitRustico = est.doutorado.kitRustico;
+      ESTADO.estoque = est.estoque;
+      ESTADO.usos = est.usos;
+      ESTADO.pacientes = est.pacientes;
+    }
+
+    function textoPv(pac) {
+      return pac.pv.atual == null ? '' : pac.pv.atual + (pac.pv.max != null ? '/' + pac.pv.max : '') + ' PV';
     }
 
     function avisar(txt) { elAviso.textContent = txt; }
@@ -7055,13 +7272,15 @@
       elKitNum.textContent = maoFirme ? '∞' : ESTADO.kitUsos;
       elKitNota.textContent = maoFirme
         ? 'Mão Firme (p. 48): as habilidades não gastam mais usos do kit. Só precisa ter um com você.'
-        : 'de ' + KIT_SOCORROS_USOS + ' usos. O Guia não diz quantos usos o kit tem; os 10 são do Livro do Jogador.';
+        : 'de ' + KIT_SOCORROS_USOS + ' usos. O Guia não diz quantos usos o kit tem; os 10 são do Livro do Jogador.' +
+          (temRustico() && ESTADO.doutorado.kitRustico ? ' Mais ' + ESTADO.doutorado.kitRustico + ' no kit improvisado da Medicina Rústica, que gasta primeiro.' : '');
       elGastar.hidden = elRepor.hidden = maoFirme;
       elGastar.disabled = !ESTADO.kitUsos;
 
       var h = habAtual();
       var pac = pacienteAtual();
       elUsar.disabled = !h;
+      elUsarTodos.hidden = !h || ESTADO.pacientes.length < 2;
       if (!h) {
         elInfo.textContent = '';
         elCura.textContent = '—';
@@ -7072,6 +7291,7 @@
       }
       elInfo.textContent = (h.nivel > ESTADO.nivelCurandeiro ? 'Ainda bloqueado neste nível · ' : '') + h.nivel + 'º nível · ' + h.tempo + ' · p. ' + h.pagina;
       if (h.nivel > ESTADO.nivelCurandeiro) elUsar.disabled = true;
+      elUsarTodos.disabled = h.nivel > ESTADO.nivelCurandeiro;
       var custo = custoHabilidade(h, ESTADO.nivelCurandeiro);
       elCuraLabel.textContent = custo.bonusCura ? 'Bônus de cura' : 'Cura';
       elCura.textContent = custo.cura ? custo.cura + ' PV' : custo.bonusCura ? '+' + custo.bonusCura : '—';
@@ -7096,17 +7316,40 @@
         elPacientes.innerHTML = '<li class="mao-obra-note">Ninguém cadastrado ainda.</li>';
         return;
       }
+      var h = habAtual();
+      var porCriatura = h && h.limite && habPorCriatura(h);
       elPacientes.innerHTML = ESTADO.pacientes.map(function (p) {
         var on = p.id === ESTADO.pacienteAtual;
+        var nome = esc(p.nome);
+        var hist = p.historico.slice(-3).reverse().map(function (x) {
+          var hb = habilidadeById(x.h);
+          return hb.nome + (x.cura ? ' +' + x.cura : '');
+        });
+        var mais = p.historico.length - hist.length;
+        var nums = '';
+        if (porCriatura) {
+          var restam = usosRestantes(h, ESTADO.usos, p.id);
+          nums += '<span class="li-valor">' + restam + '</span><span class="li-sub">' + (restam === 1 ? 'resta' : 'restam') + '</span>';
+        }
+        if (abaixoDaMetade(p)) nums += '<span class="li-sub li-alerta">abaixo da metade</span>';
         return '<li class="lista-item">' +
-          '<button type="button" class="li-check' + (on ? ' checked' : '') + '" data-pac="' + p.id + '" aria-pressed="' + on + '" aria-label="Tratar ' + esc(p.nome) + '">' + (on ? ICON_CHECK : '') + '</button>' +
-          '<div class="li-info"><span class="li-nome">' + esc(p.nome) + '</span>' +
-          '<span class="li-sub">' + (on ? 'Recebendo o tratamento' : 'Toque no círculo para tratar') + '</span></div>' +
-          '<div class="li-nums"></div>' +
-          '<button type="button" class="btn-remove" data-tirar="' + p.id + '" aria-label="Tirar ' + esc(p.nome) + '">' + ICON_X + '</button></li>';
+          '<button type="button" class="li-check' + (on ? ' checked' : '') + '" data-pac="' + p.id + '" aria-pressed="' + on + '" aria-label="Tratar ' + nome + '">' + (on ? ICON_CHECK : '') + '</button>' +
+          '<div class="li-info"><span class="li-nome">' + nome + '</span>' +
+          '<span class="li-sub">' + (on ? 'Recebendo o tratamento' : 'Toque no círculo para tratar') + '</span>' +
+          '<span class="li-pv">' +
+            '<span aria-hidden="true">PV</span>' +
+            '<label class="sr-only" for="pv-a-' + p.id + '">PV atual de ' + nome + '</label>' +
+            '<input type="number" class="pv-input" id="pv-a-' + p.id + '" data-pv="atual" data-id="' + p.id + '" min="0" max="9999" step="1" inputmode="numeric" placeholder="PV" value="' + (p.pv.atual == null ? '' : p.pv.atual) + '">' +
+            '<span aria-hidden="true">/</span>' +
+            '<label class="sr-only" for="pv-m-' + p.id + '">PV máximo de ' + nome + '</label>' +
+            '<input type="number" class="pv-input" id="pv-m-' + p.id + '" data-pv="max" data-id="' + p.id + '" min="1" max="9999" step="1" inputmode="numeric" placeholder="máx" value="' + (p.pv.max == null ? '' : p.pv.max) + '">' +
+          '</span>' +
+          (hist.length ? '<span class="li-sub">Recebeu: ' + hist.join(', ') + (mais > 0 ? ' e mais ' + mais : '') + '</span>' : '') +
+          '</div>' +
+          '<div class="li-nums">' + nums + '</div>' +
+          '<button type="button" class="btn-remove" data-tirar="' + p.id + '" aria-label="Tirar ' + nome + '">' + ICON_X + '</button></li>';
       }).join('');
     }
-
     function renderConsulta() {
       var hab = habilidadeById('consulta_gratis');
       if (ESTADO.nivelCurandeiro < hab.nivel) {
@@ -7168,11 +7411,16 @@
     });
     elPaciente.addEventListener('change', function () { ESTADO.pacienteAtual = elPaciente.value; salvarEstado(); });
 
+    var MOTIVOS = {
+      kit: 'o kit não tem usos suficientes',
+      ramos: 'faltam ramos no estoque da Botica'
+    };
     elUsar.addEventListener('click', function () {
       var h = habAtual();
       if (!h) return;
-      var pac = pacienteAtual();
-      var r = usarHabilidade(ESTADO, h, pac ? pac.id : '');
+      var est = JSON.parse(JSON.stringify(ESTADO));
+      var pac = est.pacientes.filter(function (p) { return p.id === est.pacienteAtual; })[0] || null;
+      var r = aplicarEm(est, h, pac);
       if (!r.ok) {
         avisar({
           paciente: 'Escolha o paciente antes: ' + h.nome + ' tem limite por criatura.',
@@ -7183,19 +7431,42 @@
         return;
       }
       var gasto = [];
-      var kitGasto = ESTADO.kitUsos - r.kitUsos;
-      if (kitGasto) gasto.push(kitGasto + (kitGasto > 1 ? ' usos' : ' uso') + ' do kit');
+      if (r.kitGasto) gasto.push(r.kitGasto + (r.kitGasto > 1 ? ' usos' : ' uso') + ' do kit');
       if (r.ramosUsados.length) gasto.push(r.ramosUsados.map(function (c) { return '1 ' + RAMOS_MAP[c].nome; }).join(', '));
-      guardarDesfazer(h.nome + (pac && habPorCriatura(h) ? ' em ' + pac.nome : ''));
-      ESTADO.kitUsos = r.kitUsos;
-      ESTADO.estoque = r.estoque;
-      ESTADO.usos = r.usos;
-      registrarSessao(h.nome + (pac && habPorCriatura(h) ? ' em ' + pac.nome : '') + (r.cura ? ' (' + r.cura + ' PV)' : ''));
-      avisar(h.nome + (pac && habPorCriatura(h) ? ' em ' + pac.nome : '') + ': ' + (gasto.length ? 'gastou ' + gasto.join(' e ') : 'sem custo') +
-        (r.cura ? '. Cura ' + r.cura + ' PV' : '') + (r.bonusCura ? '. Bônus de cura +' + r.bonusCura : '') + '.');
+      var alvo = h.nome + (pac ? ' em ' + pac.nome : '');
+      guardarDesfazer(alvo);
+      copiarDe(est);
+      registrarSessao(alvo + (r.curaFinal ? ' (' + r.curaFinal + ' PV)' : ''));
+      avisar(alvo + ': ' + (gasto.length ? 'gastou ' + gasto.join(' e ') : 'sem custo') +
+        (r.curaFinal ? '. Cura ' + r.curaFinal + ' PV' + (r.extra ? ', com +' + r.extra + ' do Bálsamo' : '') : '') +
+        (r.bonusCura ? '. Bônus de cura +' + r.bonusCura : '') +
+        (pac && r.cura && pac.pv.atual != null ? '. ' + pac.nome + ' fica com ' + textoPv(pac) : '') + '.');
       salvarEstado();
     });
-
+    // Mesmo tratamento em todos os pacientes, na ordem da lista; pula quem já está com o PV cheio
+    elUsarTodos.addEventListener('click', function () {
+      var h = habAtual();
+      if (!h) return;
+      var est = JSON.parse(JSON.stringify(ESTADO));
+      var feitos = [], pulados = [], parou = '';
+      est.pacientes.forEach(function (pac) {
+        if (parou) return;
+        if (h.cura && pac.pv.atual != null && pac.pv.max != null && pac.pv.atual >= pac.pv.max) { pulados.push(pac.nome + ' (PV cheio)'); return; }
+        var r = aplicarEm(est, h, pac);
+        if (r.ok) { feitos.push(pac.nome + (r.curaFinal ? ' +' + r.curaFinal + ' PV' : '')); return; }
+        if (r.motivo === 'limite') pulados.push(pac.nome + ' (limite)');
+        else parou = r.motivo;
+      });
+      if (!feitos.length) {
+        avisar('Ninguém recebeu ' + h.nome + (parou ? ': ' + MOTIVOS[parou] : '') + (pulados.length ? '. Pulou ' + pulados.join(', ') : '') + '.');
+        return;
+      }
+      guardarDesfazer(h.nome + ' em ' + feitos.length + (feitos.length > 1 ? ' pacientes' : ' paciente'));
+      copiarDe(est);
+      registrarSessao(h.nome + ' em ' + feitos.join(', '));
+      avisar(h.nome + ': ' + feitos.join(', ') + '.' + (pulados.length ? ' Pulou ' + pulados.join(', ') + '.' : '') + (parou ? ' Parou porque ' + MOTIVOS[parou] + '.' : ''));
+      salvarEstado();
+    });
     elGastar.addEventListener('click', function () { guardarDesfazer('Gastou 1 uso do kit'); ESTADO.kitUsos = Math.max(0, ESTADO.kitUsos - 1); salvarEstado(); });
     elFav.addEventListener('click', function () {
       if (!atual) { avisar('Escolha um tratamento primeiro.'); return; }
@@ -7221,7 +7492,9 @@
     document.getElementById('e-longo').addEventListener('click', function () {
       ESTADO.usos = aplicarDescanso(ESTADO.usos, 'longo');
       ESTADO.doutorado.inspiradorUsado = false; // Treino Inspirador: 1 vez por descanso longo
-      avisar('Descanso longo: limites diários e de descanso zerados. A Consulta Grátis não volta.');
+      ESTADO.pacientes.forEach(function (p) { p.historico = []; });
+      ESTADO.doutorado.rusticoHoje = false; // Medicina Rústica: 1 kit improvisado por dia
+      avisar('Descanso longo: limites diários e de descanso zerados e histórico dos pacientes limpo. A Consulta Grátis não volta.');
       salvarEstado();
     });
 
@@ -7230,7 +7503,7 @@
       var nome = elNome.value.trim().slice(0, 40);
       if (!nome || ESTADO.pacientes.length >= 30) return;
       var id = 'p' + Date.now().toString(36);
-      ESTADO.pacientes.push({ id: id, nome: nome, consulta: { min: 0, max: null, tentativas: 0 } });
+      ESTADO.pacientes.push({ id: id, nome: nome, consulta: { min: 0, max: null, tentativas: 0 }, tipo: '', pv: { atual: null, max: null }, historico: [] });
       ESTADO.pacienteAtual = id;
       elNome.value = '';
       salvarEstado();
@@ -7249,10 +7522,25 @@
       var id = b.getAttribute('data-tirar');
       ESTADO.pacientes = ESTADO.pacientes.filter(function (p) { return p.id !== id; });
       Object.keys(ESTADO.usos).forEach(function (k) { if (k.split('|')[1] === id) delete ESTADO.usos[k]; });
+      var d = ESTADO.doutorado;
+      if (d.hemostasia === id) d.hemostasia = '';
+      if (d.ultimaPocao === id) d.ultimaPocao = '';
+      Object.keys(d.placebo).forEach(function (k) { if (k.split('|')[0] === id) delete d.placebo[k]; });
+      d.curasVitais = d.curasVitais.filter(function (c) { return c.p !== id; });
       if (ESTADO.pacienteAtual === id) ESTADO.pacienteAtual = '';
       salvarEstado();
     });
 
+    // PV digitado na lista: em branco volta a ser "não anotado"
+    elPacientes.addEventListener('change', function (ev) {
+      var campo = ev.target.getAttribute && ev.target.getAttribute('data-pv');
+      if (!campo) return;
+      var pac = ESTADO.pacientes.filter(function (p) { return p.id === ev.target.getAttribute('data-id'); })[0];
+      if (!pac) return;
+      var v = ev.target.value === '' ? null : Math.floor(parseFloat(ev.target.value));
+      pac.pv[campo] = v == null || !isFinite(v) ? null : Math.max(campo === 'max' ? 1 : 0, Math.min(9999, v));
+      salvarEstado();
+    });
     elConsulta.addEventListener('click', function (ev) {
       var b = ev.target.closest('[data-consulta]');
       var pac = pacienteAtual();
@@ -7293,14 +7581,21 @@
     render();
   })();
   // Aba Doutorado: características do arquétipo até o nível e as ferramentas de cada um.
-  // Contadores que duram (doses, favores, treinos) ficam em ESTADO.doutorado; o resto só vale na rodada.
+  // O que dura (doses, favores, treinos, frascos, dívida) fica em ESTADO.doutorado; o resto só vale na rodada.
+  // Nenhum botão rola dados: a mesa rola e a pessoa digita o resultado.
   (function () {
     var elPainel = document.getElementById('d-painel');
     var elSub = document.getElementById('d-sub');
     var elLado = document.getElementById('d-lado');
     var elGavetas = document.getElementById('d-gavetas');
+    var compAbertos = {};
     var TIPOS = COMPATIBILIDADE_SANGUINEA.map(function (t) { return t.tipo; });
-    var tmp = { doador: 'O-', receptor: 'A+', hemo: 0, pv: '', curaVital: '', comVelocidade: false, entrega: '', guardas: '', guardaDias: '', escDias: '', saldo: '' };
+    // Valores da rodada (não são salvos). Os campos de paciente começam no paciente escolhido na Enfermaria
+    var tmp = { hemo: 0, comVelocidade: false, entrega: '', guardas: '', guardaDias: '', escDias: '', emprestimo: '',
+      doador: '', receptor: '', trQtd: '', placPac: '', placItem: '', cvPac: '', cvDados: '3', cvRes: '', upPac: '',
+      rustD10: '', sgPac: '', sgVeneno: '', sgD6: '', acPac: '', acD6: '' };
+    // Cor de cada arquétipo na comparação antes do 3º nível (as mesmas das abas)
+    var COR_ARQ = { hematologista: '#c8243f', dr_morte: '#5f8f12', farmaceutico: '#0b8aa8', medico_clandestino: '#b9792a', personal_trainer: '#e2581c' };
 
     var ultimoAviso = '';
 
@@ -7322,22 +7617,76 @@
     }
 
     function opcoesTipos(atual) {
-      return TIPOS.map(function (t) { return '<option' + (t === atual ? ' selected' : '') + '>' + t + '</option>'; }).join('');
+      return '<option value="">Não sei</option>' + TIPOS.map(function (t) { return '<option' + (t === atual ? ' selected' : '') + '>' + t + '</option>'; }).join('');
+    }
+
+    function pacPor(id) { return ESTADO.pacientes.filter(function (p) { return p.id === id; })[0] || null; }
+    function pacTmp(chave) { return pacPor(tmp[chave]) || pacPor(ESTADO.pacienteAtual); }
+
+    // Select de paciente que guarda a escolha em tmp[chave]
+    function campoPac(chave, rotulo) {
+      var atual = pacTmp(chave);
+      return '<div class="field-group"><label for="d-' + chave + '">' + rotulo + '</label><select id="d-' + chave + '" data-tmp="' + chave + '">' +
+        '<option value="">Escolha</option>' + ESTADO.pacientes.map(function (p) {
+          return '<option value="' + p.id + '"' + (atual && atual.id === p.id ? ' selected' : '') + '>' + esc(p.nome) + (p.pv.atual != null ? ' (' + textoPv(p) + ')' : '') + '</option>';
+        }).join('') + '</select></div>';
+    }
+
+    // O dado é rolado na mesa: o campo só recebe o resultado
+    function campoDado(chave, rotulo, min, max) {
+      return campoNum(chave, rotulo, tmp[chave], ' min="' + min + '" max="' + max + '" placeholder="' + min + ' a ' + max + '"');
+    }
+
+    var SEM_PACIENTES = '<p class="mao-obra-note">Cadastre os pacientes na aba Enfermaria para usar esta ferramenta.</p>';
+
+    function textoPv(p) { return p.pv.atual == null ? 'PV não anotado' : p.pv.atual + (p.pv.max != null ? '/' + p.pv.max : '') + ' PV'; }
+
+    // Muda o PV anotado sem passar do máximo nem cair abaixo de 0
+    function mudarPv(p, delta) {
+      var v = Math.max(0, p.pv.atual + delta);
+      p.pv.atual = p.pv.max != null ? Math.min(p.pv.max, v) : v;
+    }
+
+    function listaAlunos() {
+      return '<datalist id="d-alunos">' + ESTADO.pacientes.map(function (p) { return '<option value="' + esc(p.nome) + '">'; }).join('') + '</datalist>';
     }
 
     var FERRAMENTAS = {
       hematologista: function (n) {
         var out = [];
+        var d = D();
+        out.push(bloco('Controle Sanguíneo', 50,
+          '<p class="mao-obra-note">Moldar Sangue identifica o tipo. Se a mesa sorteia, role 1d8 e digite o número: ele vira o tipo da tabela.</p>' +
+          (ESTADO.pacientes.length ? '<table class="tabela d-tabela"><thead><tr><th>Paciente</th><th>Tipo</th><th>d8</th></tr></thead><tbody>' +
+            ESTADO.pacientes.map(function (p) {
+              return '<tr><td>' + esc(p.nome) + '</td><td><label class="sr-only" for="d-tipo-' + p.id + '">Tipo sanguíneo de ' + esc(p.nome) + '</label>' +
+                '<select id="d-tipo-' + p.id + '" data-tipo="' + p.id + '">' + opcoesTipos(p.tipo) + '</select></td>' +
+                '<td><label class="sr-only" for="d-d8-' + p.id + '">Resultado do d8 de ' + esc(p.nome) + '</label>' +
+                '<input type="number" class="pv-input" id="d-d8-' + p.id + '" data-d8="' + p.id + '" min="1" max="8" step="1" inputmode="numeric" placeholder="1 a 8"></td></tr>';
+            }).join('') + '</tbody></table>' : SEM_PACIENTES)));
         if (n >= 6) {
-          var pode = podeDoarSangue(tmp.doador, tmp.receptor);
+          var doa = pacTmp('doador'), rec = pacPor(tmp.receptor);
+          var compat = doa && rec && doa !== rec && doa.tipo && rec.tipo ? podeDoarSangue(doa.tipo, rec.tipo) : null;
           out.push(bloco('Transfusão Sanguínea', 50,
-            '<div class="d-linha"><div class="field-group"><label for="d-doador">Quem doa</label><select id="d-doador" data-tmp="doador">' + opcoesTipos(tmp.doador) + '</select></div>' +
-            '<div class="field-group"><label for="d-receptor">Quem recebe</label><select id="d-receptor" data-tmp="receptor">' + opcoesTipos(tmp.receptor) + '</select></div></div>' +
-            '<p class="d-total"><strong>' + (pode ? 'Compatível' : 'Não compatível') + '</strong>: ' + tmp.doador + (pode ? ' pode' : ' não pode') + ' doar para ' + tmp.receptor + '.</p>' +
+            (ESTADO.pacientes.length < 2 ? '<p class="mao-obra-note">A transfusão precisa de dois pacientes na aba Enfermaria.</p>' :
+              '<div class="d-linha">' + campoPac('doador', 'Quem doa') + campoPac('receptor', 'Quem recebe') + campoNum('trQtd', 'PV a passar', tmp.trQtd) + '</div>' +
+              (compat == null ? '<p class="mao-obra-note">Escolha duas criaturas diferentes e anote o tipo de cada uma no Controle Sanguíneo.</p>'
+                : '<p class="d-total"><strong>' + (compat ? 'Compatível' : 'Não compatível') + '</strong>: ' + doa.tipo + (compat ? ' pode' : ' não pode') + ' doar para ' + rec.tipo + '.</p>') +
+              '<div class="result-actions"><button type="button" class="btn-ghost btn-strong" data-acao="transfusao"' + (compat ? '' : ' disabled') + '>Transferir PV</button></div>') +
+            '<p class="mao-obra-note">Durante um descanso curto, entre até 5 criaturas, você incluído.</p>' +
             '<table class="tabela d-tabela"><thead><tr><th>d8</th><th>Tipo</th><th>Doa para</th><th>Recebe de</th></tr></thead><tbody>' +
             COMPATIBILIDADE_SANGUINEA.map(function (t) {
               return '<tr><td>' + t.dado + '</td><td>' + t.tipo + '</td><td>' + (t.doaPara.length === 8 ? 'Todos' : t.doaPara.join(', ')) + '</td><td>' + (t.recebeDe.length === 8 ? 'Todos' : t.recebeDe.join(', ')) + '</td></tr>';
             }).join('') + '</tbody></table>'));
+        }
+        if (n >= 11) {
+          var alvo = pacPor(d.hemostasia);
+          out.push(bloco('Hemostasia', 50,
+            (ESTADO.pacientes.length ? '<div class="field-group"><label for="d-hemostasia">Quem está sob a Hemostasia</label><select id="d-hemostasia" data-dsel="hemostasia"><option value="">Ninguém</option>' +
+              ESTADO.pacientes.map(function (p) { return '<option value="' + p.id + '"' + (p.id === d.hemostasia ? ' selected' : '') + '>' + esc(p.nome) + '</option>'; }).join('') + '</select></div>' : SEM_PACIENTES) +
+            (alvo ? '<p class="d-total"><strong>' + esc(alvo.nome) + '</strong> resiste a cortante, perfurante e concussão e é estabilizado se cair a 0 PV.</p>' +
+              '<div class="result-actions"><button type="button" class="btn-ghost" data-acao="hemostasia-fim">Encerrar</button></div>' : '') +
+            '<p class="mao-obra-note">Dura até o fim do seu próximo turno; manter gasta sua ação a cada turno. Uma criatura por vez.</p>'));
         }
         if (n >= 18) {
           out.push(bloco('Hemorragia', 51,
@@ -7352,104 +7701,201 @@
 
       dr_morte: function (n) {
         var out = [];
+        var d = D();
+        out.push(bloco('Patologia Pestilenta', 51,
+          '<p class="d-total">' + (d.sintoma ? 'Seu sintoma: <strong>' + SINTOMAS_DR_MORTE[d.sintoma - 1] + '</strong>' : 'Nenhum sintoma escolhido.') + '</p>' +
+          '<div class="d-linha"><div class="field-group"><label for="d-sintoma">Número da tabela (escolha ou role 1d20)</label><input type="number" id="d-sintoma" data-sintoma="1" min="1" max="20" step="1" inputmode="numeric" value="' + (d.sintoma || '') + '" placeholder="1 a 20"></div></div>' +
+          '<table class="tabela d-tabela"><thead><tr><th>Nº</th><th>Sintoma</th></tr></thead><tbody>' +
+          SINTOMAS_DR_MORTE.map(function (t, i) {
+            return '<tr' + (d.sintoma === i + 1 ? ' class="d-sel"' : '') + '><td>' + (i + 1) + '</td><td>' + t + '</td></tr>';
+          }).join('') + '</tbody></table>' +
+          '<p class="mao-obra-note">Só para interpretação: nenhum sintoma dá desvantagem. Você é imune a doenças e venenos e tem desvantagem em Força (Atletismo).</p>'));
         if (n >= 6) {
-          var linhas = venenosHematologia(tmp.pv);
+          var kitOk = ESTADO.nivelCurandeiro >= MAO_FIRME_NIVEL || ESTADO.kitUsos > 0;
           out.push(bloco('Hematologia Tóxica', 51,
-            '<div class="d-linha">' + campoNum('pv', 'Seus PV atuais', tmp.pv) + '</div>' +
-            '<table class="tabela d-tabela"><thead><tr><th>PV</th><th>CD</th><th>Dano</th><th>Preparo</th><th></th></tr></thead><tbody>' +
-            linhas.map(function (l) {
-              return '<tr' + (tmp.pv !== '' && !l.possivel ? ' class="falta"' : '') + '><td>' + l.pv + '</td><td>' + l.cd + '</td><td>' + l.dano + '</td><td>' + l.tempo + '</td><td>' +
-                (tmp.pv === '' ? '' : l.possivel ? 'dá' : 'mata') + '</td></tr>';
+            '<div class="d-linha"><div class="field-group"><label for="d-dpv">Seus PV atuais</label><input type="number" id="d-dpv" data-dpv="1" min="0" max="9999" step="1" inputmode="numeric" value="' + (d.pv == null ? '' : d.pv) + '"></div></div>' +
+            (d.pvPresos ? '<p class="d-total"><strong>' + d.pvPresos + ' PV</strong> presos: só voltam com 3 litros de água e um descanso curto.</p>' +
+              '<div class="result-actions"><button type="button" class="btn-ghost" data-acao="agua">Bebi a água e descansei</button></div>' : '') +
+            '<table class="tabela d-tabela"><thead><tr><th>PV</th><th>CD</th><th>Dano</th><th>Preparo</th><th>Frascos</th><th></th></tr></thead><tbody>' +
+            HEMATOLOGIA_TOXICA.map(function (l) {
+              var mata = d.pv != null && d.pv - l.pv < 1;
+              var q = d.frascos[l.pv] || 0;
+              return '<tr' + (mata ? ' class="falta"' : '') + '><td>' + l.pv + '</td><td>' + l.cd + '</td><td>' + l.dano + '</td><td>' + l.tempo + '</td><td>' + q +
+                (q ? ' <button type="button" class="btn-reset" data-usar-frasco="' + l.pv + '">usar 1</button>' : '') + '</td>' +
+                '<td><button type="button" class="btn-ghost" data-veneno="' + l.pv + '"' + (d.pv == null || mata ? ' disabled' : '') + '>Criar</button></td></tr>';
             }).join('') + '</tbody></table>' +
-            '<p class="mao-obra-note">Mais 1 ramo preto ou branco por frasco. Antitoxina: 5 PV e 1 uso do kit. Esses PV só voltam com 3 litros de água e um descanso curto.</p>'));
+            '<p class="mao-obra-note">' + (d.pv == null ? 'Anote seus PV para criar. ' : '') + 'Cada frasco gasta também 1 ramo preto ou branco do estoque da Botica e usa o Kit de Venenos. O veneno dura 1 minuto na arma.</p>' +
+            '<div class="result-actions"><button type="button" class="btn-ghost" data-acao="antitoxina"' + (d.pv != null && d.pv > 5 && kitOk ? '' : ' disabled') + '>Antitoxina (5 PV e 1 uso do kit)</button></div>'));
         }
         if (n >= 11) {
           out.push(bloco('Arma Endógena', 52,
-            '<p class="d-total">Cada acerto: <strong>+' + danoArmaEndogena(n) + ' de veneno</strong>, que ignora resistência e imunidade.</p>' +
-            '<p class="mao-obra-note">Invocar custa 5 PV; recolher é ação bônus.' + (n >= 18 ? ' Contágio Viral: recupera PV igual à metade do dano de veneno causado.' : '') + '</p>'));
+            '<p class="d-total">' + (d.armaInvocada ? '<strong>Arma invocada.</strong> ' : '') + 'Cada acerto: <strong>+' + danoArmaEndogena(n) + ' de veneno</strong>, que ignora resistência e imunidade.</p>' +
+            '<div class="result-actions">' + (d.armaInvocada
+              ? '<button type="button" class="btn-ghost" data-acao="arma-recolher">Recolher (ação bônus)</button>'
+              : '<button type="button" class="btn-ghost btn-strong" data-acao="arma-invocar"' + (d.pv != null && d.pv > 5 ? '' : ' disabled') + '>Invocar (−5 PV)</button>') + '</div>' +
+            '<p class="mao-obra-note">' + (d.pv == null ? 'Anote seus PV na Hematologia Tóxica para descontar os 5 PV. ' : '') + (n >= 18 ? 'Contágio Viral: a arma pode ser marcial e você recupera PV igual à metade do dano de veneno causado.' : 'Arma leve feita do próprio corpo.') + '</p>'));
         }
         return out;
       },
 
       farmaceutico: function (n) {
         var out = [];
+        var d = D();
+        var itens = receitasDisponiveis(ESTADO.nivelCurandeiro, ESTADO.arquetipoCurandeiro);
+        var pp = pacTmp('placPac');
+        var item = receitaById(tmp.placItem) || itens[0];
+        var doses = pp && item ? d.placebo[pp.id + '|' + item.id] || 0 : 0;
+        var ativos = Object.keys(d.placebo);
+        out.push(bloco('Efeito Placebo', 52,
+          (ESTADO.pacientes.length ?
+            '<div class="d-linha">' + campoPac('placPac', 'Quem toma') +
+            '<div class="field-group"><label for="d-placItem">Item herbáceo</label><select id="d-placItem" data-tmp="placItem">' +
+              itens.map(function (r) { return '<option value="' + r.id + '"' + (item && r.id === item.id ? ' selected' : '') + '>' + r.nome + '</option>'; }).join('') + '</select></div></div>' +
+            '<p class="d-total">' + (doses >= 2 ? '<strong>A próxima dose pode ser placebo</strong>: uma receita falsa com o mesmo efeito.' : 'Doses seguidas: <strong>' + doses + ' de 2</strong>.') + '</p>' +
+            '<div class="result-actions"><button type="button" class="btn-ghost btn-strong" data-acao="placebo-dose"' + (pp && doses < 2 ? '' : ' disabled') + '>Tomou 1 dose</button>' +
+            '<button type="button" class="btn-ghost" data-acao="placebo-falso"' + (doses >= 2 ? '' : ' disabled') + '>Dei o placebo</button></div>' +
+            (ativos.length ? '<ul class="d-mini">' + ativos.map(function (k) {
+              var pt = k.split('|'), pa = pacPor(pt[0]), r = receitaById(pt[1]);
+              return '<li>' + esc(pa.nome) + ' · ' + r.nome + ': ' + (d.placebo[k] >= 2 ? 'a próxima pode ser placebo' : d.placebo[k] + ' de 2') + '</li>';
+            }).join('') + '</ul>' : '')
+            : SEM_PACIENTES) +
+          '<p class="mao-obra-note">Depois do placebo, a criatura precisa tomar 2 doses de verdade de novo.</p>'));
         if (n >= 6) {
-          var doses = D().anestesicoDoses;
+          var dz = d.anestesicoDoses;
           out.push(bloco('Anestésico da Resistência Inabalável', 52,
             contador('anestesicoDoses', 'doses seguidas', 'Passou o efeito') +
-            (doses ? '<p class="d-total">Quando o efeito acabar: <strong>vulnerabilidade por ' + vulnerabilidadeAnestesico(doses) + ' minutos</strong>.</p>' : '') +
+            (dz ? '<p class="d-total">Quando o efeito acabar: <strong>vulnerabilidade por ' + vulnerabilidadeAnestesico(dz) + ' minutos</strong>.</p>' : '') +
             '<table class="tabela d-tabela"><tbody>' + Object.keys(ANESTESICO_RAMOS).map(function (c) {
               return '<tr><td><span class="ramo-pill"><span class="ramo-dot ramo-' + c + '"></span>' + RAMOS_MAP[c].nome + '</span></td><td>' + ANESTESICO_RAMOS[c].join(', ') + '</td></tr>';
             }).join('') + '</tbody></table>'));
         }
         if (n >= 11) {
+          var nd = +tmp.cvDados;
           out.push(bloco('Cura Vital Ultrapoderosa', 53,
-            '<p>Escolha entre 3d8, 5d8, 7d8 ou 9d8.</p><div class="d-linha">' + campoNum('curaVital', 'Quanto curou', tmp.curaVital) + '</div>' +
-            (tmp.curaVital !== '' ? '<p class="d-total">Daqui a 24 horas: <strong>' + Math.max(0, Math.floor(num(tmp.curaVital, 0))) + ' de dano</strong>, sem resistência.</p>' : '')));
+            (ESTADO.pacientes.length ?
+              '<div class="d-linha">' + campoPac('cvPac', 'Quem bebe') +
+              '<div class="field-group"><label for="d-cvDados">Dados</label><select id="d-cvDados" data-tmp="cvDados">' + [3, 5, 7, 9].map(function (q) {
+                return '<option value="' + q + '"' + (q === nd ? ' selected' : '') + '>' + q + 'd8</option>';
+              }).join('') + '</select></div>' + campoDado('cvRes', 'Total dos dados', nd, nd * 8) + '</div>' +
+              '<div class="result-actions"><button type="button" class="btn-ghost btn-strong" data-acao="cura-vital">Aplicar a cura</button></div>' : SEM_PACIENTES) +
+            (d.curasVitais.length ? '<ul class="d-mini">' + d.curasVitais.map(function (c, i) {
+              return '<li>' + esc(pacPor(c.p).nome) + ': <strong>' + c.v + ' de dano</strong> quando completar 24 horas <button type="button" class="btn-reset" data-cv="' + i + '">passaram 24 h</button></li>';
+            }).join('') + '</ul>' : '') +
+            '<p class="mao-obra-note">Depois de 24 horas, quem bebeu sofre de dano o que curou, sem resistência nem imunidade.</p>'));
         }
         if (n >= 15) {
-          var r = riscoUltra(D().ultraDoses, tmp.comVelocidade);
+          var r = riscoUltra(d.ultraDoses, tmp.comVelocidade);
           out.push(bloco('Ultra Energético Incrível', 53,
             contador('ultraDoses', 'doses hoje', 'Novo dia') +
             '<label class="check"><input type="checkbox" data-tmp="comVelocidade"' + (tmp.comVelocidade ? ' checked' : '') + '> Junto com Velocidade (magia ou poção)</label>' +
             (r.morte ? '<p class="aviso"><strong>Mais de 3 no mesmo dia: morte certa.</strong></p>'
               : r.exaustao ? '<p class="d-total">No fim dos 5 minutos: <strong>exaustão ' + r.exaustao + '</strong>.' + (r.ultimaSegura ? ' Esta foi a última dose segura do dia.' : '') + '</p>' : '')));
         }
+        if (n >= 18) {
+          var sob = pacPor(d.ultimaPocao);
+          out.push(bloco('Última Poção de Poder Supremo', 53,
+            (sob ? '<p class="d-total"><strong>' + esc(sob.nome) + '</strong> por 10 minutos: vantagem em todos os ataques, resistência a todo dano, +5 em testes de habilidade e de resistência e +6 m de deslocamento.</p>' +
+              '<div class="result-actions"><button type="button" class="btn-ghost btn-strong" data-acao="ultima-fim">Acabou o efeito</button></div>'
+              : ESTADO.pacientes.length ? '<div class="d-linha">' + campoPac('upPac', 'Quem bebe') + '</div><div class="result-actions"><button type="button" class="btn-ghost" data-acao="ultima-bebe">Bebeu a poção</button></div>' : SEM_PACIENTES) +
+            '<p class="mao-obra-note">No fim: 0 PV e 5 níveis de exaustão.</p>'));
+        }
         return out;
       },
 
       medico_clandestino: function (n) {
         var out = [];
+        var d = D();
         out.push(bloco('Eu Conheço Um Cara', 53,
           contador('favores', 'favores a cobrar', 'Zerar') +
           '<p class="mao-obra-note">No Trabalho Honesto (aba Enfermaria), marque a opção do favor: metade do ouro e 1 favor. Cobrou um? Ajuste aqui.</p>' +
-          '<div class="result-actions"><button type="button" class="btn-ghost" data-menos="favores"' + (D().favores ? '' : ' disabled') + '>Cobrei um favor (−1)</button></div>'));
+          '<div class="result-actions"><button type="button" class="btn-ghost" data-menos="favores"' + (d.favores ? '' : ' disabled') + '>Cobrei um favor (−1)</button></div>'));
+        out.push(bloco('Medicina Rústica', 53,
+          '<div class="d-contador"><span class="d-num">' + d.kitRustico + '</span> <span class="d-rot">usos no kit improvisado</span></div>' +
+          (d.rusticoHoje ? '<p class="mao-obra-note">Você já montou um kit hoje. O descanso longo libera outro.</p>'
+            : '<div class="d-linha">' + campoDado('rustD10', 'Resultado do 1d10', 1, 10) + '</div>' +
+              '<div class="result-actions"><button type="button" class="btn-ghost btn-strong" data-acao="rustico">Montar o kit (1 minuto)</button></div>') +
+          '<p class="mao-obra-note">O botão Usar da Enfermaria gasta primeiro os usos deste kit.</p>'));
+        if (n >= 6) {
+          out.push(bloco('Curandeiro do Submundo', 54,
+            (ESTADO.pacientes.length ?
+              '<h3 class="vant-nome">Sangria Rápida</h3><div class="d-linha">' + campoPac('sgPac', 'Aliado envenenado') + campoNum('sgVeneno', 'Dano de veneno nesta rodada', tmp.sgVeneno) + campoDado('sgD6', 'Resultado do 1d6 cortante', 1, 6) + '</div>' +
+              '<div class="result-actions"><button type="button" class="btn-ghost btn-strong" data-acao="sangria">Fazer a sangria</button></div>' +
+              '<p class="mao-obra-note">Cura o dano de veneno da rodada e tira o envenenado, mas causa o 1d6 cortante. Sem permissão do aliado, precisa de jogada de ataque.</p>' +
+              '<h3 class="vant-nome">Acupuntura Agressiva</h3><div class="d-linha">' + campoPac('acPac', 'Criatura paralisada') + campoDado('acD6', 'Resultado do 1d6 perfurante', 1, 6) + '</div>' +
+              '<div class="result-actions"><button type="button" class="btn-ghost" data-acao="acupuntura">Aplicar</button></div>' +
+              '<p class="mao-obra-note">Usa a ação Ajudar: ela refaz o teste contra a paralisia na hora, com vantagem. Uma vez por rodada.</p>'
+              : SEM_PACIENTES) +
+            '<p class="mao-obra-note">O Bálsamo de Risco já entra sozinho nas curas da Enfermaria.</p>'));
+        }
         if (n >= 11) {
           var entrega = custoServico('entrega', tmp.entrega);
+          var guarda = tmp.guardas !== '' && tmp.guardaDias !== '' ? custoServico('guarda_costas', 0, tmp.guardas, tmp.guardaDias) : 0;
+          var escon = tmp.escDias !== '' ? custoServico('esconderijo', 0, 0, tmp.escDias) : 0;
           out.push(bloco('Fornecimento Ilícito', 54,
             '<div class="d-linha">' + campoNum('entrega', 'Entrega: valor dos itens (PO)', tmp.entrega, ' max="5000"') + '</div>' +
-            (tmp.entrega === '' ? '' : entrega == null ? '<p class="aviso">O limite é 5.000 PO por pedido.</p>' : '<p class="d-total">Com 1/4 de frete: <strong>' + htmlMoeda(entrega) + '</strong>, pago depois.</p>') +
+            (tmp.entrega === '' ? '' : entrega == null ? '<p class="aviso">O limite é 5.000 PO por pedido.</p>' : '<p class="d-total">Com 1/4 de frete: <strong>' + htmlMoeda(entrega) + '</strong>, pago depois.</p>' +
+              '<div class="result-actions"><button type="button" class="btn-ghost" data-acao="entrega"' + (entrega ? '' : ' disabled') + '>Fazer o pedido (vira dívida)</button></div>') +
             '<div class="d-linha">' + campoNum('guardas', 'Guarda-costas', tmp.guardas) + campoNum('guardaDias', 'Dias', tmp.guardaDias) + '</div>' +
-            (tmp.guardas !== '' && tmp.guardaDias !== '' ? '<p class="d-total">' + htmlMoeda(custoServico('guarda_costas', 0, tmp.guardas, tmp.guardaDias)) + ' (10 PO por dia cada, ND 1)</p>' : '') +
+            (guarda ? '<p class="d-total">' + htmlMoeda(guarda) + ' (10 PO por dia cada, ND 1)</p><div class="result-actions"><button type="button" class="btn-ghost" data-pagar="guarda">Pagar com a Carteira</button></div>' : '') +
             '<div class="d-linha">' + campoNum('escDias', 'Esconderijo: dias', tmp.escDias) + '</div>' +
-            (tmp.escDias !== '' ? '<p class="d-total">' + htmlMoeda(custoServico('esconderijo', 0, 0, tmp.escDias)) + ' (250 PO por dia, até 5 pessoas)</p>' : '') +
-            '<div class="d-linha">' + campoNum('saldo', 'Lavagem: saldo na organização (PO)', tmp.saldo) + '</div>' +
-            (tmp.saldo !== '' ? '<p class="d-total">Rende ' + htmlMoeda(custoServico('lavagem', tmp.saldo)) + ' por mês.</p>' : '') +
-            '<p class="mao-obra-note">Limpeza é a combinar com o Mestre. Empréstimo: qualquer valor, para pagar em 1 mês.</p>'));
+            (escon ? '<p class="d-total">' + htmlMoeda(escon) + ' (250 PO por dia, até 5 pessoas)</p><div class="result-actions"><button type="button" class="btn-ghost" data-pagar="esconderijo">Pagar com a Carteira</button></div>' : '') +
+            '<div class="d-linha"><div class="field-group"><label for="d-saldo">Lavagem: saldo na organização (PO)</label><input type="number" id="d-saldo" data-dnum="saldoLavagem" min="0" step="1" inputmode="numeric" value="' + (d.saldoLavagem || '') + '"></div></div>' +
+            (d.saldoLavagem ? '<p class="d-total">Rende ' + htmlMoeda(custoServico('lavagem', d.saldoLavagem)) + ' por mês.</p>' : '') +
+            '<div class="d-linha">' + campoNum('emprestimo', 'Empréstimo (PO)', tmp.emprestimo) + '</div>' +
+            '<div class="result-actions"><button type="button" class="btn-ghost" data-acao="emprestimo"' + (num(tmp.emprestimo, 0) > 0 ? '' : ' disabled') + '>Pegar e lançar na Carteira</button></div>' +
+            '<p class="d-total">Dívida com a organização: <strong>' + htmlMoeda(d.divida) + '</strong></p>' +
+            '<div class="result-actions"><button type="button" class="btn-ghost" data-acao="pagar-divida"' + (d.divida ? '' : ' disabled') + '>Pagar a dívida com a Carteira</button>' +
+            '<button type="button" class="btn-ghost" data-acao="mes"' + (d.saldoLavagem ? '' : ' disabled') + '>Passou 1 mês</button></div>' +
+            '<p class="mao-obra-note">O empréstimo é para pagar em 1 mês. Limpeza é a combinar com o Mestre.</p>'));
         }
         if (n >= 18) {
           out.push(bloco('Favor dos Grandes e O Cara', 55,
-            '<label class="check"><input type="checkbox" data-flag="favorGrandesUsado"' + (D().favorGrandesUsado ? ' checked' : '') + '> Favor dos Grandes usado este mês</label>' +
-            '<label class="check"><input type="checkbox" data-flag="oCaraUsado"' + (D().oCaraUsado ? ' checked' : '') + '> Eu Conheço O Cara já usado (não volta nunca)</label>'));
+            '<label class="check"><input type="checkbox" data-flag="favorGrandesUsado"' + (d.favorGrandesUsado ? ' checked' : '') + '> Favor dos Grandes usado este mês</label>' +
+            '<label class="check"><input type="checkbox" data-flag="oCaraUsado"' + (d.oCaraUsado ? ' checked' : '') + '> Eu Conheço O Cara já usado (não volta nunca)</label>'));
         }
         return out;
       },
 
       personal_trainer: function (n) {
         var out = [];
-        var treinos = D().treinos;
+        var d = D();
+        var treinos = d.treinos;
         out.push(bloco('Treinamento Intensivo', 55,
-          '<form id="d-treino"><div class="d-linha">' +
-          '<div class="field-group"><label for="d-aluno">Aluno</label><input type="text" id="d-aluno" maxlength="40" autocomplete="off"></div>' +
-          '<div class="field-group"><label for="d-pericia">Perícia</label><input type="text" id="d-pericia" maxlength="40" autocomplete="off"></div></div>' +
+          '<form id="d-treino">' + listaAlunos() + '<div class="d-linha">' +
+          '<div class="field-group"><label for="d-aluno">Aluno</label><input type="text" id="d-aluno" list="d-alunos" maxlength="40" autocomplete="off"></div>' +
+          '<div class="field-group"><label for="d-pericia">Perícia</label><select id="d-pericia">' + PERICIAS.map(function (p) { return '<option>' + p + '</option>'; }).join('') + '</select></div>' +
+          '<div class="field-group"><label for="d-modo">Ganha</label><select id="d-modo"><option value="prof">Proficiência</option><option value="esp">Especialização</option></select></div></div>' +
           '<div class="result-actions"><button type="submit" class="btn-ghost btn-strong">Treinar (1 h)</button></div></form>' +
           (treinos.length ? '<ul class="lista-items">' + treinos.map(function (t, i) {
-            return '<li class="lista-item d-item"><div class="li-info"><span class="li-nome">' + esc(t.aluno) + '</span><span class="li-sub">' + esc(t.pericia) + '</span></div>' +
+            return '<li class="lista-item d-item"><div class="li-info"><span class="li-nome">' + esc(t.aluno) + '</span><span class="li-sub">' + esc(t.pericia) + ' · ' + (t.modo === 'esp' ? 'especialização' : 'proficiência') + '</span></div>' +
               '<button type="button" class="btn-remove" data-treino="' + i + '" aria-label="Tirar o treino de ' + esc(t.aluno) + '">' + ICON_X + '</button></li>';
           }).join('') + '</ul>' : '<p class="mao-obra-note">Nenhum treino valendo.</p>') +
           '<div class="result-actions"><button type="button" class="btn-ghost" data-novo-dia="1"' + (treinos.length ? '' : ' disabled') + '>Novo dia: quem não treinou perde</button></div>' +
-          '<p class="mao-obra-note">Vale 24 horas e só continua se o treino for repetido todo dia com você.</p>'));
+          '<p class="mao-obra-note">Vale 24 horas e só continua se o treino for repetido todo dia com você. Cada perícia é 1 hora.</p>'));
         if (n >= 11) {
           out.push(bloco('Treino Inspirador', 56,
-            '<label class="check"><input type="checkbox" data-flag="inspiradorUsado"' + (D().inspiradorUsado ? ' checked' : '') + '> Já usei neste descanso longo</label>' +
+            '<label class="check"><input type="checkbox" data-flag="inspiradorUsado"' + (d.inspiradorUsado ? ' checked' : '') + '> Já usei neste descanso longo</label>' +
             '<p class="mao-obra-note">O aluno ganha 1 talento por 24 horas. O descanso longo da aba Enfermaria desmarca isto.</p>'));
         }
         if (n >= 18) {
-          var dias = diasPenalidadeSuco(D().sucoDoses);
+          var dias = diasPenalidadeSuco(d.sucoDoses);
           out.push(bloco('O Suco', 56,
             contador('sucoDoses', 'doses seguidas', 'Parou') +
             (dias ? '<p class="d-total">Quando parar: <strong>desvantagem em testes e resistências por ' + dias + (dias > 1 ? ' dias' : ' dia') + '</strong>.</p>' : '') +
             '<p class="mao-obra-note">Força máxima 24 e +4 de Força por 24 horas. Uma semana seguida aumenta o tamanho.</p>'));
+          out.push(bloco('Manual do Exercício', 56,
+            '<form id="d-manual">' + '<div class="d-linha">' +
+            '<div class="field-group"><label for="d-man-aluno">Quem treina</label><input type="text" id="d-man-aluno" list="d-alunos" maxlength="40" autocomplete="off"></div>' +
+            '<div class="field-group"><label for="d-man-atr">Atributo</label><select id="d-man-atr">' + ATRIBUTOS.map(function (a) { return '<option>' + a + '</option>'; }).join('') + '</select></div></div>' +
+            '<div class="result-actions"><button type="submit" class="btn-ghost btn-strong">Começar</button></div></form>' +
+            (d.manuais.length ? '<ul class="lista-items">' + d.manuais.map(function (m, i) {
+              var feito = m.horas >= MANUAL_HORAS, perdeu = !feito && m.dias > MANUAL_DIAS;
+              return '<li class="lista-item d-item"><div class="li-info"><span class="li-nome">' + esc(m.aluno) + ' · ' + m.atributo + '</span>' +
+                '<span class="li-sub">' + (feito ? '<strong>Concluído: +2 em ' + m.atributo + '</strong> (máximo 20)' : perdeu ? 'Passou dos 7 dias: o treino não conta' : m.horas + ' de ' + MANUAL_HORAS + ' horas · dia ' + m.dias + ' de ' + MANUAL_DIAS) + '</span>' +
+                (feito || perdeu ? '' : '<span class="result-actions"><button type="button" class="btn-ghost" data-man-h="' + i + '|1">+1 h</button><button type="button" class="btn-ghost" data-man-h="' + i + '|8">+8 h</button><button type="button" class="btn-ghost" data-man-d="' + i + '">Passou 1 dia</button></span>') +
+                '</div><button type="button" class="btn-remove" data-man-x="' + i + '" aria-label="Tirar o treino de ' + esc(m.aluno) + '">' + ICON_X + '</button></li>';
+            }).join('') + '</ul>' : '') +
+            '<p class="mao-obra-note">48 horas em até 7 dias: +2 num atributo, até 20. Cada criatura só ganha uma vez por atributo, e não soma com manual ou tomo do mesmo atributo.</p>'));
         }
         return out;
       }
@@ -7465,12 +7911,17 @@
       var n = ESTADO.nivelCurandeiro;
       // As gavetas são refeitas a cada mudança; guarda quais estavam abertas
       var abertas = Array.prototype.map.call(elGavetas.querySelectorAll('details[open]'), function (d) { return d.getAttribute('data-t'); });
+      Array.prototype.forEach.call(elPainel.querySelectorAll('details[data-arq]'), function (d) { compAbertos[d.getAttribute('data-arq')] = d.open; });
       if (!arq || n < DOUTORADO_NIVEIS[0]) {
         document.getElementById('d-titulo').textContent = 'Doutorado em Medicina';
         elSub.textContent = n < DOUTORADO_NIVEIS[0] ? 'O Doutorado em Medicina chega no 3º nível (p. 47).' : 'Escolha o Doutorado na barra do personagem.';
-        elPainel.innerHTML = '';
+        elPainel.innerHTML = '<ul class="d-caracs d-comp">' + CURANDEIRO_ARQUETIPOS.map(function (a) {
+          // Fechado mostra só os nomes; aberto mostra o que cada característica faz
+          return '<li class="d-carac"><details data-arq="' + a.id + '"' + (compAbertos[a.id] ? ' open' : '') + '><summary><span class="d-carac-topo"><span class="t-name"><span class="d-arq-dot" style="background:' + COR_ARQ[a.id] + '"></span>' + a.nome + '</span><span class="d-nv">p. ' + a.pagina + '</span></span>' +
+            '<ul class="d-mini">' + a.caracteristicas.map(function (c) { return '<li><strong>' + c.nivel + 'º ' + c.nome + '</strong><span>' + c.efeito + '</span></li>'; }).join('') + '</ul></summary></details></li>';
+        }).join('') + '</ul>';
         elLado.innerHTML = cartao(bloco('Doutorado em Medicina', 47, '<p class="result-empty">' + (n < DOUTORADO_NIVEIS[0]
-          ? 'Os cinco arquétipos chegam no 3º nível.' : 'Escolha um dos cinco arquétipos no campo Doutorado, acima das abas.') + '</p>'));
+          ? 'Os cinco arquétipos chegam no 3º nível. Ao lado, o que cada um ganha no 3º, 6º, 11º e 18º.' : 'Escolha um dos cinco arquétipos no campo Doutorado, acima das abas. Ao lado, o que cada um ganha.') + '</p>'));
         elGavetas.innerHTML = '';
         return;
       }
@@ -7482,7 +7933,7 @@
           '<p class="t-sub">' + c.efeito + '</p></li>';
       }).join('') + '</ul>';
       var blocos = FERRAMENTAS[arq.id](n);
-      elLado.innerHTML = cartao(blocos.length ? blocos[0] : bloco(arq.nome, arq.pagina, '<p class="result-empty">As ferramentas deste arquétipo chegam no 6º nível.</p>'));
+      elLado.innerHTML = cartao(blocos[0]);
       elGavetas.innerHTML = blocos.slice(1).map(function (b) {
         return '<details class="magicos" data-t="' + b.titulo + '"' + (abertas.indexOf(b.titulo) >= 0 ? ' open' : '') + '>' +
           '<summary class="magicos-summary">' + b.titulo + ' <span class="magicos-sub">(p. ' + b.pagina + ')</span></summary>' +
@@ -7493,17 +7944,204 @@
 
     function avisar(t) { ultimoAviso = t; var el = document.getElementById('d-aviso'); if (el) el.textContent = t; }
 
+    // Ações que mexem em PV, estoque ou Carteira guardam o Desfazer antes
+    function feito(rotulo, txt) {
+      registrarSessao(rotulo);
+      avisar(txt || rotulo + '.');
+      salvarEstado();
+    }
+
+    function inteiro(v) { var n = Math.floor(parseFloat(v)); return isFinite(n) ? n : null; }
+
+    function dadoOk(v, min, max) { var n = inteiro(v); return n != null && n >= min && n <= max ? n : null; }
+
+    var ACOES = {
+      transfusao: function () {
+        var doa = pacTmp('doador'), rec = pacPor(tmp.receptor);
+        var r = transfusao(doa, rec, tmp.trQtd);
+        if (!r.ok) {
+          avisar({ pacientes: 'Escolha duas criaturas diferentes.', tipo: 'Anote o tipo sanguíneo dos dois.', incompativel: 'Os tipos não são compatíveis.',
+            pv: 'Anote o PV atual dos dois na Enfermaria.', zero: 'Nada a passar: confira os PV e o máximo de quem recebe.' }[r.motivo]);
+          return;
+        }
+        guardarDesfazer('Transfusão de ' + doa.nome + ' para ' + rec.nome);
+        doa.pv = r.doador; rec.pv = r.receptor;
+        tmp.trQtd = '';
+        feito('Transfusão: ' + r.qtd + ' PV de ' + doa.nome + ' para ' + rec.nome);
+      },
+      'hemostasia-fim': function () { D().hemostasia = ''; salvarEstado(); },
+      agua: function () {
+        var d = D();
+        guardarDesfazer('Água e descanso');
+        d.pv = (d.pv || 0) + d.pvPresos;
+        var volta = d.pvPresos;
+        d.pvPresos = 0;
+        feito('Hematologia Tóxica: ' + volta + ' PV de volta');
+      },
+      antitoxina: function () {
+        var d = D();
+        if (d.pv == null || d.pv - 5 < 1) { avisar('Com esses PV, a antitoxina mataria você.'); return; }
+        var maoFirme = ESTADO.nivelCurandeiro >= MAO_FIRME_NIVEL;
+        if (!maoFirme && !ESTADO.kitUsos) { avisar('O kit não tem usos.'); return; }
+        guardarDesfazer('Antitoxina');
+        d.pv -= 5; d.pvPresos += 5;
+        if (!maoFirme) ESTADO.kitUsos--;
+        feito('Antitoxina: −5 PV' + (maoFirme ? '' : ' e 1 uso do kit'));
+      },
+      'arma-invocar': function () {
+        var d = D();
+        if (d.pv == null || d.pv - 5 < 1) { avisar('Com esses PV, invocar a arma mataria você.'); return; }
+        guardarDesfazer('Arma Endógena');
+        d.pv -= 5; d.armaInvocada = true;
+        feito('Arma Endógena invocada: −5 PV');
+      },
+      'arma-recolher': function () { D().armaInvocada = false; salvarEstado(); },
+      'placebo-dose': function () {
+        var pp = pacTmp('placPac'), item = receitaById(tmp.placItem) || receitasDisponiveis(ESTADO.nivelCurandeiro, ESTADO.arquetipoCurandeiro)[0];
+        if (!pp) { avisar('Escolha quem toma.'); return; }
+        var k = pp.id + '|' + item.id;
+        D().placebo[k] = Math.min(2, (D().placebo[k] || 0) + 1);
+        avisar(pp.nome + ' tomou ' + item.nome + '.');
+        salvarEstado();
+      },
+      'placebo-falso': function () {
+        var pp = pacTmp('placPac'), item = receitaById(tmp.placItem) || receitasDisponiveis(ESTADO.nivelCurandeiro, ESTADO.arquetipoCurandeiro)[0];
+        delete D().placebo[pp.id + '|' + item.id];
+        feito('Efeito Placebo: ' + pp.nome + ' tomou ' + item.nome + ' falso');
+      },
+      'cura-vital': function () {
+        var p = pacTmp('cvPac'), nd = +tmp.cvDados, v = dadoOk(tmp.cvRes, nd, nd * 8);
+        if (!p) { avisar('Escolha quem bebe.'); return; }
+        if (v == null) { avisar('Digite o total dos ' + nd + 'd8, de ' + nd + ' a ' + nd * 8 + '.'); return; }
+        guardarDesfazer('Cura Vital em ' + p.nome);
+        if (p.pv.atual != null) mudarPv(p, v);
+        D().curasVitais.push({ p: p.id, v: v });
+        tmp.cvRes = '';
+        feito('Cura Vital: ' + p.nome + ' +' + v + ' PV', 'Cura Vital: ' + p.nome + ' +' + v + ' PV' + (p.pv.atual != null ? ', fica com ' + textoPv(p) : '') + '. Em 24 horas, ' + v + ' de dano.');
+      },
+      'ultima-bebe': function () {
+        var p = pacTmp('upPac');
+        if (!p) { avisar('Escolha quem bebe.'); return; }
+        D().ultimaPocao = p.id;
+        feito('Última Poção: ' + p.nome + ' bebeu');
+      },
+      'ultima-fim': function () {
+        var p = pacPor(D().ultimaPocao);
+        guardarDesfazer('Fim da Última Poção');
+        if (p && p.pv.atual != null) p.pv.atual = 0;
+        D().ultimaPocao = '';
+        feito('Última Poção acabou' + (p ? ': ' + p.nome + ' fica com 0 PV e exaustão 5' : ''));
+      },
+      rustico: function () {
+        var v = dadoOk(tmp.rustD10, 1, 10);
+        if (v == null) { avisar('Digite o resultado do 1d10, de 1 a 10.'); return; }
+        var d = D();
+        d.kitRustico = Math.min(99, d.kitRustico + v);
+        d.rusticoHoje = true;
+        tmp.rustD10 = '';
+        feito('Medicina Rústica: kit improvisado com ' + v + ' usos');
+      },
+      sangria: function () {
+        var p = pacTmp('sgPac'), veneno = Math.max(0, inteiro(tmp.sgVeneno) || 0), d6 = dadoOk(tmp.sgD6, 1, 6);
+        if (!p) { avisar('Escolha o aliado.'); return; }
+        if (d6 == null) { avisar('Digite o resultado do 1d6, de 1 a 6.'); return; }
+        guardarDesfazer('Sangria Rápida em ' + p.nome);
+        if (p.pv.atual != null) mudarPv(p, veneno - d6);
+        tmp.sgVeneno = tmp.sgD6 = '';
+        feito('Sangria Rápida em ' + p.nome + ': +' + veneno + ' de veneno curado, −' + d6 + ' cortante',
+          'Sangria Rápida em ' + p.nome + ': cura ' + veneno + ', sofre ' + d6 + ' cortante e deixa de estar envenenado' + (p.pv.atual != null ? '. Fica com ' + textoPv(p) : '') + '.');
+      },
+      acupuntura: function () {
+        var p = pacTmp('acPac'), d6 = dadoOk(tmp.acD6, 1, 6);
+        if (!p) { avisar('Escolha a criatura.'); return; }
+        if (d6 == null) { avisar('Digite o resultado do 1d6, de 1 a 6.'); return; }
+        guardarDesfazer('Acupuntura Agressiva em ' + p.nome);
+        if (p.pv.atual != null) mudarPv(p, -d6);
+        tmp.acD6 = '';
+        feito('Acupuntura Agressiva em ' + p.nome + ': −' + d6 + ' perfurante', 'Acupuntura Agressiva em ' + p.nome + ': ' + d6 + ' perfurante. Ela refaz o teste contra a paralisia com vantagem.');
+      },
+      entrega: function () {
+        var v = custoServico('entrega', tmp.entrega);
+        if (!v) return;
+        D().divida = Math.round((D().divida + v) * 100) / 100;
+        tmp.entrega = '';
+        feito('Entrega pedida: ' + fmtMoeda(v) + ' na dívida');
+      },
+      emprestimo: function () {
+        var v = Math.max(0, num(tmp.emprestimo, 0));
+        var r = lancarCarteira(ESTADO.carteira, v, 'Empréstimo do submundo');
+        if (!r.ok) { avisar('Digite o valor do empréstimo.'); return; }
+        guardarDesfazer('Empréstimo');
+        ESTADO.carteira = r.carteira;
+        D().divida = Math.round((D().divida + v) * 100) / 100;
+        tmp.emprestimo = '';
+        feito('Empréstimo: +' + fmtMoeda(v) + ' na Carteira, para pagar em 1 mês');
+      },
+      'pagar-divida': function () {
+        var v = D().divida;
+        var r = lancarCarteira(ESTADO.carteira, -v, 'Dívida com o submundo');
+        if (!r.ok) { avisar('A Carteira não cobre a dívida de ' + fmtMoeda(v) + '.'); return; }
+        guardarDesfazer('Pagou a dívida');
+        ESTADO.carteira = r.carteira;
+        D().divida = 0;
+        feito('Dívida paga: −' + fmtMoeda(v));
+      },
+      mes: function () {
+        var d = D(), rende = custoServico('lavagem', d.saldoLavagem);
+        d.saldoLavagem = Math.round((d.saldoLavagem + rende) * 100) / 100;
+        feito('Passou 1 mês: a lavagem rendeu ' + fmtMoeda(rende), 'Passou 1 mês: a lavagem rendeu ' + fmtMoeda(rende) + '.' + (d.divida ? ' A dívida de ' + fmtMoeda(d.divida) + ' venceu.' : ''));
+      }
+    };
+
     function aoClicar(ev) {
       var b = ev.target.closest('button');
       if (!b) return;
       var d = D();
+      var a;
+      if (b.hasAttribute('data-acao')) { ACOES[b.getAttribute('data-acao')](); return; }
       if (b.hasAttribute('data-mais')) d[b.getAttribute('data-mais')] = Math.min(999, d[b.getAttribute('data-mais')] + 1);
       else if (b.hasAttribute('data-menos')) d[b.getAttribute('data-menos')] = Math.max(0, d[b.getAttribute('data-menos')] - 1);
       else if (b.hasAttribute('data-zerar')) d[b.getAttribute('data-zerar')] = 0;
       else if (b.hasAttribute('data-treino')) d.treinos.splice(+b.getAttribute('data-treino'), 1);
       else if (b.hasAttribute('data-novo-dia')) { d.treinos = []; avisar('Novo dia: os treinos acabaram. Treine de novo quem for continuar.'); }
+      else if (b.hasAttribute('data-veneno')) {
+        var custo = +b.getAttribute('data-veneno');
+        var r = criarVeneno(d.pv, custo, ESTADO.estoque);
+        if (!r.ok) { avisar(r.motivo === 'pv' ? 'Esse veneno levaria você a 0 PV, e isso é morte.' : 'Falta 1 ramo preto ou branco no estoque da Botica.'); return; }
+        guardarDesfazer('Veneno de ' + custo + ' PV');
+        d.pv = r.pv; d.pvPresos += custo; ESTADO.estoque = r.estoque;
+        d.frascos[custo] = Math.min(99, (d.frascos[custo] || 0) + 1);
+        feito('Hematologia Tóxica: veneno de ' + custo + ' PV com 1 ' + RAMOS_MAP[r.ramo].nome);
+        return;
+      } else if (b.hasAttribute('data-usar-frasco')) {
+        a = b.getAttribute('data-usar-frasco');
+        d.frascos[a] = Math.max(0, (d.frascos[a] || 0) - 1);
+        if (!d.frascos[a]) delete d.frascos[a];
+      } else if (b.hasAttribute('data-cv')) {
+        var c = d.curasVitais[+b.getAttribute('data-cv')];
+        var p = c && pacPor(c.p);
+        if (!p) return;
+        guardarDesfazer('Dano da Cura Vital em ' + p.nome);
+        if (p.pv.atual != null) mudarPv(p, -c.v);
+        d.curasVitais.splice(+b.getAttribute('data-cv'), 1);
+        feito('Cura Vital: ' + p.nome + ' sofre ' + c.v + ' de dano', 'Cura Vital: ' + p.nome + ' sofre ' + c.v + ' de dano' + (p.pv.atual != null ? ' e fica com ' + textoPv(p) : '') + '.');
+        return;
+      } else if (b.hasAttribute('data-pagar')) {
+        var qual = b.getAttribute('data-pagar');
+        var v = qual === 'guarda' ? custoServico('guarda_costas', 0, tmp.guardas, tmp.guardaDias) : custoServico('esconderijo', 0, 0, tmp.escDias);
+        var rc = lancarCarteira(ESTADO.carteira, -v, qual === 'guarda' ? 'Guarda-costas' : 'Esconderijo');
+        if (!rc.ok) { avisar('A Carteira não cobre ' + fmtMoeda(v) + '.'); return; }
+        guardarDesfazer(qual === 'guarda' ? 'Guarda-costas' : 'Esconderijo');
+        ESTADO.carteira = rc.carteira;
+        feito((qual === 'guarda' ? 'Guarda-costas' : 'Esconderijo') + ': −' + fmtMoeda(v));
+        return;
+      } else if (b.hasAttribute('data-man-h')) {
+        var ph = b.getAttribute('data-man-h').split('|');
+        d.manuais[+ph[0]].horas = Math.min(999, d.manuais[+ph[0]].horas + (+ph[1]));
+      } else if (b.hasAttribute('data-man-d')) d.manuais[+b.getAttribute('data-man-d')].dias++;
+      else if (b.hasAttribute('data-man-x')) d.manuais.splice(+b.getAttribute('data-man-x'), 1);
       else if (b.hasAttribute('data-hemo')) {
-        var a = b.getAttribute('data-hemo');
+        a = b.getAttribute('data-hemo');
         tmp.hemo = a === 'aplicar' ? 1 : a === 'mais' ? Math.min(5, tmp.hemo + 1) : 0;
         render();
         return;
@@ -7513,24 +8151,67 @@
 
     function aoMudar(ev) {
       var t = ev.target;
+      var d = D();
+      var p;
       if (t.hasAttribute('data-tmp')) {
         tmp[t.getAttribute('data-tmp')] = t.type === 'checkbox' ? t.checked : t.value;
         render();
       } else if (t.hasAttribute('data-flag')) {
-        D()[t.getAttribute('data-flag')] = t.checked;
+        d[t.getAttribute('data-flag')] = t.checked;
+        salvarEstado();
+      } else if (t.hasAttribute('data-tipo')) {
+        p = pacPor(t.getAttribute('data-tipo'));
+        if (p) { p.tipo = t.value; salvarEstado(); }
+      } else if (t.hasAttribute('data-d8')) {
+        p = pacPor(t.getAttribute('data-d8'));
+        var tipo = tipoPorDado(t.value);
+        if (!p) return;
+        if (!tipo) { avisar('O d8 vai de 1 a 8.'); return; }
+        p.tipo = tipo;
+        avisar(p.nome + ': tipo ' + tipo + '.');
+        salvarEstado();
+      } else if (t.hasAttribute('data-sintoma')) {
+        var s = dadoOk(t.value, 1, SINTOMAS_DR_MORTE.length);
+        d.sintoma = s || 0;
+        salvarEstado();
+      } else if (t.hasAttribute('data-dpv')) {
+        var v = inteiro(t.value);
+        d.pv = t.value === '' || v == null ? null : Math.max(0, Math.min(9999, v));
+        salvarEstado();
+      } else if (t.hasAttribute('data-dnum')) {
+        d[t.getAttribute('data-dnum')] = Math.max(0, Math.min(1e7, Math.round(num(t.value, 0) * 100) / 100));
+        salvarEstado();
+      } else if (t.hasAttribute('data-dsel')) {
+        d[t.getAttribute('data-dsel')] = t.value;
         salvarEstado();
       }
     }
 
     function aoEnviar(ev) {
-      if (ev.target.id !== 'd-treino') return;
-      ev.preventDefault();
-      var aluno = document.getElementById('d-aluno').value.trim().slice(0, 40);
-      var pericia = document.getElementById('d-pericia').value.trim().slice(0, 40);
-      if (!aluno || !pericia || D().treinos.length >= 50) { avisar('Preencha o aluno e a perícia.'); return; }
-      D().treinos.push({ aluno: aluno, pericia: pericia });
-      avisar(aluno + ' treinou ' + pericia + ' por 1 hora.');
-      salvarEstado();
+      var d = D();
+      var aluno;
+      if (ev.target.id === 'd-treino') {
+        ev.preventDefault();
+        aluno = document.getElementById('d-aluno').value.trim().slice(0, 40);
+        var pericia = document.getElementById('d-pericia').value;
+        var modo = document.getElementById('d-modo').value === 'esp' ? 'esp' : 'prof';
+        if (!aluno || d.treinos.length >= 50) { avisar('Preencha o aluno.'); return; }
+        d.treinos.push({ aluno: aluno, pericia: pericia, modo: modo });
+        avisar(aluno + ' treinou ' + pericia + ' por 1 hora (' + (modo === 'esp' ? 'especialização' : 'proficiência') + ').');
+        salvarEstado();
+      } else if (ev.target.id === 'd-manual') {
+        ev.preventDefault();
+        aluno = document.getElementById('d-man-aluno').value.trim().slice(0, 40);
+        var atr = document.getElementById('d-man-atr').value;
+        if (!aluno || d.manuais.length >= 30) { avisar('Preencha quem treina.'); return; }
+        if (d.manuais.some(function (m) { return m.aluno.toLowerCase() === aluno.toLowerCase() && m.atributo === atr; })) {
+          avisar(aluno + ' já tem o Manual do Exercício em ' + atr + '. Cada atributo vale uma vez só.');
+          return;
+        }
+        d.manuais.push({ aluno: aluno, atributo: atr, horas: 0, dias: 1 });
+        avisar(aluno + ' começou o Manual do Exercício em ' + atr + '.');
+        salvarEstado();
+      }
     }
 
     [elLado, elGavetas].forEach(function (el) {
@@ -9761,8 +10442,17 @@
           ax: Math.random() * 6.28, ay: Math.random() * 6.28, fq: 0.9 + Math.random() * 0.7, amp: 0.7 + Math.random() * 0.6, vyBase: 12 + Math.random() * 14 };
       }
       if (aba === 'enfermaria') {
+        // de vez em quando, no lugar da cruz: gota de soro descendo ou atadura flutuando de lado
+        var sorte = Math.random();
+        if (sorte < 0.22) {
+          var ehSoro = sorte < 0.16, edur = 7 + Math.random() * 5;
+          var e = { t: ehSoro ? 'soro' : 'atadura', x: Math.random() * W, y: Math.random() * H, z: z, fase: Math.random() * 10, rot: ehSoro ? 0 : Math.random() * 6.28, vr: 0, vx: (Math.random() - 0.5) * 6, vy: 0, dur: edur, vida: y != null ? Math.random() * edur : 0 };
+          if (ehSoro) { e.r = (6 + Math.random() * 4) * (0.6 + 0.4 * z); e.vy = 8 + Math.random() * 8; }
+          else { e.r = (22 + Math.random() * 10) * (0.6 + 0.4 * z); e.vx = (Math.random() < 0.5 ? -1 : 1) * (6 + Math.random() * 6); e.vy = -2 + Math.random() * 4; e.vr = (Math.random() - 0.5) * 0.25; }
+          return e;
+        }
         // cruzes nascem em qualquer altura, longe umas das outras, acendem, sobem um trecho e se apagam
-        var ehHalo = Math.random() < 0.3;
+        var ehHalo = dark && Math.random() < 0.3; // no claro o halo vira mancha; a luz de fundo já faz esse papel
         var dur = 5 + Math.random() * 4;
         var nx = Math.random() * W, ny = Math.random() * H;
         for (var tent = 0; !ehHalo && tent < 12; tent++) {
@@ -9772,7 +10462,7 @@
         // as de trás (z menor) são menores, além de mais lentas e apagadas
         var rBase = ehHalo ? 30 + Math.random() * 38 : (13 + Math.random() * 10) * (0.55 + 0.45 * ((z - 0.55) / 0.45));
         return { t: ehHalo ? 'halo' : 'cruz_verde', x: nx, y: ny, r: rBase, vx: (Math.random() - 0.5) * 8, vy: -(12 + Math.random() * 16), rot: 0, vr: 0, fase: Math.random() * 10, z: z,
-          dur: dur, vida: y != null ? Math.random() * dur : 0 };
+          dur: dur, vida: y != null ? Math.random() * dur : 0, selo: !ehHalo && Math.random() < 0.33 };
       }
       // Doutorado sem arquétipo: gotas de reagente descendo e micro-bolhas subindo
       var ehM = Math.random() < 0.45;
@@ -9788,12 +10478,35 @@
       for (var i = 0; i < n; i++) parts.push(nova(Math.random() * H));
     }
 
+    function caminhoCruz(L, h) {
+      ctx.beginPath();
+      ctx.moveTo(-h, -L); ctx.lineTo(h, -L);
+      ctx.lineTo(h, -h);  ctx.lineTo(L, -h);
+      ctx.lineTo(L, h);   ctx.lineTo(h, h);
+      ctx.lineTo(h, L);   ctx.lineTo(-h, L);
+      ctx.lineTo(-h, h);  ctx.lineTo(-L, h);
+      ctx.lineTo(-L, -h); ctx.lineTo(-h, -h);
+      ctx.closePath();
+    }
+
     function draw(dt, t) {
       ctx.clearRect(0, 0, W, H);
       if (cenaArqAtiva()) { desenharCena(dt, t); return; }
       var comVento = aba === 'botica';
       if (comVento) { atualizarVento(dt, t); desenharFundoVento(dt, t); }
       var baseAlpha = dark ? 0.5 : 0.36;
+      if (aba === 'enfermaria') {
+        // luz de fundo: intensidade fixa, só a posição anda, bem devagar (uma volta leva uns 3 minutos)
+        var RL = Math.max(W, H) * 0.42;
+        for (var lk = 0; lk < 3; lk++) {
+          var lx = W * (0.5 + 0.38 * Math.sin(t * 0.035 + lk * 2.1)), ly = H * (0.5 + 0.34 * Math.cos(t * 0.028 + lk * 1.7));
+          var gl = ctx.createRadialGradient(lx, ly, 0, lx, ly, RL);
+          gl.addColorStop(0, emberCor); gl.addColorStop(1, 'transparent');
+          ctx.globalAlpha = dark ? 0.09 : 0.08; ctx.fillStyle = gl;
+          ctx.fillRect(0, 0, W, H);
+        }
+        ctx.globalAlpha = 1;
+      }
       parts.forEach(function (p, i) {
         p.x += (p.vx + Math.sin(t * 0.7 + p.fase) * (p.t === 'gota' ? 3 : 9)) * dt * p.z;
         p.y += p.vy * dt * p.z;
@@ -9807,8 +10520,11 @@
         ctx.strokeStyle = c;
         ctx.lineWidth = p.t === 'bolha' ? 1.8 : 1.3;
         var alpha = p.z * baseAlpha;
+        // no claro tudo fica mais forte: as de trás também aparecem, em vez de sumir no fundo
         if (p.t === 'cruz_verde') {
-          alpha = p.z * (dark ? 0.68 : 0.72) * (0.85 + 0.15 * Math.sin(t * 1.8 + p.fase));
+          alpha = (dark ? p.z * 0.68 : 0.45 + 0.5 * p.z) * (0.85 + 0.15 * Math.sin(t * 1.8 + p.fase));
+        } else if (p.t === 'soro' || p.t === 'atadura') {
+          alpha = dark ? p.z * 0.62 : 0.45 + 0.5 * p.z;
         }
         var aceso = 1;
         if (p.dur) {
@@ -9899,16 +10615,56 @@
             ctx.beginPath(); ctx.arc(0, 0, L * 2.4, 0, Math.PI * 2); ctx.fill(); ctx.restore();
           }
           ctx.fillStyle = c;
-          if (claro) { ctx.shadowColor = 'rgba(10, 40, 25, 0.22)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2; }
-          ctx.beginPath();
-          ctx.moveTo(-h, -L); ctx.lineTo(h, -L);
-          ctx.lineTo(h, -h);  ctx.lineTo(L, -h);
-          ctx.lineTo(L, h);   ctx.lineTo(h, h);
-          ctx.lineTo(h, L);   ctx.lineTo(-h, L);
-          ctx.lineTo(-h, h);  ctx.lineTo(-L, h);
-          ctx.lineTo(-L, -h); ctx.lineTo(-h, -h);
-          ctx.closePath();
+          if (claro) { ctx.shadowColor = 'rgba(10, 40, 25, 0.28)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2; }
+          if (p.selo) {
+            // selo de kit: quadrado de cantos redondos em volta, como a tampa de um kit
+            var S = L * 1.62, rs = S * 0.32;
+            ctx.lineWidth = Math.max(1.2, L * 0.09); ctx.strokeStyle = c;
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(-S, -S, 2 * S, 2 * S, rs); else ctx.rect(-S, -S, 2 * S, 2 * S);
+            ctx.stroke();
+          }
+          caminhoCruz(L, h);
           ctx.fill();
+          // relevo: luz em cima, sombra embaixo e um filete claro na borda
+          ctx.shadowColor = 'transparent';
+          var gv = ctx.createLinearGradient(0, -L, 0, L);
+          gv.addColorStop(0, claro ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.42)'); gv.addColorStop(0.45, 'rgba(255,255,255,0.04)'); gv.addColorStop(1, claro ? 'rgba(0,30,10,0.28)' : 'rgba(0,0,0,0.22)');
+          ctx.fillStyle = gv; ctx.fill();
+          ctx.save(); ctx.clip();
+          ctx.lineWidth = Math.max(1, L * 0.12); ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+          ctx.translate(0, L * 0.06); caminhoCruz(L, h); ctx.translate(0, -L * 0.06);
+          ctx.stroke(); ctx.restore();
+          ctx.restore();
+        } else if (p.t === 'soro') {
+          ctx.save(); ctx.translate(p.x, p.y);
+          if (claro) { ctx.shadowColor = 'rgba(10, 40, 25, 0.22)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1.5; }
+          var R = p.r;
+          ctx.beginPath(); ctx.moveTo(0, -R * 1.5);
+          ctx.bezierCurveTo(R * 0.9, -R * 0.3, R, R * 0.95, 0, R);
+          ctx.bezierCurveTo(-R, R * 0.95, -R * 0.9, -R * 0.3, 0, -R * 1.5);
+          var gs = ctx.createLinearGradient(-R, -R, R, R);
+          gs.addColorStop(0, 'rgba(255,255,255,0.55)'); gs.addColorStop(0.35, c); gs.addColorStop(1, c);
+          ctx.fillStyle = gs; ctx.globalAlpha = alpha * (claro ? 0.95 : 0.75); ctx.fill();
+          ctx.shadowColor = 'transparent';
+          ctx.globalAlpha = alpha; ctx.lineWidth = 1; ctx.strokeStyle = c; ctx.stroke();
+          ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.ellipse(-R * 0.35, -R * 0.05, R * 0.16, R * 0.32, -0.4, 0, 6.283); ctx.fill();
+          ctx.restore();
+        } else if (p.t === 'atadura') {
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot + Math.sin(t * 0.5 + p.fase) * 0.25);
+          if (claro) { ctx.shadowColor = 'rgba(10, 40, 25, 0.22)'; ctx.shadowBlur = 5; ctx.shadowOffsetY = 2; }
+          var A = p.r, hb = A * 0.22, onda = Math.sin(t * 0.9 + p.fase) * hb * 0.6;
+          // faixa ondulada: a borda de cima e a de baixo seguem a mesma onda
+          ctx.beginPath();
+          ctx.moveTo(-A, -hb); ctx.bezierCurveTo(-A * 0.35, -hb - onda, A * 0.35, -hb + onda, A, -hb);
+          ctx.lineTo(A, hb); ctx.bezierCurveTo(A * 0.35, hb + onda, -A * 0.35, hb - onda, -A, hb); ctx.closePath();
+          ctx.globalAlpha = alpha * (claro ? 0.9 : 0.55); ctx.fillStyle = dark ? 'rgba(236,246,240,0.9)' : '#ffffff'; ctx.fill();
+          ctx.shadowColor = 'transparent';
+          ctx.globalAlpha = alpha; ctx.lineWidth = claro ? 1.4 : 1.1; ctx.strokeStyle = c; ctx.stroke();
+          ctx.setLineDash([3, 3]); ctx.lineWidth = 0.9;
+          ctx.beginPath(); ctx.moveTo(-A * 0.9, 0); ctx.bezierCurveTo(-A * 0.3, -onda * 0.5, A * 0.3, onda * 0.5, A * 0.9, 0); ctx.stroke();
+          ctx.setLineDash([]);
+          var cz = hb * 0.55; ctx.fillStyle = c; ctx.fillRect(-cz * 0.3, -cz, cz * 0.6, cz * 2); ctx.fillRect(-cz, -cz * 0.3, cz * 2, cz * 0.6);
           ctx.restore();
         } else if (p.t === 'halo') {
           var g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);

@@ -162,6 +162,27 @@ async function abrirFicha(page) { if (!(await page.evaluate(() => document.getEl
     await page.click('#e-longo');
     assert.match(await texto(page, '#e-aviso'), /Descanso longo/);
 
+    // PV anotado: a cura entra no paciente, vai para o histórico e "Usar em todos" pula quem está cheio
+    await page.fill('#e-pacientes [data-pv="atual"]', '1');
+    await page.press('#e-pacientes [data-pv="atual"]', 'Tab');
+    await page.fill('#e-pacientes [data-pv="max"]', '20');
+    await page.press('#e-pacientes [data-pv="max"]', 'Tab');
+    assert.match(await texto(page, '#e-pacientes'), /abaixo da metade/);
+    await page.fill('#e-nome-paciente', 'Lia');
+    await page.press('#e-nome-paciente', 'Enter');
+    await page.fill('#e-pacientes li:nth-child(2) [data-pv="atual"]', '20');
+    await page.press('#e-pacientes li:nth-child(2) [data-pv="atual"]', 'Tab');
+    await page.fill('#e-pacientes li:nth-child(2) [data-pv="max"]', '20');
+    await page.press('#e-pacientes li:nth-child(2) [data-pv="max"]', 'Tab');
+    await page.click('#e-usar-todos');
+    assert.match(await texto(page, '#e-aviso'), /<b>Thorin<\/b> \+2 PV.*Lia \(PV cheio\)/);
+    assert.strictEqual(await page.inputValue('#e-pacientes li:nth-child(1) [data-pv="atual"]'), '3');
+    assert.match(await texto(page, '#e-pacientes li:nth-child(1)'), /Recebeu: Estabilização Rápida \+2/);
+    await page.click('#e-longo');
+    assert.doesNotMatch(await texto(page, '#e-pacientes'), /Recebeu:/, 'descanso longo limpa o histórico');
+    await page.click('#e-pacientes li:nth-child(2) [data-tirar]');
+    await page.click('#e-pacientes li:nth-child(1) [data-pac]');
+
     // Consulta Grátis (4º nível): estreita a faixa de PV
     await escolher(page, '#f-nivel', '4');
     await page.click('#e-consulta-bloco summary');
@@ -183,10 +204,13 @@ async function abrirFicha(page) { if (!(await page.evaluate(() => document.getEl
 
   await runStage('doutorado', async () => {
     await aba(page, 'doutorado');
+    // Antes do 3º nível: comparação dos 5 arquétipos
+    await escolher(page, '#f-nivel', '2');
+    assert.match(await texto(page, '#d-painel'), /Hematologista.*Personal Trainer/, 'comparação antes do 3º nível');
     const casos = [
-      ['hematologista', 11, /Transfusão/],
-      ['dr_morte', 11, /Hematologia Tóxica/],
-      ['farmaceutico', 15, /Anestésico/],
+      ['hematologista', 11, /Controle Sanguíneo/],
+      ['dr_morte', 11, /Patologia Pestilenta/],
+      ['farmaceutico', 15, /Efeito Placebo/],
       ['medico_clandestino', 11, /Eu Conheço Um Cara/],
       ['personal_trainer', 11, /Treinamento Intensivo/]
     ];
@@ -196,15 +220,22 @@ async function abrirFicha(page) { if (!(await page.evaluate(() => document.getEl
       assert.match(await texto(page, '#d-lado .result-label'), titulo, 'ferramenta principal de ' + arq);
       assert.ok((await page.locator('#d-painel .d-carac').count()) > 0, 'características de ' + arq);
     }
-    // Um contador de cada tipo: Anestésico (Farmacêutico) e favores (Médico Clandestino)
+    // Dr. Morte: o número digitado escolhe o sintoma, sem rolar nada
+    await escolher(page, '#f-arquetipo', 'dr_morte');
+    await page.fill('#d-sintoma', '3');
+    await page.dispatchEvent('#d-sintoma', 'change');
+    assert.strictEqual(await page.locator('#d-lado tr.d-sel').count(), 1, 'linha do sintoma destacada');
+    assert.match(await texto(page, '#d-lado'), /Seu sintoma/);
+    // Anestésico (Farmacêutico): duas doses dão 60 minutos
     await escolher(page, '#f-arquetipo', 'farmaceutico');
     await escolher(page, '#f-nivel', '15');
-    await page.click('#d-lado [data-mais]');
-    await page.click('#d-lado [data-mais]');
-    assert.match(await texto(page, '#d-lado'), /60 minutos/, 'duas doses dão 60 minutos');
+    await page.click('#d-gavetas details[data-t^="Anestésico"] summary');
+    await page.click('#d-gavetas [data-mais="anestesicoDoses"]');
+    await page.click('#d-gavetas [data-mais="anestesicoDoses"]');
+    assert.match(await texto(page, '#d-gavetas'), /60 minutos/, 'duas doses dão 60 minutos');
     await escolher(page, '#f-arquetipo', 'personal_trainer');
     await page.fill('#d-aluno', '<i>Lia</i>');
-    await page.fill('#d-pericia', 'Atletismo');
+    await escolher(page, '#d-pericia', 'Atletismo');
     await page.click('#d-treino [type="submit"]');
     assert.strictEqual(await page.locator('#d-lado i').count(), 0, 'nome do aluno não vira HTML');
     assert.match(await texto(page, '#d-aviso'), /treinou Atletismo/);

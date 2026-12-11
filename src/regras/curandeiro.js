@@ -346,6 +346,16 @@
     return { ok: true, kitUsos: est.kitUsos - custo.kit, estoque: ramos.estoque, usos: usos, ramosUsados: ramos.cores, cura: custo.cura, bonusCura: custo.bonusCura };
   }
 
+  // Cura no PV anotado do paciente. O Bálsamo soma o BP se ele estava abaixo da metade;
+  // sem PV anotado não dá para saber, então o Bálsamo fica de fora e o PV continua em branco
+  function curarPaciente(pv, cura, balsamo) {
+    var atual = pv && pv.atual != null ? pv.atual : null, max = pv && pv.max != null ? pv.max : null;
+    var extra = balsamo && atual != null && max != null && atual < max / 2 ? balsamo : 0;
+    var total = cura ? cura + extra : 0;
+    var novo = atual == null ? null : max == null ? atual + total : Math.max(atual, Math.min(max, atual + total));
+    return { total: total, extra: extra, pv: { atual: novo, max: max } };
+  }
+
   // Descanso curto zera os limites "por descanso curto"; o longo zera também os diários
   function aplicarDescanso(usos, tipo) {
     var zera = tipo === 'longo'
@@ -388,6 +398,44 @@
   function danoArmaEndogena(nivel) {
     var n = nivelCurandeiro(nivel);
     return (n >= 20 ? 3 : n >= 15 ? 2 : 1) + 'd8';
+  }
+
+  // Controle Sanguíneo (Hematologista, p. 50): o número do d8 da tabela dá o tipo
+  function tipoPorDado(d8) {
+    var n = Math.floor(num(d8, 0));
+    var t = COMPATIBILIDADE_SANGUINEA.filter(function (x) { return x.dado === n; })[0];
+    return t ? t.tipo : '';
+  }
+
+  // Transfusão Sanguínea (p. 50): passa PV entre pacientes de sangue compatível.
+  // Não tira mais do que o doador tem nem passa do máximo de quem recebe
+  function transfusao(doador, receptor, qtd) {
+    if (!doador || !receptor || doador.id === receptor.id) return { ok: false, motivo: 'pacientes' };
+    if (!doador.tipo || !receptor.tipo) return { ok: false, motivo: 'tipo' };
+    if (!podeDoarSangue(doador.tipo, receptor.tipo)) return { ok: false, motivo: 'incompativel' };
+    if (doador.pv.atual == null || receptor.pv.atual == null) return { ok: false, motivo: 'pv' };
+    var espaco = receptor.pv.max == null ? Infinity : Math.max(0, receptor.pv.max - receptor.pv.atual);
+    var q = Math.min(Math.max(0, Math.floor(num(qtd, 0))), doador.pv.atual, espaco);
+    if (!q) return { ok: false, motivo: 'zero' };
+    return { ok: true, qtd: q, doador: { atual: doador.pv.atual - q, max: doador.pv.max }, receptor: { atual: receptor.pv.atual + q, max: receptor.pv.max } };
+  }
+
+  // Hematologia Tóxica (Dr. Morte, p. 51): gasta PV e 1 ramo preto ou branco (o mais barato que tiver).
+  // Cair a 0 PV assim é morte, então a conta recusa
+  function criarVeneno(pvAtual, custoPv, estoque) {
+    var pv = Math.floor(num(pvAtual, 0));
+    if (pv - custoPv < 1) return { ok: false, motivo: 'pv' };
+    var cor = ramoMaisBarato(['preto', 'branco'].filter(function (c) { return (estoque[c] || 0) > 0; }));
+    if (!cor) return { ok: false, motivo: 'ramo' };
+    var novo = Object.assign({}, estoque);
+    novo[cor]--;
+    return { ok: true, pv: pv - custoPv, estoque: novo, ramo: cor };
+  }
+
+  // Medicina Rústica (Médico Clandestino, p. 53): o kit improvisado gasta primeiro, porque dá para montar outro no dia seguinte
+  function gastarKits(kit, rustico, qtd) {
+    var r = Math.min(rustico, qtd);
+    return { kit: kit - (qtd - r), rustico: rustico - r };
   }
 
   // Ultra Energético (Farmacêutico, p. 53): exaustão 2 no fim (3 junto com Velocidade); mais de 3 no dia mata
