@@ -120,7 +120,10 @@ Funcionalidade copiada das irmãs usa o mesmo nome, o mesmo lugar na tela e o me
 - [x] **v2.1: Pacientes com PV e um Doutorado que faz coisas**
   Enfermaria com PV dos pacientes, Usar em todos, usos restantes e histórico. Doutorado com ferramentas em todos os arquétipos, tabela de sintomas do Dr. Morte e comparação expansível antes do 3º nível, em índigo. Nenhum dado é rolado pelo app. Fundo da Enfermaria com relevo, selos, soro e ataduras. Cache `curandeiro-v2-1`.
 
-- [ ] **v2.2: Depois do lançamento**
+- [x] **v2.2: Doutorado por nível e Ficha em duas janelas**
+  Seletor 3º · 6º · 11º · 18º no Doutorado, sem gavetas, com a tabela de cada característica no cartão ao lado. Ficha separada da janela Personagens e Mesas (Alt+P). Ponte no Diagnóstico, Backup no rodapé. Pacote da Mesa limpo, abas sincronizadas e fontes só em cache quando chegam certas. Cache `curandeiro-v2-2`.
+
+- [ ] **v2.3: Depois do lançamento**
   O que a v2.0 deixou para conferir com o uso de verdade:
   - [ ] cada item da lista de funcionalidades das irmãs existe aqui, no mesmo lugar e com o mesmo nome;
   - [ ] funciona offline no celular, instalada como app;

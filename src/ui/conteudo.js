@@ -1,6 +1,6 @@
   // Mesas, Homebrew, Modo Editor e Enciclopédia, no mesmo esquema da Cozinha.
   (function () {
-    var elAviso = document.getElementById('x-aviso');
+    var elAviso = document.getElementById('p-aviso');
     function plural(n, um, varios) { return n + ' ' + (n === 1 ? um : varios); }
 
     // Mesas

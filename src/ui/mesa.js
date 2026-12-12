@@ -154,7 +154,7 @@
         });
       });
       [['Resumo p/ Mestre', 'resumo-mestre-btn'], [ESTADO.sessao ? 'Encerrar sessão' : 'Iniciar sessão', 'sessao-btn'], ['Modo Combate', 'combate-btn'], ['Enciclopédia', 'enciclopedia-btn'],
-        ['Ficha, Carteira e backup', 'ficha-btn'], ['Descanso curto', 'e-curto'], ['Descanso longo', 'e-longo'], ['Guia', 'tutorial-btn'],
+        ['Ficha e Carteira', 'ficha-btn'], ['Personagens e Mesas', 'pers-btn'], ['Descanso curto', 'e-curto'], ['Descanso longo', 'e-longo'], ['Guia', 'tutorial-btn'],
         ['Novidades', 'novidades-btn'], ['Diagnóstico', 'diag-btn'], ['Atalhos de teclado', 'atalhos-foot-btn'], ['Trocar tema', 'theme-btn'],
         ['Ficha em Markdown (.md)', 'export-md-btn'], ['Imprimir / PDF', 'print-btn']].forEach(function (x) {
         lista.push({ nome: x[0], tipo: 'Ação', fn: clicar(x[1]) });
@@ -210,9 +210,9 @@
       { curto: '4. Doutorado', titulo: 'Ferramentas do arquétipo', onde: 'Aba Doutorado (tecla 3)', img: './assets/tutorial/04-doutorado.jpg',
         alt: 'Aba Doutorado com as características e as ferramentas do arquétipo',
         texto: 'Cada um dos 5 doutorados tem suas tabelas e contadores: sangue do Hematologista, venenos do Dr. Morte, doses do Farmacêutico, favores do Médico Clandestino e treinos do Personal Trainer.', acao: function () { abrirAba('doutorado'); } },
-      { curto: '5. Ficha', titulo: 'Personagens, Carteira e backup', onde: 'Barra do personagem → Ficha', img: './assets/tutorial/05-ficha.jpg',
-        alt: 'Gaveta da Ficha com Carteira, backup e Ponte',
-        texto: 'Na Ficha ficam os personagens, a Carteira com Dividir saque, os Efeitos no Grupo, o Caderno, o Diário, as Regras da Casa, a Tabela 1–20, o backup, a Ponte e o Imprimir / PDF. Em Mesa ficam o Homebrew e o Modo Editor de cada mesa.', acao: clicar('ficha-btn') },
+      { curto: '5. Ficha', titulo: 'Ficha, personagens e mesas', onde: 'Barra do personagem: botão Ficha (Alt+F) e botão do personagem (Alt+P)', img: './assets/tutorial/05-ficha.jpg',
+        alt: 'Ficha com a Carteira e os Efeitos no Grupo',
+        texto: 'A Ficha guarda o que você usa jogando: a Carteira com Dividir saque, os Efeitos no Grupo, o Caderno, o Diário, a Tabela 1–20 e o Imprimir / PDF. O botão do personagem abre Personagens e Mesas, com a troca de personagem, as Regras da Casa, a Mesa, o Homebrew e o Modo Editor. O backup fica no rodapé e a Ponte, no Diagnóstico.', acao: clicar('ficha-btn') },
       { curto: '6. Mesa', titulo: 'Sessão, Combate e busca', onde: 'Barra do personagem e lupa no topo (Ctrl+K)', img: './assets/tutorial/06-mesa.jpg',
         alt: 'Modo Combate aberto com rodadas e tratamentos rápidos',
         texto: 'Inicie a sessão para ganhar um resumo no fim. O Combate (Alt+B) conta rodadas e usa tratamentos de ação com um clique. Ctrl+K acha qualquer receita, tratamento ou ação, e a Enciclopédia (Alt+E) mostra tudo o que o livro e a mesa têm.', acao: clicar('combate-btn') }

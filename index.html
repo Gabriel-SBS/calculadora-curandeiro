@@ -1636,6 +1636,8 @@
     overflow: visible;
     color: var(--text);
   }
+  .ficha-dialog { max-width: min(720px, calc(100vw - 24px)); }
+  .ficha-body .dados-grid { margin: 0; }
   .nov-dialog::backdrop {
     background: rgba(15, 12, 10, 0.56);
     backdrop-filter: blur(4px);
@@ -2204,7 +2206,6 @@
   .d-carac-topo { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-3); flex-wrap: wrap; }
   .d-carac .t-sub { margin: 4px 0 0; line-height: 1.5; }
   .d-nv { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-dim); white-space: nowrap; }
-  .d-gavetas { display: flex; flex-direction: column; gap: var(--gap, var(--sp-4)); }
   .d-linha { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--sp-3); }
   /* campos de um formulário do Doutorado não encostam no botão logo abaixo */
   .d-linha + .result-actions { margin-top: var(--sp-3); }
@@ -2222,6 +2223,18 @@
   .d-comp .d-mini li { display: grid; gap: 2px; line-height: 1.45; }
   .d-comp .d-mini strong { font-weight: 600; }
   .d-comp { align-items: start; }
+  /* Doutorado: um nível por vez. Seletor no topo, característica e ferramenta embaixo */
+  .d-niveis { grid-template-columns: repeat(var(--k, 4), minmax(0, 1fr)); margin-bottom: var(--sp-5); }
+  .d-niveis .seg-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; white-space: normal; line-height: 1.2; padding: var(--sp-2) 6px; text-align: center; }
+  .d-seg-nv { font-weight: 700; }
+  .d-seg-nome { font-size: var(--fs-xs); font-weight: 500; opacity: .85; }
+  @media (max-width: 560px) { .d-niveis { display: flex; flex-wrap: wrap; } .d-niveis .seg-btn { flex: 1 1 40%; } }
+  .d-sel-caracs h3.t-name { margin: 0; font-size: var(--fs-md, 16px); font-weight: 650; }
+  .d-ferr { margin-top: var(--sp-4); padding-top: var(--sp-4); border-top: 1px solid var(--border); }
+  .d-ferr-tit { margin: 0 0 var(--sp-3); font-size: var(--fs-sm); font-weight: 650; display: flex; justify-content: space-between; gap: var(--sp-3); }
+  .d-ref + .d-ref { margin-top: var(--sp-5); padding-top: var(--sp-5); border-top: 1px solid var(--border); }
+  .d-pacs { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
+  .d-pacs li { display: flex; justify-content: space-between; gap: var(--sp-3); font-size: var(--fs-sm); }
   .d-comp summary { list-style: none; cursor: pointer; display: block; border-radius: var(--r-sm, 6px); }
   .d-comp summary::-webkit-details-marker { display: none; }
   .d-comp summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
@@ -2644,6 +2657,13 @@
   .li-qty-btn-wide { width: auto; padding-inline: 8px; }
   .enc-flags { display: flex; flex-wrap: wrap; gap: 6px; }
 
+  .coz-inline-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
 </style>
 </head>
 <body>
@@ -2663,7 +2683,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v2.1</span>
+          <span class="nov-btn-ver" id="novidades-ver">v2.2</span>
         </button>
         <button type="button" class="nov-btn tut-btn" id="tutorial-btn" title="Guia com prints mostrando onde fica cada função">
           <span>Guia</span>
@@ -2713,7 +2733,7 @@
 
   <section class="coz-quick-perfil" id="ficha-barra" aria-label="Personagem">
     <div class="perfil-sel" id="f-perfil-wrap">
-      <button type="button" class="pers-pill-btn" id="pers-btn" title="Trocar de personagem">
+      <button type="button" class="pers-pill-btn" id="pers-btn" title="Personagens e Mesas (Alt+P)">
         <span class="pers-dot" id="f-dot" aria-hidden="true">C</span>
         <span class="pers-pill-txt">
           <span class="pers-pill-nome" id="pers-btn-nome">Curandeiro</span>
@@ -2721,8 +2741,6 @@
         </span>
         <svg class="pers-pill-seta" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
-      <label class="sr-only" for="f-perfil">Personagem</label>
-      <select id="f-perfil"></select>
     </div>
     <div class="coz-qp-item">
       <label for="f-nivel">Nível</label>
@@ -2735,7 +2753,7 @@
     <span class="coz-qp-bp" id="f-bp">BP +2</span>
     <button type="button" class="btn-ghost coz-bar-btn" id="e-curto" title="Zera os limites por descanso curto">Descanso curto</button>
     <button type="button" class="btn-ghost coz-bar-btn" id="e-longo" title="Zera os limites diários e de descanso; vale como um dia novo">Descanso longo (+1d)</button>
-    <button type="button" class="btn-ghost btn-strong coz-bar-btn" id="ficha-btn" title="Ficha: personagem, Carteira, backup e Ponte">Ficha <span class="ficha-btn-ouro" id="f-carteira">0 PO</span></button>
+    <button type="button" class="btn-ghost btn-strong coz-bar-btn" id="ficha-btn" title="Ficha (Alt+F): Carteira, Efeitos no Grupo, Caderno, Diário e Tabela 1–20">Ficha <span class="ficha-btn-ouro" id="f-carteira">0 PO</span></button>
     <button type="button" class="btn-ghost coz-bar-btn" id="resumo-mestre-btn" title="Copiar resumo do Curandeiro para o Discord ou o Mestre (Alt+R)">Resumo p/ Mestre</button>
     <button type="button" class="btn-ghost coz-bar-btn" id="sessao-btn" title="Iniciar ou encerrar o Modo Sessão, com resumo no fim">Iniciar sessão</button>
     <button type="button" class="btn-ghost coz-bar-btn" id="combate-btn" title="Modo Combate: rodadas, kit e tratamentos rápidos (Alt+B)">Combate</button>
@@ -2810,7 +2828,7 @@
           <div class="toggle-row">
             <div class="toggle-label">
               <span class="t-name" id="b-artesao-nome">Talento Artesão (−20%)</span>
-              <span class="t-sub">Desconto na compra de ramos ou itens herbáceos não-mágicos. A porcentagem muda nas Regras da Casa, na Ficha.</span>
+              <span class="t-sub">Desconto na compra de ramos ou itens herbáceos não-mágicos. A porcentagem muda nas Regras da Casa, em Personagens e Mesas.</span>
             </div>
             <button type="button" class="switch" id="b-artesao" role="switch" aria-checked="false" aria-labelledby="b-artesao-nome"><span class="knob"></span></button>
           </div>
@@ -2971,7 +2989,6 @@
     </section>
   </section>
 
-  <div class="d-gavetas" id="d-gavetas" data-oficina-panel="doutorado" hidden></div>
 
   <aside class="side" id="side">
     <section class="result" id="b-result" data-oficina-panel="botica">
@@ -3033,22 +3050,22 @@
 
   </main>
 
-  <details class="magicos" id="dados">
-    <summary class="magicos-summary">Ficha do Curandeiro <span class="magicos-sub">(personagem, Carteira, backup e Ponte)</span></summary>
-    <div class="magicos-body">
+  <dialog class="nov-dialog ficha-dialog" id="dados" aria-labelledby="ficha-title">
+  <div class="nov-card ficha-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="ficha-title">Ficha do Curandeiro</h2>
+        <p class="nov-sub">Carteira, Efeitos no Grupo, Caderno, Diário e Tabela 1–20 (Alt+F)</p>
+      </div>
+      <div class="coz-inline-actions">
+        <button type="button" class="btn-ghost li-open-btn" id="print-btn" title="Imprimir ou salvar em PDF uma folha limpa da aba aberta">Imprimir / PDF</button>
+      <button type="button" class="nov-close" id="ficha-close" aria-label="Fechar ficha" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      </div>
+    </header>
+    <div class="nov-body ficha-body">
       <div class="dados-grid">
-        <section class="magicos-block">
-          <h3 class="vantagens-title">Personagem</h3>
-          <div class="field-group">
-            <label for="f-nome">Nome</label>
-            <input type="text" id="f-nome" maxlength="40" autocomplete="off" placeholder="Sem nome">
-          </div>
-          <div class="result-actions">
-            <button type="button" class="btn-ghost" id="f-novo">Novo personagem</button>
-            <button type="button" class="btn-ghost" id="f-excluir">Excluir este</button>
-            <button type="button" class="btn-ghost" id="print-btn" title="Imprimir ou salvar em PDF uma folha limpa da aba aberta">Imprimir / PDF</button>
-          </div>
-        </section>
         <section class="magicos-block">
           <h3 class="vantagens-title">Carteira</h3>
           <p class="x-saldo" id="x-saldo"></p>
@@ -3079,42 +3096,6 @@
           </div>
           <p class="mao-obra-note">O troco já se converte sozinho: 10 PC viram 1 PP e 10 PP viram 1 PO a cada lançamento.</p>
           <ul class="lista-items" id="x-hist"></ul>
-        </section>
-        <section class="magicos-block">
-          <h3 class="vantagens-title">Backup</h3>
-          <p class="mao-obra-note">Um arquivo .json com todos os personagens deste navegador. Importar só acrescenta personagens; nada é apagado.</p>
-          <div class="result-actions">
-            <button type="button" class="btn-ghost" id="x-exportar">Baixar backup</button>
-            <label class="btn-ghost">Importar backup<input type="file" id="x-importar" accept=".json,application/json" hidden></label>
-          </div>
-          <h3 class="vantagens-title">Ponte com a Oficina e a Cozinha</h3>
-          <p class="mao-obra-note">Leva a Carteira, os 8 ramos e o multiplicador de economia do personagem ativo para o Forjador ou o Cozinheiro, e traz de lá.</p>
-          <div class="result-actions">
-            <button type="button" class="btn-ghost" id="x-ponte-exportar">Baixar pacote</button>
-            <label class="btn-ghost">Importar pacote<input type="file" id="x-ponte-importar" accept=".json,application/json" hidden></label>
-          </div>
-          <fieldset class="m-troca">
-            <legend>Ao importar</legend>
-            <label class="check"><input type="radio" name="x-modo" value="merge" checked> Somar ao que já tenho</label>
-            <label class="check"><input type="radio" name="x-modo" value="replace"> Substituir pelo do pacote</label>
-          </fieldset>
-        </section>
-        <section class="magicos-block">
-          <h3 class="vantagens-title">Regras da Casa</h3>
-          <p class="mao-obra-note">Valem só para este personagem. O ramo marrom fica na Botica, junto do estoque.</p>
-          <div class="field-group">
-            <label for="rc-economia">Multiplicador de economia (preço dos ramos)</label>
-            <input type="number" id="rc-economia" min="0.5" max="2" step="0.05" inputmode="decimal">
-          </div>
-          <div class="field-group">
-            <label for="rc-artesao-desc">Desconto Artesão (%)</label>
-            <input type="number" id="rc-artesao-desc" min="0" max="50" step="5" inputmode="numeric">
-          </div>
-          <div class="field-group">
-            <label for="rc-horas">Horas de trabalho por dia (para planejar os dias)</label>
-            <select id="rc-horas"><option value="4">4 horas</option><option value="6">6 horas</option><option value="8">8 horas</option><option value="12">12 horas</option></select>
-          </div>
-          <button type="button" class="btn-reset" id="rc-padrao">voltar ao livro</button>
         </section>
         <section class="magicos-block">
           <h3 class="vantagens-title">Efeitos no Grupo <span class="mods-total" id="g-count">0 aliados</span></h3>
@@ -3154,6 +3135,62 @@
             <button type="button" class="btn-ghost" id="di-add">Registrar</button>
           </div>
           <ul class="cad-ck-list" id="di-lista"></ul>
+        </section>
+        <section class="magicos-block t-niveis-bloco">
+          <h3 class="vantagens-title">Tabela 1–20</h3>
+          <p class="mao-obra-note">Bônus de proficiência, características (classe e Doutorado escolhido), receitas e habilidades novas em cada nível (p. 44).</p>
+          <div class="tabela-rolagem"><table class="tabela" id="t-niveis"></table></div>
+        </section>
+      </div>
+      <p class="aviso" id="x-aviso" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+  </dialog>
+
+  <dialog class="nov-dialog ficha-dialog" id="perfis-dialog" aria-labelledby="perfis-title">
+  <div class="nov-card ficha-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="perfis-title">Personagens e Mesas</h2>
+        <p class="nov-sub">Personagens, Regras da Casa, Mesa e Homebrew (Alt+P)</p>
+      </div>
+      <button type="button" class="nov-close" id="perfis-close" aria-label="Fechar Personagens e Mesas" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body ficha-body">
+      <div class="dados-grid">
+        <section class="magicos-block">
+          <h3 class="vantagens-title">Personagem</h3>
+          <div class="field-group">
+            <label for="f-perfil">Personagem ativo</label>
+            <select id="f-perfil"></select>
+          </div>
+          <div class="field-group">
+            <label for="f-nome">Nome</label>
+            <input type="text" id="f-nome" maxlength="40" autocomplete="off" placeholder="Sem nome">
+          </div>
+          <div class="result-actions">
+            <button type="button" class="btn-ghost" id="f-novo">Novo personagem</button>
+            <button type="button" class="btn-ghost" id="f-excluir">Excluir este</button>
+          </div>
+        </section>
+        <section class="magicos-block">
+          <h3 class="vantagens-title">Regras da Casa</h3>
+          <p class="mao-obra-note">Valem só para este personagem. O ramo marrom fica na Botica, junto do estoque.</p>
+          <div class="field-group">
+            <label for="rc-economia">Multiplicador de economia (preço dos ramos)</label>
+            <input type="number" id="rc-economia" min="0.5" max="2" step="0.05" inputmode="decimal">
+          </div>
+          <div class="field-group">
+            <label for="rc-artesao-desc">Desconto Artesão (%)</label>
+            <input type="number" id="rc-artesao-desc" min="0" max="50" step="5" inputmode="numeric">
+          </div>
+          <div class="field-group">
+            <label for="rc-horas">Horas de trabalho por dia (para planejar os dias)</label>
+            <select id="rc-horas"><option value="4">4 horas</option><option value="6">6 horas</option><option value="8">8 horas</option><option value="12">12 horas</option></select>
+          </div>
+          <button type="button" class="btn-reset" id="rc-padrao">voltar ao livro</button>
         </section>
         <section class="magicos-block">
           <h3 class="vantagens-title">Mesa <span class="mods-total" id="ms-info"></span></h3>
@@ -3203,15 +3240,11 @@
           <button type="button" class="btn-ghost btn-strong" id="hb-add">Adicionar à mesa</button>
           <ul class="cad-ck-list" id="hb-lista"></ul>
         </section>
-        <section class="magicos-block t-niveis-bloco">
-          <h3 class="vantagens-title">Tabela 1–20</h3>
-          <p class="mao-obra-note">Bônus de proficiência, características (classe e Doutorado escolhido), receitas e habilidades novas em cada nível (p. 44).</p>
-          <div class="tabela-rolagem"><table class="tabela" id="t-niveis"></table></div>
-        </section>
       </div>
-      <p class="aviso" id="x-aviso" role="status" aria-live="polite"></p>
+      <p class="aviso" id="p-aviso" role="status" aria-live="polite"></p>
     </div>
-  </details>
+  </div>
+  </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-txt"></span><button type="button" class="toast-btn" id="toast-desfazer">Desfazer</button></div>
 
@@ -3226,6 +3259,7 @@
       <button type="button" class="btn-reset" id="export-md-btn">ficha (.md)</button>
       <button type="button" class="btn-reset" id="backup-export-btn">exportar backup (.json)</button>
       <button type="button" class="btn-reset" id="backup-import-btn">importar backup</button>
+      <input type="file" id="x-importar" accept=".json,application/json" hidden>
       <button type="button" class="btn-reset" id="diag-btn">diagnóstico</button>
       <button type="button" class="btn-reset" id="reset-btn">restaurar padrão</button>
     </div>
@@ -3250,6 +3284,7 @@
         <div class="diag-row"><span>Alternar abas (Botica / Enfermaria / Doutorado)</span><strong>1 · 2 · 3</strong></div>
         <div class="diag-row"><span>Focar a busca da aba ativa</span><strong>/</strong></div>
         <div class="diag-row"><span>Abrir a Ficha do Curandeiro</span><strong>Alt + F</strong></div>
+        <div class="diag-row"><span>Abrir Personagens e Mesas</span><strong>Alt + P</strong></div>
         <div class="diag-row"><span>Lançar na Carteira</span><strong>Alt + C</strong></div>
         <div class="diag-row"><span>Copiar o Resumo p/ Mestre</span><strong>Alt + R</strong></div>
         <div class="diag-row"><span>Buscar receita, tratamento ou ação</span><strong>Ctrl + K</strong></div>
@@ -3455,6 +3490,20 @@
       <div class="diag-box" id="diag-storage"></div>
       <div class="diag-box" id="diag-snap"></div>
       <div class="diag-box" id="diag-errors"></div>
+      <section class="diag-box">
+          <h3 class="vantagens-title">Ponte com a Oficina e a Cozinha</h3>
+          <p class="mao-obra-note">Leva a Carteira, os 8 ramos e o multiplicador de economia do personagem ativo para o Forjador ou o Cozinheiro, e traz de lá.</p>
+          <div class="result-actions">
+            <button type="button" class="btn-ghost" id="x-ponte-exportar">Baixar pacote</button>
+            <label class="btn-ghost">Importar pacote<input type="file" id="x-ponte-importar" accept=".json,application/json" hidden></label>
+          </div>
+          <fieldset class="m-troca">
+            <legend>Ao importar</legend>
+            <label class="check"><input type="radio" name="x-modo" value="merge" checked> Somar ao que já tenho</label>
+            <label class="check"><input type="radio" name="x-modo" value="replace"> Substituir pelo do pacote</label>
+          </fieldset>
+        <p class="aviso" id="ponte-aviso" role="status" aria-live="polite"></p>
+      </section>
       <div class="result-actions">
         <button type="button" class="btn-ghost" id="diag-repair-btn">Verificar e reparar</button>
         <button type="button" class="btn-ghost" id="diag-clear-sess-btn">Limpar só a sessão</button>
@@ -3820,7 +3869,7 @@
   var CURANDEIRO_ARQUETIPOS = [
     { id: 'hematologista', nome: 'Hematologista', pagina: 50, caracteristicas: [
       { nivel: 3, nome: 'Controle Sanguíneo', pagina: 50, efeito: 'Truque Moldar Sangue (1 ação, 9 m): move ou coagula até 2 L de sangue, estabiliza uma criatura ou identifica o tipo sanguíneo.' },
-      { nivel: 6, nome: 'Transfusão Sanguínea', pagina: 50, efeito: 'Num descanso curto, troca PV entre até 5 criaturas de sangue compatível (veja a tabela ao lado).' },
+      { nivel: 6, nome: 'Transfusão Sanguínea', pagina: 50, efeito: 'Num descanso curto, troca PV entre até 5 criaturas de sangue compatível (veja a tabela de compatibilidade).' },
       { nivel: 11, nome: 'Hemostasia', pagina: 50, efeito: 'Ação, 9 m: o alvo resiste a cortante, perfurante e concussão e é estabilizado se cair a 0 PV. Mantém gastando a ação.' },
       { nivel: 18, nome: 'Hemorragia', pagina: 51, efeito: 'Ação, 9 m, alvo que sofreu dano cortante ou perfurante: sangra 1d6 por turno, +1d6 por ação gasta, até 5d6.' }
     ] },
@@ -3932,9 +3981,23 @@
   var MANUAL_HORAS = 48;
   var MANUAL_DIAS = 7;
   // "O que tem de novo". Nova versão: um objeto no topo da lista e NOVIDADES_VERSAO atualizado.
-  var NOVIDADES_VERSAO = 'v2.1';
+  var NOVIDADES_VERSAO = 'v2.2';
 
   var NOVIDADES = [
+    {
+      versao: 'v2.2',
+      titulo: 'Doutorado por nível e Ficha em duas janelas',
+      novo: [
+        "Doutorado: um seletor 3º · 6º · 11º · 18º no topo do painel. Cada nível mostra o que a característica faz e a ferramenta logo abaixo, e o cartão ao lado mostra a tabela dela, como a de compatibilidade da Transfusão.",
+        "Janela Personagens e Mesas (Alt+P): personagem ativo, Regras da Casa, Mesa e Homebrew num lugar só."
+      ],
+      alterado: [
+        "A Ficha (Alt+F) ficou só com Carteira, Grupo, Caderno, Diário, Tabela 1–20 e Imprimir / PDF.",
+        "As gavetas do Doutorado sumiram. A Ponte com a Oficina e a Cozinha foi para o Diagnóstico, e o Backup ficou no rodapé.",
+        "Com a Enfermaria aberta em duas abas, mudar algo numa não apaga o que você salvou na outra.",
+        "Textos de homebrew que chegam de outra pessoa pela Mesa são limpos e cortados no tamanho máximo."
+      ]
+    },
     {
       versao: 'v2.1',
       titulo: 'Pacientes com PV e um Doutorado que faz coisas',
@@ -5425,7 +5488,8 @@
     return { id: novoIdMesa('m'), nome: String(nome || 'Mesa principal').slice(0, 40), homebrew: { receitas: [], habilidades: [] }, editor: { receitas: {}, habilidades: {} } };
   }
 
-  function _txt(v, n) { return typeof v === 'string' ? v.slice(0, n).trim() : ''; }
+  // Vem de pacote de outra pessoa e várias telas põem direto no HTML: sem < e > não vira tag
+  function _txt(v, n) { return typeof v === 'string' ? v.slice(0, n).replace(/[<>]/g, '').trim() : ''; }
   function _int(v, min, max, padrao) { return Math.max(min, Math.min(max, Math.floor(num(v, padrao)))); }
   function _idHb(id) { return typeof id === 'string' && /^hb[a-z0-9]{1,30}$/.test(id); }
   function _ehDoLivro(id) {
@@ -6390,8 +6454,7 @@
   })();
 
   // Selects fixos ganham o menu no tema do site, igual à Oficina e à Cozinha
-  vestirSelect(document.getElementById('f-perfil'), { wrap: document.getElementById('f-perfil-wrap'), botao: document.getElementById('pers-btn') });
-  ['f-nivel', 'f-arquetipo', 'e-paciente', 'rc-horas', 'x-saque-n', 'ms-mesa'].forEach(function (id) { vestirSelect(document.getElementById(id)); });
+  ['f-perfil', 'f-nivel', 'f-arquetipo', 'e-paciente', 'rc-horas', 'x-saque-n', 'ms-mesa'].forEach(function (id) { vestirSelect(document.getElementById(id)); });
   vestirSegmentado(document.getElementById('x-moeda'), { classe: 'msel-moeda' });
   // Personagens salvos no navegador e a faixa acima das abas (personagem, nível, Doutorado, Carteira).
   // ESTADO é sempre o estado do personagem ativo; trocar de personagem troca a referência.
@@ -6421,6 +6484,16 @@
     ESTADO = perfilAtivo().estado;
     salvarEstado();
   }
+
+  // Outra aba (ou o app instalado) salvou: usa o que ela gravou, senão a próxima gravação daqui apagaria aquilo
+  window.addEventListener('storage', function (ev) {
+    if (ev.key !== PERFIS_KEY || !ev.newValue) return;
+    var raw = null;
+    try { raw = JSON.parse(ev.newValue); } catch (e) { return; }
+    PERFIS = carregarPerfis({ ativo: PERFIS.ativo, perfis: raw && raw.perfis });
+    ESTADO = perfilAtivo().estado;
+    ouvintesEstado.forEach(function (fn) { fn(); });
+  });
 
   // Troca a lista inteira (importar backup); o ativo continua o mesmo
   function substituirPerfis(dados) {
@@ -6493,10 +6566,19 @@
       PERFIS.perfis.splice(i, 1);
       trocarPerfil(PERFIS.perfis[0].id);
     });
-    document.getElementById('ficha-btn').addEventListener('click', function () {
-      var d = document.getElementById('dados');
-      d.open = true;
-      d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // Ficha (o que se usa jogando) e Personagens e Mesas (o que se configura), janelas como nas irmãs:
+    // o botão abre; o X, o Esc e o clique fora fecham e devolvem o foco ao botão
+    [['ficha-btn', 'dados', 'ficha-close'], ['pers-btn', 'perfis-dialog', 'perfis-close']].forEach(function (t) {
+      var dlg = document.getElementById(t[1]);
+      var focoAntes = null;
+      document.getElementById(t[0]).addEventListener('click', function () {
+        if (dlg.open) return;
+        focoAntes = document.activeElement;
+        dlg.showModal();
+      });
+      document.getElementById(t[2]).addEventListener('click', function () { dlg.close(); });
+      dlg.addEventListener('click', function (ev) { if (ev.target === dlg) dlg.close(); });
+      dlg.addEventListener('close', function () { if (focoAntes && focoAntes.focus) focoAntes.focus(); });
     });
     selNivel.addEventListener('change', function () {
       ESTADO.nivelCurandeiro = nivelCurandeiro(selNivel.value);
@@ -6511,7 +6593,7 @@
     sync();
   })();
 
-  // Chave de Progressão, Regras da Casa e Tabela 1–20 da Ficha
+  // Chave de Progressão, Regras da Casa (Personagens e Mesas) e Tabela 1–20 (Ficha)
   (function () {
     var sw = document.getElementById('prog-switch');
     var elEco = document.getElementById('rc-economia');
@@ -7040,7 +7122,7 @@
     document.getElementById('b-comprar').addEventListener('click', function () {
       var r = comprarFaltantes(ESTADO, opcoesCalculo());
       if (!r.ok) {
-        avisar(r.motivo === 'saldo' ? 'A Carteira não tem ' + fmtMoeda(r.custo) + '. Lance uma entrada na Ficha.' : 'Nada a comprar.');
+        avisar(r.motivo === 'saldo' ? 'A Carteira não tem ' + fmtMoeda(r.custo) + '. Lance uma entrada na Carteira, na Ficha.' : 'Nada a comprar.');
         return;
       }
       guardarDesfazer('Comprou ramos por ' + fmtMoeda(r.custo));
@@ -7587,7 +7669,6 @@
     var elPainel = document.getElementById('d-painel');
     var elSub = document.getElementById('d-sub');
     var elLado = document.getElementById('d-lado');
-    var elGavetas = document.getElementById('d-gavetas');
     var compAbertos = {};
     var TIPOS = COMPATIBILIDADE_SANGUINEA.map(function (t) { return t.tipo; });
     // Valores da rodada (não são salvos). Os campos de paciente começam no paciente escolhido na Enfermaria
@@ -7601,10 +7682,13 @@
 
     function D() { return ESTADO.doutorado; }
 
-    // Cada ferramenta vira o cartão da direita (a primeira) ou uma gaveta abaixo do painel
-    function bloco(titulo, pagina, corpo) {
-      return { titulo: titulo, pagina: pagina, corpo: corpo };
+    // Cada ferramenta aparece no painel, embaixo da característica do nível escolhido.
+    // ref é a tabela de consulta, que vai para o cartão da direita
+    function bloco(titulo, pagina, corpo, ref) {
+      return { titulo: titulo, pagina: pagina, corpo: corpo, ref: ref || '' };
     }
+    // Ferramentas que não têm o mesmo nome da característica a que pertencem
+    var NIVEL_DO_BLOCO = { 'Eu Conheço Um Cara': 3, 'Medicina Rústica': 3, 'Favor dos Grandes e O Cara': 18 };
 
     function contador(chave, rotulo, extra) {
       return '<div class="d-contador"><span class="d-num">' + D()[chave] + '</span> <span class="d-rot">' + rotulo + '</span></div>' +
@@ -7673,7 +7757,7 @@
               (compat == null ? '<p class="mao-obra-note">Escolha duas criaturas diferentes e anote o tipo de cada uma no Controle Sanguíneo.</p>'
                 : '<p class="d-total"><strong>' + (compat ? 'Compatível' : 'Não compatível') + '</strong>: ' + doa.tipo + (compat ? ' pode' : ' não pode') + ' doar para ' + rec.tipo + '.</p>') +
               '<div class="result-actions"><button type="button" class="btn-ghost btn-strong" data-acao="transfusao"' + (compat ? '' : ' disabled') + '>Transferir PV</button></div>') +
-            '<p class="mao-obra-note">Durante um descanso curto, entre até 5 criaturas, você incluído.</p>' +
+            '<p class="mao-obra-note">Durante um descanso curto, entre até 5 criaturas, você incluído.</p>',
             '<table class="tabela d-tabela"><thead><tr><th>d8</th><th>Tipo</th><th>Doa para</th><th>Recebe de</th></tr></thead><tbody>' +
             COMPATIBILIDADE_SANGUINEA.map(function (t) {
               return '<tr><td>' + t.dado + '</td><td>' + t.tipo + '</td><td>' + (t.doaPara.length === 8 ? 'Todos' : t.doaPara.join(', ')) + '</td><td>' + (t.recebeDe.length === 8 ? 'Todos' : t.recebeDe.join(', ')) + '</td></tr>';
@@ -7705,11 +7789,11 @@
         out.push(bloco('Patologia Pestilenta', 51,
           '<p class="d-total">' + (d.sintoma ? 'Seu sintoma: <strong>' + SINTOMAS_DR_MORTE[d.sintoma - 1] + '</strong>' : 'Nenhum sintoma escolhido.') + '</p>' +
           '<div class="d-linha"><div class="field-group"><label for="d-sintoma">Número da tabela (escolha ou role 1d20)</label><input type="number" id="d-sintoma" data-sintoma="1" min="1" max="20" step="1" inputmode="numeric" value="' + (d.sintoma || '') + '" placeholder="1 a 20"></div></div>' +
+          '<p class="mao-obra-note">Só para interpretação: nenhum sintoma dá desvantagem. Você é imune a doenças e venenos e tem desvantagem em Força (Atletismo).</p>',
           '<table class="tabela d-tabela"><thead><tr><th>Nº</th><th>Sintoma</th></tr></thead><tbody>' +
           SINTOMAS_DR_MORTE.map(function (t, i) {
             return '<tr' + (d.sintoma === i + 1 ? ' class="d-sel"' : '') + '><td>' + (i + 1) + '</td><td>' + t + '</td></tr>';
-          }).join('') + '</tbody></table>' +
-          '<p class="mao-obra-note">Só para interpretação: nenhum sintoma dá desvantagem. Você é imune a doenças e venenos e tem desvantagem em Força (Atletismo).</p>'));
+          }).join('') + '</tbody></table>'));
         if (n >= 6) {
           var kitOk = ESTADO.nivelCurandeiro >= MAO_FIRME_NIVEL || ESTADO.kitUsos > 0;
           out.push(bloco('Hematologia Tóxica', 51,
@@ -7764,8 +7848,8 @@
           var dz = d.anestesicoDoses;
           out.push(bloco('Anestésico da Resistência Inabalável', 52,
             contador('anestesicoDoses', 'doses seguidas', 'Passou o efeito') +
-            (dz ? '<p class="d-total">Quando o efeito acabar: <strong>vulnerabilidade por ' + vulnerabilidadeAnestesico(dz) + ' minutos</strong>.</p>' : '') +
-            '<table class="tabela d-tabela"><tbody>' + Object.keys(ANESTESICO_RAMOS).map(function (c) {
+            (dz ? '<p class="d-total">Quando o efeito acabar: <strong>vulnerabilidade por ' + vulnerabilidadeAnestesico(dz) + ' minutos</strong>.</p>' : ''),
+            '<table class="tabela d-tabela"><thead><tr><th>Ramo</th><th>Resistência</th></tr></thead><tbody>' + Object.keys(ANESTESICO_RAMOS).map(function (c) {
               return '<tr><td><span class="ramo-pill"><span class="ramo-dot ramo-' + c + '"></span>' + RAMOS_MAP[c].nome + '</span></td><td>' + ANESTESICO_RAMOS[c].join(', ') + '</td></tr>';
             }).join('') + '</tbody></table>'));
         }
@@ -7901,16 +7985,18 @@
       }
     };
 
+    function cartaoRef(b) {
+      return '<div class="d-ref"><div class="kpi-main"><h2 class="result-label">' + b.titulo + '</h2></div><p class="mao-obra-note">p. ' + b.pagina + '</p>' + b.ref + '</div>';
+    }
+
     function cartao(b) {
-      return '<div class="kpi-main"><h2 class="result-label">' + b.titulo + '</h2></div><p class="mao-obra-note">p. ' + b.pagina + '</p>' + b.corpo +
-        '<p class="aviso" id="d-aviso" role="status" aria-live="polite">' + esc(ultimoAviso) + '</p>';
+      return '<div class="kpi-main"><h2 class="result-label">' + b.titulo + '</h2></div><p class="mao-obra-note">p. ' + b.pagina + '</p>' + b.corpo;
     }
 
     function render() {
       var arq = arquetipoById(ESTADO.arquetipoCurandeiro);
       var n = ESTADO.nivelCurandeiro;
       // As gavetas são refeitas a cada mudança; guarda quais estavam abertas
-      var abertas = Array.prototype.map.call(elGavetas.querySelectorAll('details[open]'), function (d) { return d.getAttribute('data-t'); });
       Array.prototype.forEach.call(elPainel.querySelectorAll('details[data-arq]'), function (d) { compAbertos[d.getAttribute('data-arq')] = d.open; });
       if (!arq || n < DOUTORADO_NIVEIS[0]) {
         document.getElementById('d-titulo').textContent = 'Doutorado em Medicina';
@@ -7922,24 +8008,45 @@
         }).join('') + '</ul>';
         elLado.innerHTML = cartao(bloco('Doutorado em Medicina', 47, '<p class="result-empty">' + (n < DOUTORADO_NIVEIS[0]
           ? 'Os cinco arquétipos chegam no 3º nível. Ao lado, o que cada um ganha no 3º, 6º, 11º e 18º.' : 'Escolha um dos cinco arquétipos no campo Doutorado, acima das abas. Ao lado, o que cada um ganha.') + '</p>'));
-        elGavetas.innerHTML = '';
         return;
       }
       document.getElementById('d-titulo').textContent = arq.nome;
       elSub.textContent = (ESTADO.modoProgressao ? 'Características até o ' + n + 'º nível' : 'Todas as características (Progressão desligada)') + ' · p. ' + arq.pagina;
       var carac = caracteristicasAte(ESTADO.modoProgressao ? n : 20, arq.id).filter(function (c) { return c.origem === arq.id; });
-      elPainel.innerHTML = '<ul class="d-caracs">' + carac.map(function (c) {
-        return '<li class="d-carac' + (c.nivel > n ? ' d-bloqueada' : '') + '"><div class="d-carac-topo"><span class="t-name">' + c.nome + '</span><span class="d-nv">' + c.nivel + 'º nível · p. ' + c.pagina + '</span></div>' +
-          '<p class="t-sub">' + c.efeito + '</p></li>';
-      }).join('') + '</ul>';
       var blocos = FERRAMENTAS[arq.id](n);
-      elLado.innerHTML = cartao(blocos[0]);
-      elGavetas.innerHTML = blocos.slice(1).map(function (b) {
-        return '<details class="magicos" data-t="' + b.titulo + '"' + (abertas.indexOf(b.titulo) >= 0 ? ' open' : '') + '>' +
-          '<summary class="magicos-summary">' + b.titulo + ' <span class="magicos-sub">(p. ' + b.pagina + ')</span></summary>' +
-          '<div class="magicos-body">' + b.corpo + '</div></details>';
-      }).join('');
-      Array.prototype.forEach.call(document.querySelectorAll('#d-lado select, #d-gavetas select'), function (sel) { vestirSelect(sel); });
+      blocos.forEach(function (b) {
+        var c = carac.filter(function (x) { return x.nome === b.titulo; })[0];
+        b.nivel = NIVEL_DO_BLOCO[b.titulo] || (c ? c.nivel : DOUTORADO_NIVEIS[0]);
+      });
+      var niveis = carac.map(function (c) { return c.nivel; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
+      // O nível escolhido volta para o primeiro quando o arquétipo muda
+      if (tmp.arqSel !== arq.id || niveis.indexOf(tmp.nivelSel) < 0) { tmp.arqSel = arq.id; tmp.nivelSel = niveis[0]; }
+      var sel = tmp.nivelSel;
+      var daqui = carac.filter(function (c) { return c.nivel === sel; });
+      var nomes = daqui.map(function (c) { return c.nome; });
+      var ferr = blocos.filter(function (b) { return b.nivel === sel; });
+      elPainel.innerHTML =
+        '<div class="segmented d-niveis" style="--k:' + niveis.length + '" role="group" aria-label="Características por nível">' + niveis.map(function (v) {
+          var ns = carac.filter(function (c) { return c.nivel === v; }).map(function (c) { return c.nome; }).join(' e ');
+          return '<button type="button" class="seg-btn' + (v === sel ? ' active' : '') + '" data-dnivel="' + v + '" aria-pressed="' + (v === sel) + '">' +
+            '<span class="d-seg-nv">' + v + 'º nível</span><span class="d-seg-nome">' + ns + '</span></button>';
+        }).join('') + '</div>' +
+        '<ul class="d-caracs d-sel-caracs">' + daqui.map(function (c) {
+          return '<li class="d-carac' + (c.nivel > n ? ' d-bloqueada' : '') + '"><div class="d-carac-topo"><h3 class="t-name">' + c.nome + '</h3><span class="d-nv">' + c.nivel + 'º nível · p. ' + c.pagina + '</span></div>' +
+            '<p class="t-sub">' + c.efeito + '</p>' + (c.nivel > n ? '<p class="mao-obra-note">Chega no ' + c.nivel + 'º nível.</p>' : '') + '</li>';
+        }).join('') + '</ul>' +
+        ferr.map(function (b) {
+          return '<div class="d-ferr">' + (nomes.indexOf(b.titulo) < 0 ? '<h4 class="d-ferr-tit">' + b.titulo + ' <span class="d-nv">p. ' + b.pagina + '</span></h4>' : '') + b.corpo + '</div>';
+        }).join('') +
+        (sel <= n && !ferr.length ? '<p class="mao-obra-note d-ferr">Esta característica não precisa de conta: é só seguir o texto na mesa.</p>' : '') +
+        '<p class="aviso" id="d-aviso" role="status" aria-live="polite">' + esc(ultimoAviso) + '</p>';
+      // Cartão da direita: a tabela de consulta do nível, ou os pacientes quando não há tabela
+      var comRef = ferr.filter(function (b) { return b.ref; });
+      elLado.innerHTML = comRef.length ? comRef.map(cartaoRef).join('') :
+        cartao(bloco('Pacientes', 0, ESTADO.pacientes.length ? '<ul class="d-pacs">' + ESTADO.pacientes.map(function (p) {
+          return '<li><span>' + esc(p.nome) + '</span><span class="d-nv">' + (p.tipo ? p.tipo + ' · ' : '') + textoPv(p) + '</span></li>';
+        }).join('') + '</ul>' : SEM_PACIENTES)).replace('<p class="mao-obra-note">p. 0</p>', '<p class="mao-obra-note">Da aba Enfermaria</p>');
+      Array.prototype.forEach.call(document.querySelectorAll('#d-painel select, #d-lado select'), function (sel) { vestirSelect(sel); });
     }
 
     function avisar(t) { ultimoAviso = t; var el = document.getElementById('d-aviso'); if (el) el.textContent = t; }
@@ -8096,6 +8203,13 @@
     function aoClicar(ev) {
       var b = ev.target.closest('button');
       if (!b) return;
+      if (b.hasAttribute('data-dnivel')) {
+        tmp.nivelSel = +b.getAttribute('data-dnivel');
+        render();
+        var at = elPainel.querySelector('[data-dnivel="' + tmp.nivelSel + '"]');
+        if (at) at.focus();
+        return;
+      }
       var d = D();
       var a;
       if (b.hasAttribute('data-acao')) { ACOES[b.getAttribute('data-acao')](); return; }
@@ -8214,7 +8328,7 @@
       }
     }
 
-    [elLado, elGavetas].forEach(function (el) {
+    [elPainel, elLado].forEach(function (el) {
       el.addEventListener('click', aoClicar);
       el.addEventListener('change', aoMudar);
       el.addEventListener('submit', aoEnviar);
@@ -8223,7 +8337,7 @@
     aoMudarEstado(render);
     render();
   })();
-  // Carteira, Backup (.json de todos os personagens) e Ponte com o Forjador e o Cozinheiro
+  // Carteira (Ficha), Backup (rodapé, .json de todos os personagens) e Ponte com o Forjador e o Cozinheiro (Diagnóstico)
   (function () {
     var elSaldo = document.getElementById('x-saldo');
     var elHist = document.getElementById('x-hist');
@@ -8236,6 +8350,14 @@
     var sinal = 1;
 
     function avisar(t) { elAviso.textContent = t; }
+    var elPonteAviso = document.getElementById('ponte-aviso');
+    function avisarPonte(t) { elPonteAviso.textContent = t; }
+    // O backup mexe nos personagens: o resultado aparece em Personagens e Mesas
+    function avisarBackup(t) {
+      var dlg = document.getElementById('perfis-dialog');
+      if (!dlg.open) document.getElementById('pers-btn').click();
+      document.getElementById('p-aviso').textContent = t;
+    }
 
     function render() {
       var total = totalPcCarteira(ESTADO.carteira);
@@ -8267,7 +8389,7 @@
       salvarEstado();
     });
 
-    function lerArquivo(input, fn) {
+    function lerArquivo(input, fn, avisar) {
       var f = input.files && input.files[0];
       input.value = '';
       if (!f) return;
@@ -8281,35 +8403,36 @@
 
     function dataArquivo() { return new Date().toISOString().slice(0, 10); }
 
-    document.getElementById('x-exportar').addEventListener('click', function () {
+    // Backup fica no rodapé, como nas irmãs
+    document.getElementById('backup-export-btn').addEventListener('click', function () {
       var json = JSON.stringify(montarBackup(PERFIS), null, 2);
       baixarArquivo(new Blob([json], { type: 'application/json' }), 'enfermaria-backup-' + dataArquivo() + '.json');
-      avisar('Backup de ' + PERFIS.perfis.length + (PERFIS.perfis.length > 1 ? ' personagens' : ' personagem') + ' baixado.');
     });
+    document.getElementById('backup-import-btn').addEventListener('click', function () { document.getElementById('x-importar').click(); });
 
     document.getElementById('x-importar').addEventListener('change', function (ev) {
       lerArquivo(ev.target, function (data) {
         var v = validarBackup(data);
-        if (!v.ok) { avisar(v.erro); return; }
+        if (!v.ok) { avisarBackup(v.erro); return; }
         if (!v.checksumOk && !window.confirm('O arquivo foi alterado depois de exportado (o checksum não bate). Importar mesmo assim?')) return;
         salvarPonto('Antes de importar um backup');
         var r = acrescentarPerfis(PERFIS, v.perfis);
         substituirPerfis(r.dados);
-        avisar(r.entraram + (r.entraram === 1 ? ' personagem entrou' : ' personagens entraram') + ' pelo backup.' +
+        avisarBackup(r.entraram + (r.entraram === 1 ? ' personagem entrou' : ' personagens entraram') + ' pelo backup.' +
           (r.sobraram ? ' ' + r.sobraram + ' ficaram de fora: o limite é ' + MAX_PERFIS + '.' : ''));
-      });
+      }, avisarBackup);
     });
 
     document.getElementById('x-ponte-exportar').addEventListener('click', function () {
       var pac = montarPacoteBancada({ carteira: ESTADO.carteira, estoqueRamos: ESTADO.estoque, regrasCasa: ESTADO.regrasCasa });
       baixarArquivo(new Blob([JSON.stringify(pac, null, 2)], { type: 'application/json' }), 'bancada-pacote-curandeiro-' + dataArquivo() + '.json');
-      avisar('Pacote da Ponte baixado. Importe na Oficina do Forjador ou na Cozinha do Cozinheiro.');
+      avisarPonte('Pacote da Ponte baixado. Importe na Oficina do Forjador ou na Cozinha do Cozinheiro.');
     });
 
     document.getElementById('x-ponte-importar').addEventListener('change', function (ev) {
       lerArquivo(ev.target, function (data) {
         var v = validarPacoteBancada(data);
-        if (!v.ok) { avisar(v.erro); return; }
+        if (!v.ok) { avisarPonte(v.erro); return; }
         if (!v.checksumOk && !window.confirm('O pacote foi alterado depois de exportado (o checksum não bate). Importar mesmo assim?')) return;
         var modo = document.querySelector('input[name="x-modo"]:checked').value;
         salvarPonto('Antes de importar um pacote da Ponte');
@@ -8317,14 +8440,11 @@
         ESTADO.carteira = sanitizarCarteira(r.carteira);
         ESTADO.estoque = Object.assign(estadoPadrao().estoque, r.estoqueRamos);
         ESTADO.regrasCasa = sanitizarRegrasCasa(r.regrasCasa);
-        avisar('Pacote de ' + v.origem + (modo === 'merge' ? ' somado' : ' aplicado') + ': Carteira, ramos e economia atualizados.');
+        avisarPonte('Pacote de ' + v.origem + (modo === 'merge' ? ' somado' : ' aplicado') + ': Carteira, ramos e economia atualizados.');
         salvarEstado();
-      });
+      }, avisarPonte);
     });
 
-    // Rodapé igual ao das irmãs: os mesmos botões de backup da Ficha
-    document.getElementById('backup-export-btn').addEventListener('click', function () { document.getElementById('x-exportar').click(); });
-    document.getElementById('backup-import-btn').addEventListener('click', function () { document.getElementById('x-importar').click(); });
 
     aoMudarEstado(render);
     render();
@@ -8833,7 +8953,7 @@
         });
       });
       [['Resumo p/ Mestre', 'resumo-mestre-btn'], [ESTADO.sessao ? 'Encerrar sessão' : 'Iniciar sessão', 'sessao-btn'], ['Modo Combate', 'combate-btn'], ['Enciclopédia', 'enciclopedia-btn'],
-        ['Ficha, Carteira e backup', 'ficha-btn'], ['Descanso curto', 'e-curto'], ['Descanso longo', 'e-longo'], ['Guia', 'tutorial-btn'],
+        ['Ficha e Carteira', 'ficha-btn'], ['Personagens e Mesas', 'pers-btn'], ['Descanso curto', 'e-curto'], ['Descanso longo', 'e-longo'], ['Guia', 'tutorial-btn'],
         ['Novidades', 'novidades-btn'], ['Diagnóstico', 'diag-btn'], ['Atalhos de teclado', 'atalhos-foot-btn'], ['Trocar tema', 'theme-btn'],
         ['Ficha em Markdown (.md)', 'export-md-btn'], ['Imprimir / PDF', 'print-btn']].forEach(function (x) {
         lista.push({ nome: x[0], tipo: 'Ação', fn: clicar(x[1]) });
@@ -8889,9 +9009,9 @@
       { curto: '4. Doutorado', titulo: 'Ferramentas do arquétipo', onde: 'Aba Doutorado (tecla 3)', img: './assets/tutorial/04-doutorado.jpg',
         alt: 'Aba Doutorado com as características e as ferramentas do arquétipo',
         texto: 'Cada um dos 5 doutorados tem suas tabelas e contadores: sangue do Hematologista, venenos do Dr. Morte, doses do Farmacêutico, favores do Médico Clandestino e treinos do Personal Trainer.', acao: function () { abrirAba('doutorado'); } },
-      { curto: '5. Ficha', titulo: 'Personagens, Carteira e backup', onde: 'Barra do personagem → Ficha', img: './assets/tutorial/05-ficha.jpg',
-        alt: 'Gaveta da Ficha com Carteira, backup e Ponte',
-        texto: 'Na Ficha ficam os personagens, a Carteira com Dividir saque, os Efeitos no Grupo, o Caderno, o Diário, as Regras da Casa, a Tabela 1–20, o backup, a Ponte e o Imprimir / PDF. Em Mesa ficam o Homebrew e o Modo Editor de cada mesa.', acao: clicar('ficha-btn') },
+      { curto: '5. Ficha', titulo: 'Ficha, personagens e mesas', onde: 'Barra do personagem: botão Ficha (Alt+F) e botão do personagem (Alt+P)', img: './assets/tutorial/05-ficha.jpg',
+        alt: 'Ficha com a Carteira e os Efeitos no Grupo',
+        texto: 'A Ficha guarda o que você usa jogando: a Carteira com Dividir saque, os Efeitos no Grupo, o Caderno, o Diário, a Tabela 1–20 e o Imprimir / PDF. O botão do personagem abre Personagens e Mesas, com a troca de personagem, as Regras da Casa, a Mesa, o Homebrew e o Modo Editor. O backup fica no rodapé e a Ponte, no Diagnóstico.', acao: clicar('ficha-btn') },
       { curto: '6. Mesa', titulo: 'Sessão, Combate e busca', onde: 'Barra do personagem e lupa no topo (Ctrl+K)', img: './assets/tutorial/06-mesa.jpg',
         alt: 'Modo Combate aberto com rodadas e tratamentos rápidos',
         texto: 'Inicie a sessão para ganhar um resumo no fim. O Combate (Alt+B) conta rodadas e usa tratamentos de ação com um clique. Ctrl+K acha qualquer receita, tratamento ou ação, e a Enciclopédia (Alt+E) mostra tudo o que o livro e a mesa têm.', acao: clicar('combate-btn') }
@@ -9104,7 +9224,7 @@
   })();
   // Mesas, Homebrew, Modo Editor e Enciclopédia, no mesmo esquema da Cozinha.
   (function () {
-    var elAviso = document.getElementById('x-aviso');
+    var elAviso = document.getElementById('p-aviso');
     function plural(n, um, varios) { return n + ' ' + (n === 1 ? um : varios); }
 
     // Mesas
@@ -9546,8 +9666,7 @@
 
     function abrirFicha(foco) {
       var d = document.getElementById('dados');
-      d.open = true;
-      d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (!d.open) document.getElementById('ficha-btn').click();
       if (foco) document.getElementById(foco).focus({ preventScroll: true });
     }
 
@@ -9571,6 +9690,7 @@
       if (ev.altKey) {
         var k = ev.key.toLowerCase();
         var acao = { f: function () { abrirFicha(); }, c: function () { abrirFicha('x-valor'); },
+          p: function () { document.getElementById('pers-btn').click(); },
           r: function () { document.getElementById('resumo-mestre-btn').click(); },
           b: function () { document.getElementById('combate-btn').click(); },
           e: function () { document.getElementById('enciclopedia-btn').click(); },

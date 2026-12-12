@@ -32,6 +32,5 @@
   })();
 
   // Selects fixos ganham o menu no tema do site, igual à Oficina e à Cozinha
-  vestirSelect(document.getElementById('f-perfil'), { wrap: document.getElementById('f-perfil-wrap'), botao: document.getElementById('pers-btn') });
-  ['f-nivel', 'f-arquetipo', 'e-paciente', 'rc-horas', 'x-saque-n', 'ms-mesa'].forEach(function (id) { vestirSelect(document.getElementById(id)); });
+  ['f-perfil', 'f-nivel', 'f-arquetipo', 'e-paciente', 'rc-horas', 'x-saque-n', 'ms-mesa'].forEach(function (id) { vestirSelect(document.getElementById(id)); });
   vestirSegmentado(document.getElementById('x-moeda'), { classe: 'msel-moeda' });

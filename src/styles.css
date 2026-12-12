@@ -1615,6 +1615,8 @@
     overflow: visible;
     color: var(--text);
   }
+  .ficha-dialog { max-width: min(720px, calc(100vw - 24px)); }
+  .ficha-body .dados-grid { margin: 0; }
   .nov-dialog::backdrop {
     background: rgba(15, 12, 10, 0.56);
     backdrop-filter: blur(4px);
@@ -2183,7 +2185,6 @@
   .d-carac-topo { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-3); flex-wrap: wrap; }
   .d-carac .t-sub { margin: 4px 0 0; line-height: 1.5; }
   .d-nv { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-dim); white-space: nowrap; }
-  .d-gavetas { display: flex; flex-direction: column; gap: var(--gap, var(--sp-4)); }
   .d-linha { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--sp-3); }
   /* campos de um formulário do Doutorado não encostam no botão logo abaixo */
   .d-linha + .result-actions { margin-top: var(--sp-3); }
@@ -2201,6 +2202,18 @@
   .d-comp .d-mini li { display: grid; gap: 2px; line-height: 1.45; }
   .d-comp .d-mini strong { font-weight: 600; }
   .d-comp { align-items: start; }
+  /* Doutorado: um nível por vez. Seletor no topo, característica e ferramenta embaixo */
+  .d-niveis { grid-template-columns: repeat(var(--k, 4), minmax(0, 1fr)); margin-bottom: var(--sp-5); }
+  .d-niveis .seg-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; white-space: normal; line-height: 1.2; padding: var(--sp-2) 6px; text-align: center; }
+  .d-seg-nv { font-weight: 700; }
+  .d-seg-nome { font-size: var(--fs-xs); font-weight: 500; opacity: .85; }
+  @media (max-width: 560px) { .d-niveis { display: flex; flex-wrap: wrap; } .d-niveis .seg-btn { flex: 1 1 40%; } }
+  .d-sel-caracs h3.t-name { margin: 0; font-size: var(--fs-md, 16px); font-weight: 650; }
+  .d-ferr { margin-top: var(--sp-4); padding-top: var(--sp-4); border-top: 1px solid var(--border); }
+  .d-ferr-tit { margin: 0 0 var(--sp-3); font-size: var(--fs-sm); font-weight: 650; display: flex; justify-content: space-between; gap: var(--sp-3); }
+  .d-ref + .d-ref { margin-top: var(--sp-5); padding-top: var(--sp-5); border-top: 1px solid var(--border); }
+  .d-pacs { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
+  .d-pacs li { display: flex; justify-content: space-between; gap: var(--sp-3); font-size: var(--fs-sm); }
   .d-comp summary { list-style: none; cursor: pointer; display: block; border-radius: var(--r-sm, 6px); }
   .d-comp summary::-webkit-details-marker { display: none; }
   .d-comp summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
@@ -2622,3 +2635,10 @@
   .forj-ramo-stock-val { min-width: 24px; text-align: center; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 600; font-size: 13px; }
   .li-qty-btn-wide { width: auto; padding-inline: 8px; }
   .enc-flags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .coz-inline-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }

@@ -22,7 +22,8 @@
     return { id: novoIdMesa('m'), nome: String(nome || 'Mesa principal').slice(0, 40), homebrew: { receitas: [], habilidades: [] }, editor: { receitas: {}, habilidades: {} } };
   }
 
-  function _txt(v, n) { return typeof v === 'string' ? v.slice(0, n).trim() : ''; }
+  // Vem de pacote de outra pessoa e várias telas põem direto no HTML: sem < e > não vira tag
+  function _txt(v, n) { return typeof v === 'string' ? v.slice(0, n).replace(/[<>]/g, '').trim() : ''; }
   function _int(v, min, max, padrao) { return Math.max(min, Math.min(max, Math.floor(num(v, padrao)))); }
   function _idHb(id) { return typeof id === 'string' && /^hb[a-z0-9]{1,30}$/.test(id); }
   function _ehDoLivro(id) {

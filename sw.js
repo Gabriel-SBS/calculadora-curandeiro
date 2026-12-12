@@ -1,4 +1,4 @@
-const CACHE = 'curandeiro-v2-1';
+const CACHE = 'curandeiro-v2-2';
 const PAGINA = './index.html';
 const GUIA = ['01-botica', '02-lista', '03-enfermaria', '04-doutorado', '05-ficha', '06-mesa'].map((n) => './assets/tutorial/' + n + '.jpg');
 const PRECACHE = [PAGINA, './manifest.webmanifest'].concat(GUIA);
@@ -46,8 +46,11 @@ self.addEventListener('fetch', (event) => {
   if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
     event.respondWith(
       caches.match(req).then((salvo) => salvo || fetch(req).then((res) => {
-        const copia = res.clone();
-        caches.open(CACHE).then((cache) => cache.put(req, copia));
+        // Um erro do Google ficaria guardado até a próxima versão
+        if (res.ok || res.type === 'opaque') {
+          const copia = res.clone();
+          caches.open(CACHE).then((cache) => cache.put(req, copia));
+        }
         return res;
       }))
     );

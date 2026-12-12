@@ -1,7 +1,21 @@
   // "O que tem de novo". Nova versão: um objeto no topo da lista e NOVIDADES_VERSAO atualizado.
-  var NOVIDADES_VERSAO = 'v2.1';
+  var NOVIDADES_VERSAO = 'v2.2';
 
   var NOVIDADES = [
+    {
+      versao: 'v2.2',
+      titulo: 'Doutorado por nível e Ficha em duas janelas',
+      novo: [
+        "Doutorado: um seletor 3º · 6º · 11º · 18º no topo do painel. Cada nível mostra o que a característica faz e a ferramenta logo abaixo, e o cartão ao lado mostra a tabela dela, como a de compatibilidade da Transfusão.",
+        "Janela Personagens e Mesas (Alt+P): personagem ativo, Regras da Casa, Mesa e Homebrew num lugar só."
+      ],
+      alterado: [
+        "A Ficha (Alt+F) ficou só com Carteira, Grupo, Caderno, Diário, Tabela 1–20 e Imprimir / PDF.",
+        "As gavetas do Doutorado sumiram. A Ponte com a Oficina e a Cozinha foi para o Diagnóstico, e o Backup ficou no rodapé.",
+        "Com a Enfermaria aberta em duas abas, mudar algo numa não apaga o que você salvou na outra.",
+        "Textos de homebrew que chegam de outra pessoa pela Mesa são limpos e cortados no tamanho máximo."
+      ]
+    },
     {
       versao: 'v2.1',
       titulo: 'Pacientes com PV e um Doutorado que faz coisas',

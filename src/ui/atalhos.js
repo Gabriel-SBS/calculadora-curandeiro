@@ -11,8 +11,7 @@
 
     function abrirFicha(foco) {
       var d = document.getElementById('dados');
-      d.open = true;
-      d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (!d.open) document.getElementById('ficha-btn').click();
       if (foco) document.getElementById(foco).focus({ preventScroll: true });
     }
 
@@ -36,6 +35,7 @@
       if (ev.altKey) {
         var k = ev.key.toLowerCase();
         var acao = { f: function () { abrirFicha(); }, c: function () { abrirFicha('x-valor'); },
+          p: function () { document.getElementById('pers-btn').click(); },
           r: function () { document.getElementById('resumo-mestre-btn').click(); },
           b: function () { document.getElementById('combate-btn').click(); },
           e: function () { document.getElementById('enciclopedia-btn').click(); },

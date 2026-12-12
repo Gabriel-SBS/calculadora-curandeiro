@@ -799,3 +799,24 @@ test('Doutorado: tipo sanguíneo pelo d8 digitado, transfusão, veneno e kit rú
   const k = j(app.gastarKits(3, 2, 3));
   assert.strictEqual(k.rustico, 0); assert.strictEqual(k.kit, 2);
 });
+
+test('Pacote da Mesa de outra pessoa: texto sem tags e números dentro do limite', () => {
+  const corpo = {
+    nome: '<b>Mesa</b>',
+    homebrew: {
+      receitas: [{ id: 'hbx1', nome: '<img src=x onerror=alert(1)>Poção', nivel: 99, preco: 1e12, ramos: [{ id: 'nao-existe', qtd: 3 }, { id: 'azul', qtd: 2 }], efeito: 'cura <script>x</script>' }],
+      habilidades: [{ id: 'hby1', nome: '<svg onload=x>Toque', nivel: -5, kit: 50, ramos: 99, tempo: '<i>1 ação</i>', efeito: 'ok' }]
+    },
+    editor: { receitas: {}, habilidades: {} }
+  };
+  const pacote = Object.assign({ app: app.APP_ID, tipo: app.MESA_PACOTE_TIPO, v: 1, checksum: app.calcBancadaChecksum(corpo) }, corpo);
+  const r = app.validarPacoteMesa(pacote);
+  assert.ok(r.ok, r.erro);
+  const txt = JSON.stringify(r.mesa);
+  assert.ok(!/[<>]/.test(txt), 'nenhum < ou > sobra: ' + txt);
+  const rc = r.mesa.homebrew.receitas[0], hb = r.mesa.homebrew.habilidades[0];
+  assert.ok(rc.nivel <= 20 && rc.preco <= 1e6, 'nível e preço limitados');
+  assert.ok(hb.nivel >= 1 && hb.kit <= 10 && hb.ramos <= 8, 'tratamento limitado');
+  assert.ok(rc.ramos.every((x) => app.RAMOS_MAP[x.id]), 'cor de ramo inexistente sai');
+  assert.strictEqual(app.validarPacoteMesa(Object.assign({}, pacote, { nome: 'outro' })).ok, false, 'pacote alterado é recusado');
+});

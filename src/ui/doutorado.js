@@ -5,7 +5,6 @@
     var elPainel = document.getElementById('d-painel');
     var elSub = document.getElementById('d-sub');
     var elLado = document.getElementById('d-lado');
-    var elGavetas = document.getElementById('d-gavetas');
     var compAbertos = {};
     var TIPOS = COMPATIBILIDADE_SANGUINEA.map(function (t) { return t.tipo; });
     // Valores da rodada (não são salvos). Os campos de paciente começam no paciente escolhido na Enfermaria
@@ -19,10 +18,13 @@
 
     function D() { return ESTADO.doutorado; }
 
-    // Cada ferramenta vira o cartão da direita (a primeira) ou uma gaveta abaixo do painel
-    function bloco(titulo, pagina, corpo) {
-      return { titulo: titulo, pagina: pagina, corpo: corpo };
+    // Cada ferramenta aparece no painel, embaixo da característica do nível escolhido.
+    // ref é a tabela de consulta, que vai para o cartão da direita
+    function bloco(titulo, pagina, corpo, ref) {
+      return { titulo: titulo, pagina: pagina, corpo: corpo, ref: ref || '' };
     }
+    // Ferramentas que não têm o mesmo nome da característica a que pertencem
+    var NIVEL_DO_BLOCO = { 'Eu Conheço Um Cara': 3, 'Medicina Rústica': 3, 'Favor dos Grandes e O Cara': 18 };
 
     function contador(chave, rotulo, extra) {
       return '<div class="d-contador"><span class="d-num">' + D()[chave] + '</span> <span class="d-rot">' + rotulo + '</span></div>' +
@@ -91,7 +93,7 @@
               (compat == null ? '<p class="mao-obra-note">Escolha duas criaturas diferentes e anote o tipo de cada uma no Controle Sanguíneo.</p>'
                 : '<p class="d-total"><strong>' + (compat ? 'Compatível' : 'Não compatível') + '</strong>: ' + doa.tipo + (compat ? ' pode' : ' não pode') + ' doar para ' + rec.tipo + '.</p>') +
               '<div class="result-actions"><button type="button" class="btn-ghost btn-strong" data-acao="transfusao"' + (compat ? '' : ' disabled') + '>Transferir PV</button></div>') +
-            '<p class="mao-obra-note">Durante um descanso curto, entre até 5 criaturas, você incluído.</p>' +
+            '<p class="mao-obra-note">Durante um descanso curto, entre até 5 criaturas, você incluído.</p>',
             '<table class="tabela d-tabela"><thead><tr><th>d8</th><th>Tipo</th><th>Doa para</th><th>Recebe de</th></tr></thead><tbody>' +
             COMPATIBILIDADE_SANGUINEA.map(function (t) {
               return '<tr><td>' + t.dado + '</td><td>' + t.tipo + '</td><td>' + (t.doaPara.length === 8 ? 'Todos' : t.doaPara.join(', ')) + '</td><td>' + (t.recebeDe.length === 8 ? 'Todos' : t.recebeDe.join(', ')) + '</td></tr>';
@@ -123,11 +125,11 @@
         out.push(bloco('Patologia Pestilenta', 51,
           '<p class="d-total">' + (d.sintoma ? 'Seu sintoma: <strong>' + SINTOMAS_DR_MORTE[d.sintoma - 1] + '</strong>' : 'Nenhum sintoma escolhido.') + '</p>' +
           '<div class="d-linha"><div class="field-group"><label for="d-sintoma">Número da tabela (escolha ou role 1d20)</label><input type="number" id="d-sintoma" data-sintoma="1" min="1" max="20" step="1" inputmode="numeric" value="' + (d.sintoma || '') + '" placeholder="1 a 20"></div></div>' +
+          '<p class="mao-obra-note">Só para interpretação: nenhum sintoma dá desvantagem. Você é imune a doenças e venenos e tem desvantagem em Força (Atletismo).</p>',
           '<table class="tabela d-tabela"><thead><tr><th>Nº</th><th>Sintoma</th></tr></thead><tbody>' +
           SINTOMAS_DR_MORTE.map(function (t, i) {
             return '<tr' + (d.sintoma === i + 1 ? ' class="d-sel"' : '') + '><td>' + (i + 1) + '</td><td>' + t + '</td></tr>';
-          }).join('') + '</tbody></table>' +
-          '<p class="mao-obra-note">Só para interpretação: nenhum sintoma dá desvantagem. Você é imune a doenças e venenos e tem desvantagem em Força (Atletismo).</p>'));
+          }).join('') + '</tbody></table>'));
         if (n >= 6) {
           var kitOk = ESTADO.nivelCurandeiro >= MAO_FIRME_NIVEL || ESTADO.kitUsos > 0;
           out.push(bloco('Hematologia Tóxica', 51,
@@ -182,8 +184,8 @@
           var dz = d.anestesicoDoses;
           out.push(bloco('Anestésico da Resistência Inabalável', 52,
             contador('anestesicoDoses', 'doses seguidas', 'Passou o efeito') +
-            (dz ? '<p class="d-total">Quando o efeito acabar: <strong>vulnerabilidade por ' + vulnerabilidadeAnestesico(dz) + ' minutos</strong>.</p>' : '') +
-            '<table class="tabela d-tabela"><tbody>' + Object.keys(ANESTESICO_RAMOS).map(function (c) {
+            (dz ? '<p class="d-total">Quando o efeito acabar: <strong>vulnerabilidade por ' + vulnerabilidadeAnestesico(dz) + ' minutos</strong>.</p>' : ''),
+            '<table class="tabela d-tabela"><thead><tr><th>Ramo</th><th>Resistência</th></tr></thead><tbody>' + Object.keys(ANESTESICO_RAMOS).map(function (c) {
               return '<tr><td><span class="ramo-pill"><span class="ramo-dot ramo-' + c + '"></span>' + RAMOS_MAP[c].nome + '</span></td><td>' + ANESTESICO_RAMOS[c].join(', ') + '</td></tr>';
             }).join('') + '</tbody></table>'));
         }
@@ -319,16 +321,18 @@
       }
     };
 
+    function cartaoRef(b) {
+      return '<div class="d-ref"><div class="kpi-main"><h2 class="result-label">' + b.titulo + '</h2></div><p class="mao-obra-note">p. ' + b.pagina + '</p>' + b.ref + '</div>';
+    }
+
     function cartao(b) {
-      return '<div class="kpi-main"><h2 class="result-label">' + b.titulo + '</h2></div><p class="mao-obra-note">p. ' + b.pagina + '</p>' + b.corpo +
-        '<p class="aviso" id="d-aviso" role="status" aria-live="polite">' + esc(ultimoAviso) + '</p>';
+      return '<div class="kpi-main"><h2 class="result-label">' + b.titulo + '</h2></div><p class="mao-obra-note">p. ' + b.pagina + '</p>' + b.corpo;
     }
 
     function render() {
       var arq = arquetipoById(ESTADO.arquetipoCurandeiro);
       var n = ESTADO.nivelCurandeiro;
       // As gavetas são refeitas a cada mudança; guarda quais estavam abertas
-      var abertas = Array.prototype.map.call(elGavetas.querySelectorAll('details[open]'), function (d) { return d.getAttribute('data-t'); });
       Array.prototype.forEach.call(elPainel.querySelectorAll('details[data-arq]'), function (d) { compAbertos[d.getAttribute('data-arq')] = d.open; });
       if (!arq || n < DOUTORADO_NIVEIS[0]) {
         document.getElementById('d-titulo').textContent = 'Doutorado em Medicina';
@@ -340,24 +344,45 @@
         }).join('') + '</ul>';
         elLado.innerHTML = cartao(bloco('Doutorado em Medicina', 47, '<p class="result-empty">' + (n < DOUTORADO_NIVEIS[0]
           ? 'Os cinco arquétipos chegam no 3º nível. Ao lado, o que cada um ganha no 3º, 6º, 11º e 18º.' : 'Escolha um dos cinco arquétipos no campo Doutorado, acima das abas. Ao lado, o que cada um ganha.') + '</p>'));
-        elGavetas.innerHTML = '';
         return;
       }
       document.getElementById('d-titulo').textContent = arq.nome;
       elSub.textContent = (ESTADO.modoProgressao ? 'Características até o ' + n + 'º nível' : 'Todas as características (Progressão desligada)') + ' · p. ' + arq.pagina;
       var carac = caracteristicasAte(ESTADO.modoProgressao ? n : 20, arq.id).filter(function (c) { return c.origem === arq.id; });
-      elPainel.innerHTML = '<ul class="d-caracs">' + carac.map(function (c) {
-        return '<li class="d-carac' + (c.nivel > n ? ' d-bloqueada' : '') + '"><div class="d-carac-topo"><span class="t-name">' + c.nome + '</span><span class="d-nv">' + c.nivel + 'º nível · p. ' + c.pagina + '</span></div>' +
-          '<p class="t-sub">' + c.efeito + '</p></li>';
-      }).join('') + '</ul>';
       var blocos = FERRAMENTAS[arq.id](n);
-      elLado.innerHTML = cartao(blocos[0]);
-      elGavetas.innerHTML = blocos.slice(1).map(function (b) {
-        return '<details class="magicos" data-t="' + b.titulo + '"' + (abertas.indexOf(b.titulo) >= 0 ? ' open' : '') + '>' +
-          '<summary class="magicos-summary">' + b.titulo + ' <span class="magicos-sub">(p. ' + b.pagina + ')</span></summary>' +
-          '<div class="magicos-body">' + b.corpo + '</div></details>';
-      }).join('');
-      Array.prototype.forEach.call(document.querySelectorAll('#d-lado select, #d-gavetas select'), function (sel) { vestirSelect(sel); });
+      blocos.forEach(function (b) {
+        var c = carac.filter(function (x) { return x.nome === b.titulo; })[0];
+        b.nivel = NIVEL_DO_BLOCO[b.titulo] || (c ? c.nivel : DOUTORADO_NIVEIS[0]);
+      });
+      var niveis = carac.map(function (c) { return c.nivel; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
+      // O nível escolhido volta para o primeiro quando o arquétipo muda
+      if (tmp.arqSel !== arq.id || niveis.indexOf(tmp.nivelSel) < 0) { tmp.arqSel = arq.id; tmp.nivelSel = niveis[0]; }
+      var sel = tmp.nivelSel;
+      var daqui = carac.filter(function (c) { return c.nivel === sel; });
+      var nomes = daqui.map(function (c) { return c.nome; });
+      var ferr = blocos.filter(function (b) { return b.nivel === sel; });
+      elPainel.innerHTML =
+        '<div class="segmented d-niveis" style="--k:' + niveis.length + '" role="group" aria-label="Características por nível">' + niveis.map(function (v) {
+          var ns = carac.filter(function (c) { return c.nivel === v; }).map(function (c) { return c.nome; }).join(' e ');
+          return '<button type="button" class="seg-btn' + (v === sel ? ' active' : '') + '" data-dnivel="' + v + '" aria-pressed="' + (v === sel) + '">' +
+            '<span class="d-seg-nv">' + v + 'º nível</span><span class="d-seg-nome">' + ns + '</span></button>';
+        }).join('') + '</div>' +
+        '<ul class="d-caracs d-sel-caracs">' + daqui.map(function (c) {
+          return '<li class="d-carac' + (c.nivel > n ? ' d-bloqueada' : '') + '"><div class="d-carac-topo"><h3 class="t-name">' + c.nome + '</h3><span class="d-nv">' + c.nivel + 'º nível · p. ' + c.pagina + '</span></div>' +
+            '<p class="t-sub">' + c.efeito + '</p>' + (c.nivel > n ? '<p class="mao-obra-note">Chega no ' + c.nivel + 'º nível.</p>' : '') + '</li>';
+        }).join('') + '</ul>' +
+        ferr.map(function (b) {
+          return '<div class="d-ferr">' + (nomes.indexOf(b.titulo) < 0 ? '<h4 class="d-ferr-tit">' + b.titulo + ' <span class="d-nv">p. ' + b.pagina + '</span></h4>' : '') + b.corpo + '</div>';
+        }).join('') +
+        (sel <= n && !ferr.length ? '<p class="mao-obra-note d-ferr">Esta característica não precisa de conta: é só seguir o texto na mesa.</p>' : '') +
+        '<p class="aviso" id="d-aviso" role="status" aria-live="polite">' + esc(ultimoAviso) + '</p>';
+      // Cartão da direita: a tabela de consulta do nível, ou os pacientes quando não há tabela
+      var comRef = ferr.filter(function (b) { return b.ref; });
+      elLado.innerHTML = comRef.length ? comRef.map(cartaoRef).join('') :
+        cartao(bloco('Pacientes', 0, ESTADO.pacientes.length ? '<ul class="d-pacs">' + ESTADO.pacientes.map(function (p) {
+          return '<li><span>' + esc(p.nome) + '</span><span class="d-nv">' + (p.tipo ? p.tipo + ' · ' : '') + textoPv(p) + '</span></li>';
+        }).join('') + '</ul>' : SEM_PACIENTES)).replace('<p class="mao-obra-note">p. 0</p>', '<p class="mao-obra-note">Da aba Enfermaria</p>');
+      Array.prototype.forEach.call(document.querySelectorAll('#d-painel select, #d-lado select'), function (sel) { vestirSelect(sel); });
     }
 
     function avisar(t) { ultimoAviso = t; var el = document.getElementById('d-aviso'); if (el) el.textContent = t; }
@@ -514,6 +539,13 @@
     function aoClicar(ev) {
       var b = ev.target.closest('button');
       if (!b) return;
+      if (b.hasAttribute('data-dnivel')) {
+        tmp.nivelSel = +b.getAttribute('data-dnivel');
+        render();
+        var at = elPainel.querySelector('[data-dnivel="' + tmp.nivelSel + '"]');
+        if (at) at.focus();
+        return;
+      }
       var d = D();
       var a;
       if (b.hasAttribute('data-acao')) { ACOES[b.getAttribute('data-acao')](); return; }
@@ -632,7 +664,7 @@
       }
     }
 
-    [elLado, elGavetas].forEach(function (el) {
+    [elPainel, elLado].forEach(function (el) {
       el.addEventListener('click', aoClicar);
       el.addEventListener('change', aoMudar);
       el.addEventListener('submit', aoEnviar);

@@ -495,7 +495,7 @@
     document.getElementById('b-comprar').addEventListener('click', function () {
       var r = comprarFaltantes(ESTADO, opcoesCalculo());
       if (!r.ok) {
-        avisar(r.motivo === 'saldo' ? 'A Carteira não tem ' + fmtMoeda(r.custo) + '. Lance uma entrada na Ficha.' : 'Nada a comprar.');
+        avisar(r.motivo === 'saldo' ? 'A Carteira não tem ' + fmtMoeda(r.custo) + '. Lance uma entrada na Carteira, na Ficha.' : 'Nada a comprar.');
         return;
       }
       guardarDesfazer('Comprou ramos por ' + fmtMoeda(r.custo));

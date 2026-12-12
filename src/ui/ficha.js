@@ -27,6 +27,16 @@
     salvarEstado();
   }
 
+  // Outra aba (ou o app instalado) salvou: usa o que ela gravou, senão a próxima gravação daqui apagaria aquilo
+  window.addEventListener('storage', function (ev) {
+    if (ev.key !== PERFIS_KEY || !ev.newValue) return;
+    var raw = null;
+    try { raw = JSON.parse(ev.newValue); } catch (e) { return; }
+    PERFIS = carregarPerfis({ ativo: PERFIS.ativo, perfis: raw && raw.perfis });
+    ESTADO = perfilAtivo().estado;
+    ouvintesEstado.forEach(function (fn) { fn(); });
+  });
+
   // Troca a lista inteira (importar backup); o ativo continua o mesmo
   function substituirPerfis(dados) {
     PERFIS = dados;
@@ -98,10 +108,19 @@
       PERFIS.perfis.splice(i, 1);
       trocarPerfil(PERFIS.perfis[0].id);
     });
-    document.getElementById('ficha-btn').addEventListener('click', function () {
-      var d = document.getElementById('dados');
-      d.open = true;
-      d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // Ficha (o que se usa jogando) e Personagens e Mesas (o que se configura), janelas como nas irmãs:
+    // o botão abre; o X, o Esc e o clique fora fecham e devolvem o foco ao botão
+    [['ficha-btn', 'dados', 'ficha-close'], ['pers-btn', 'perfis-dialog', 'perfis-close']].forEach(function (t) {
+      var dlg = document.getElementById(t[1]);
+      var focoAntes = null;
+      document.getElementById(t[0]).addEventListener('click', function () {
+        if (dlg.open) return;
+        focoAntes = document.activeElement;
+        dlg.showModal();
+      });
+      document.getElementById(t[2]).addEventListener('click', function () { dlg.close(); });
+      dlg.addEventListener('click', function (ev) { if (ev.target === dlg) dlg.close(); });
+      dlg.addEventListener('close', function () { if (focoAntes && focoAntes.focus) focoAntes.focus(); });
     });
     selNivel.addEventListener('change', function () {
       ESTADO.nivelCurandeiro = nivelCurandeiro(selNivel.value);
@@ -116,7 +135,7 @@
     sync();
   })();
 
-  // Chave de Progressão, Regras da Casa e Tabela 1–20 da Ficha
+  // Chave de Progressão, Regras da Casa (Personagens e Mesas) e Tabela 1–20 (Ficha)
   (function () {
     var sw = document.getElementById('prog-switch');
     var elEco = document.getElementById('rc-economia');

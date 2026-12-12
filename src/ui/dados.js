@@ -1,4 +1,4 @@
-  // Carteira, Backup (.json de todos os personagens) e Ponte com o Forjador e o Cozinheiro
+  // Carteira (Ficha), Backup (rodapé, .json de todos os personagens) e Ponte com o Forjador e o Cozinheiro (Diagnóstico)
   (function () {
     var elSaldo = document.getElementById('x-saldo');
     var elHist = document.getElementById('x-hist');
@@ -11,6 +11,14 @@
     var sinal = 1;
 
     function avisar(t) { elAviso.textContent = t; }
+    var elPonteAviso = document.getElementById('ponte-aviso');
+    function avisarPonte(t) { elPonteAviso.textContent = t; }
+    // O backup mexe nos personagens: o resultado aparece em Personagens e Mesas
+    function avisarBackup(t) {
+      var dlg = document.getElementById('perfis-dialog');
+      if (!dlg.open) document.getElementById('pers-btn').click();
+      document.getElementById('p-aviso').textContent = t;
+    }
 
     function render() {
       var total = totalPcCarteira(ESTADO.carteira);
@@ -42,7 +50,7 @@
       salvarEstado();
     });
 
-    function lerArquivo(input, fn) {
+    function lerArquivo(input, fn, avisar) {
       var f = input.files && input.files[0];
       input.value = '';
       if (!f) return;
@@ -56,35 +64,36 @@
 
     function dataArquivo() { return new Date().toISOString().slice(0, 10); }
 
-    document.getElementById('x-exportar').addEventListener('click', function () {
+    // Backup fica no rodapé, como nas irmãs
+    document.getElementById('backup-export-btn').addEventListener('click', function () {
       var json = JSON.stringify(montarBackup(PERFIS), null, 2);
       baixarArquivo(new Blob([json], { type: 'application/json' }), 'enfermaria-backup-' + dataArquivo() + '.json');
-      avisar('Backup de ' + PERFIS.perfis.length + (PERFIS.perfis.length > 1 ? ' personagens' : ' personagem') + ' baixado.');
     });
+    document.getElementById('backup-import-btn').addEventListener('click', function () { document.getElementById('x-importar').click(); });
 
     document.getElementById('x-importar').addEventListener('change', function (ev) {
       lerArquivo(ev.target, function (data) {
         var v = validarBackup(data);
-        if (!v.ok) { avisar(v.erro); return; }
+        if (!v.ok) { avisarBackup(v.erro); return; }
         if (!v.checksumOk && !window.confirm('O arquivo foi alterado depois de exportado (o checksum não bate). Importar mesmo assim?')) return;
         salvarPonto('Antes de importar um backup');
         var r = acrescentarPerfis(PERFIS, v.perfis);
         substituirPerfis(r.dados);
-        avisar(r.entraram + (r.entraram === 1 ? ' personagem entrou' : ' personagens entraram') + ' pelo backup.' +
+        avisarBackup(r.entraram + (r.entraram === 1 ? ' personagem entrou' : ' personagens entraram') + ' pelo backup.' +
           (r.sobraram ? ' ' + r.sobraram + ' ficaram de fora: o limite é ' + MAX_PERFIS + '.' : ''));
-      });
+      }, avisarBackup);
     });
 
     document.getElementById('x-ponte-exportar').addEventListener('click', function () {
       var pac = montarPacoteBancada({ carteira: ESTADO.carteira, estoqueRamos: ESTADO.estoque, regrasCasa: ESTADO.regrasCasa });
       baixarArquivo(new Blob([JSON.stringify(pac, null, 2)], { type: 'application/json' }), 'bancada-pacote-curandeiro-' + dataArquivo() + '.json');
-      avisar('Pacote da Ponte baixado. Importe na Oficina do Forjador ou na Cozinha do Cozinheiro.');
+      avisarPonte('Pacote da Ponte baixado. Importe na Oficina do Forjador ou na Cozinha do Cozinheiro.');
     });
 
     document.getElementById('x-ponte-importar').addEventListener('change', function (ev) {
       lerArquivo(ev.target, function (data) {
         var v = validarPacoteBancada(data);
-        if (!v.ok) { avisar(v.erro); return; }
+        if (!v.ok) { avisarPonte(v.erro); return; }
         if (!v.checksumOk && !window.confirm('O pacote foi alterado depois de exportado (o checksum não bate). Importar mesmo assim?')) return;
         var modo = document.querySelector('input[name="x-modo"]:checked').value;
         salvarPonto('Antes de importar um pacote da Ponte');
@@ -92,14 +101,11 @@
         ESTADO.carteira = sanitizarCarteira(r.carteira);
         ESTADO.estoque = Object.assign(estadoPadrao().estoque, r.estoqueRamos);
         ESTADO.regrasCasa = sanitizarRegrasCasa(r.regrasCasa);
-        avisar('Pacote de ' + v.origem + (modo === 'merge' ? ' somado' : ' aplicado') + ': Carteira, ramos e economia atualizados.');
+        avisarPonte('Pacote de ' + v.origem + (modo === 'merge' ? ' somado' : ' aplicado') + ': Carteira, ramos e economia atualizados.');
         salvarEstado();
-      });
+      }, avisarPonte);
     });
 
-    // Rodapé igual ao das irmãs: os mesmos botões de backup da Ficha
-    document.getElementById('backup-export-btn').addEventListener('click', function () { document.getElementById('x-exportar').click(); });
-    document.getElementById('backup-import-btn').addEventListener('click', function () { document.getElementById('x-importar').click(); });
 
     aoMudarEstado(render);
     render();

@@ -50,13 +50,32 @@ async function escolher(page, sel, valor) {
   }, [sel, valor]);
 }
 const texto = (page, sel) => page.textContent(sel).then((t) => t.replace(/\s+/g, ' ').trim());
-async function aba(page, id) { await page.click('#tab-' + id); }
+async function fecharFicha(page) { await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close())); }
+async function aba(page, id) { await fecharFicha(page); await page.click('#tab-' + id); }
 async function abrirFicha(page) { if (!(await page.evaluate(() => document.getElementById('dados').open))) await page.click('#ficha-btn'); }
 
 (async () => {
   const browser = await abrirNavegador();
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
   let page = await context.newPage();
+  // Ficha, Personagens e Mesas e Diagnóstico são janelas: antes de clicar ou digitar, abre a janela
+  // onde o campo está (pelo botão dela) ou fecha a que estiver na frente, como a pessoa faria
+  const JANELAS = { dados: '#ficha-btn', 'perfis-dialog': '#pers-btn', 'diag-dialog': '#diag-btn' };
+  const clicar = page.click.bind(page);
+  for (const m of ['click', 'fill']) {
+    const orig = page[m].bind(page);
+    page[m] = async (sel, ...r) => {
+      const quer = await page.evaluate(([s, ids]) => {
+        const el = document.querySelector(s);
+        if (!el) return null;
+        const d = el.closest('dialog');
+        return { dentro: d && ids.includes(d.id) ? d.id : '', aberta: ids.find((id) => document.getElementById(id).open) || '' };
+      }, [sel, Object.keys(JANELAS)]).catch(() => null);
+      if (quer && quer.aberta && quer.aberta !== quer.dentro) await page.evaluate((id) => document.getElementById(id).close(), quer.aberta);
+      if (quer && quer.dentro && quer.dentro !== quer.aberta) await clicar(JANELAS[quer.dentro]);
+      return orig(sel, ...r);
+    };
+  }
   page.setDefaultTimeout(8000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -211,28 +230,34 @@ async function abrirFicha(page) { if (!(await page.evaluate(() => document.getEl
       ['hematologista', 11, /Controle Sanguíneo/],
       ['dr_morte', 11, /Patologia Pestilenta/],
       ['farmaceutico', 15, /Efeito Placebo/],
-      ['medico_clandestino', 11, /Eu Conheço Um Cara/],
+      ['medico_clandestino', 11, /Na Margem da Lei/],
       ['personal_trainer', 11, /Treinamento Intensivo/]
     ];
     for (const [arq, nivel, titulo] of casos) {
       await escolher(page, '#f-nivel', String(nivel));
       await escolher(page, '#f-arquetipo', arq);
-      assert.match(await texto(page, '#d-lado .result-label'), titulo, 'ferramenta principal de ' + arq);
+      assert.match(await texto(page, '#d-painel .d-niveis .active'), titulo, 'abre no 3º nível de ' + arq);
       assert.ok((await page.locator('#d-painel .d-carac').count()) > 0, 'características de ' + arq);
+      assert.ok((await page.locator('#d-painel .d-niveis .seg-btn').count()) >= 3, 'seletor com os níveis de ' + arq);
     }
     // Dr. Morte: o número digitado escolhe o sintoma, sem rolar nada
     await escolher(page, '#f-arquetipo', 'dr_morte');
     await page.fill('#d-sintoma', '3');
     await page.dispatchEvent('#d-sintoma', 'change');
     assert.strictEqual(await page.locator('#d-lado tr.d-sel').count(), 1, 'linha do sintoma destacada');
-    assert.match(await texto(page, '#d-lado'), /Seu sintoma/);
+    assert.match(await texto(page, '#d-painel'), /Seu sintoma/);
     // Anestésico (Farmacêutico): duas doses dão 60 minutos
     await escolher(page, '#f-arquetipo', 'farmaceutico');
     await escolher(page, '#f-nivel', '15');
-    await page.click('#d-gavetas details[data-t^="Anestésico"] summary');
-    await page.click('#d-gavetas [data-mais="anestesicoDoses"]');
-    await page.click('#d-gavetas [data-mais="anestesicoDoses"]');
-    assert.match(await texto(page, '#d-gavetas'), /60 minutos/, 'duas doses dão 60 minutos');
+    await page.click('#d-painel [data-dnivel="6"]');
+    assert.match(await texto(page, '#d-lado'), /Resistência/, 'tabela do Anestésico no cartão ao lado');
+    await page.click('#d-painel [data-mais="anestesicoDoses"]');
+    await page.click('#d-painel [data-mais="anestesicoDoses"]');
+    assert.match(await texto(page, '#d-painel'), /60 minutos/, 'duas doses dão 60 minutos');
+    // Hematologista: a tabela de compatibilidade fica ao lado da Transfusão
+    await escolher(page, '#f-arquetipo', 'hematologista');
+    await page.click('#d-painel [data-dnivel="6"]');
+    assert.match(await texto(page, '#d-lado'), /Doa para/, 'compatibilidade no cartão ao lado');
     await escolher(page, '#f-arquetipo', 'personal_trainer');
     await page.fill('#d-aluno', '<i>Lia</i>');
     await escolher(page, '#d-pericia', 'Atletismo');
@@ -249,14 +274,12 @@ async function abrirFicha(page) { if (!(await page.evaluate(() => document.getEl
   });
 
   await runStage('backup', async () => {
-    await abrirFicha(page);
-    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#x-exportar')]);
+    // o backup fica no rodapé, como nas irmãs
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#backup-export-btn')]);
+    assert.match(dl.suggestedFilename(), /\.json$/, 'exportar backup do rodapé baixa o .json');
     const arq = path.join(await dl.path());
     const dados = JSON.parse(fs.readFileSync(arq, 'utf8'));
     assert.ok(dados && JSON.stringify(dados).length > 50, 'backup tem conteúdo');
-    // o rodapé tem o mesmo botão, como nas irmãs
-    const [dl2] = await Promise.all([page.waitForEvent('download'), page.click('#backup-export-btn')]);
-    assert.match(dl2.suggestedFilename(), /\.json$/, 'exportar backup do rodapé baixa o .json');
     const antes = await page.locator('#f-perfil option').count();
     await page.setInputFiles('#x-importar', arq);
     await page.waitForTimeout(200);
@@ -271,7 +294,7 @@ async function abrirFicha(page) { if (!(await page.evaluate(() => document.getEl
     assert.strictEqual(pacote.formato || pacote.format || pacote.tipo, pacote.formato || pacote.format || pacote.tipo);
     await page.setInputFiles('#x-ponte-importar', await dl.path());
     await page.waitForTimeout(200);
-    assert.ok((await texto(page, '#x-aviso')).length > 0, 'importar o pacote dá retorno');
+    assert.ok((await texto(page, '#ponte-aviso')).length > 0, 'importar o pacote dá retorno');
 
     // Pacotes de verdade gerados pelo Forjador e pelo Cozinheiro, se as pastas estiverem ao lado
     const irmas = [['calculadora-forjador', '#ponte-export-btn'], ['calculadora-cozinheiro', '#ponte-export-btn']];
@@ -294,7 +317,7 @@ async function abrirFicha(page) { if (!(await page.evaluate(() => document.getEl
       await outra.close();
       await page.setInputFiles('#x-ponte-importar', caminho);
       await page.waitForTimeout(200);
-      assert.doesNotMatch(await texto(page, '#x-aviso'), /inválid|não é|corromp/i, 'pacote do ' + pasta + ' aceito');
+      assert.doesNotMatch(await texto(page, '#ponte-aviso'), /inválid|não é|corromp/i, 'pacote do ' + pasta + ' aceito');
     }
   });
 
@@ -319,6 +342,10 @@ async function abrirFicha(page) { if (!(await page.evaluate(() => document.getEl
     assert.ok(!(await page.evaluate(() => document.getElementById('b-estoque-details').open)), 'Esc fecha a gaveta');
     await page.keyboard.press('Alt+f');
     assert.ok(await page.evaluate(() => document.getElementById('dados').open), 'Alt+F abre a Ficha');
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Alt+p');
+    assert.ok(await page.evaluate(() => document.getElementById('perfis-dialog').open), 'Alt+P abre Personagens e Mesas');
+    await page.keyboard.press('Escape');
     // Foco visível: Tab chega num controle e ele ganha contorno
     await page.keyboard.press('Tab');
     const contorno = await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle);
@@ -326,12 +353,12 @@ async function abrirFicha(page) { if (!(await page.evaluate(() => document.getEl
   });
 
   await runStage('ervas', async () => {
-    await page.click('#forja-switch');
+    await page.click('#forja-switch', { timeout: 20000 }); // com a animação ligada o clique demora no Edge headless
     assert.ok(await page.evaluate(() => document.documentElement.classList.contains('forja-on')), 'Modo ambiente liga');
     await page.reload();
     assert.ok(await page.evaluate(() => document.documentElement.classList.contains('forja-on')), 'Modo ambiente continua ligado');
     for (const id of ['botica', 'enfermaria', 'doutorado']) await aba(page, id);
-    await page.click('#forja-switch');
+    await page.click('#forja-switch', { timeout: 20000 });
     assert.ok(!(await page.evaluate(() => document.documentElement.classList.contains('forja-on'))), 'Modo ambiente desliga');
   });
 
@@ -572,7 +599,7 @@ async function abrirFicha(page) { if (!(await page.evaluate(() => document.getEl
     await page.click('#x-saque-btn');
     assert.match(await texto(page, '#x-aviso'), /Sua parte: \+25 PO/);
     assert.match(await texto(page, '#f-carteira'), /325/);
-    await page.click('#ficha-btn');
+    await fecharFicha(page);
 
     // Ctrl+K acha um tratamento e abre a Enfermaria nele
     await page.keyboard.press('Control+k');
@@ -682,7 +709,7 @@ async function abrirFicha(page) { if (!(await page.evaluate(() => document.getEl
     await page.fill('#hb-preco', '80');
     await page.fill('#hb-ramos', '2 dourado');
     await page.click('#hb-add');
-    assert.match(await texto(page, '#x-aviso'), /8 cores/, 'cor inválida avisa');
+    assert.match(await texto(page, '#p-aviso'), /8 cores/, 'cor inválida avisa');
     await page.fill('#hb-ramos', '2 azul');
     await page.fill('#hb-efeito', 'Dorme <b>bem</b>.');
     await page.click('#hb-add');
@@ -732,7 +759,7 @@ async function abrirFicha(page) { if (!(await page.evaluate(() => document.getEl
     assert.match(await texto(page, '#b-venda'), /300/, 'mesa nova usa o preço do livro');
     await abrirFicha(page);
     await page.setInputFiles('#ms-arquivo', caminho);
-    await page.waitForFunction(() => /importada/.test(document.getElementById('x-aviso').textContent));
+    await page.waitForFunction(() => /importada/.test(document.getElementById('p-aviso').textContent));
     assert.match(await texto(page, '#ms-info'), /2 homebrews · 1 edição/);
     await page.click('#ficha-btn');
 

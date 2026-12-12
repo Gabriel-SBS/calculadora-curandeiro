@@ -39,7 +39,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v2.1</span>
+          <span class="nov-btn-ver" id="novidades-ver">v2.2</span>
         </button>
         <button type="button" class="nov-btn tut-btn" id="tutorial-btn" title="Guia com prints mostrando onde fica cada função">
           <span>Guia</span>
@@ -89,7 +89,7 @@
 
   <section class="coz-quick-perfil" id="ficha-barra" aria-label="Personagem">
     <div class="perfil-sel" id="f-perfil-wrap">
-      <button type="button" class="pers-pill-btn" id="pers-btn" title="Trocar de personagem">
+      <button type="button" class="pers-pill-btn" id="pers-btn" title="Personagens e Mesas (Alt+P)">
         <span class="pers-dot" id="f-dot" aria-hidden="true">C</span>
         <span class="pers-pill-txt">
           <span class="pers-pill-nome" id="pers-btn-nome">Curandeiro</span>
@@ -97,8 +97,6 @@
         </span>
         <svg class="pers-pill-seta" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
-      <label class="sr-only" for="f-perfil">Personagem</label>
-      <select id="f-perfil"></select>
     </div>
     <div class="coz-qp-item">
       <label for="f-nivel">Nível</label>
@@ -111,7 +109,7 @@
     <span class="coz-qp-bp" id="f-bp">BP +2</span>
     <button type="button" class="btn-ghost coz-bar-btn" id="e-curto" title="Zera os limites por descanso curto">Descanso curto</button>
     <button type="button" class="btn-ghost coz-bar-btn" id="e-longo" title="Zera os limites diários e de descanso; vale como um dia novo">Descanso longo (+1d)</button>
-    <button type="button" class="btn-ghost btn-strong coz-bar-btn" id="ficha-btn" title="Ficha: personagem, Carteira, backup e Ponte">Ficha <span class="ficha-btn-ouro" id="f-carteira">0 PO</span></button>
+    <button type="button" class="btn-ghost btn-strong coz-bar-btn" id="ficha-btn" title="Ficha (Alt+F): Carteira, Efeitos no Grupo, Caderno, Diário e Tabela 1–20">Ficha <span class="ficha-btn-ouro" id="f-carteira">0 PO</span></button>
     <button type="button" class="btn-ghost coz-bar-btn" id="resumo-mestre-btn" title="Copiar resumo do Curandeiro para o Discord ou o Mestre (Alt+R)">Resumo p/ Mestre</button>
     <button type="button" class="btn-ghost coz-bar-btn" id="sessao-btn" title="Iniciar ou encerrar o Modo Sessão, com resumo no fim">Iniciar sessão</button>
     <button type="button" class="btn-ghost coz-bar-btn" id="combate-btn" title="Modo Combate: rodadas, kit e tratamentos rápidos (Alt+B)">Combate</button>
@@ -186,7 +184,7 @@
           <div class="toggle-row">
             <div class="toggle-label">
               <span class="t-name" id="b-artesao-nome">Talento Artesão (−20%)</span>
-              <span class="t-sub">Desconto na compra de ramos ou itens herbáceos não-mágicos. A porcentagem muda nas Regras da Casa, na Ficha.</span>
+              <span class="t-sub">Desconto na compra de ramos ou itens herbáceos não-mágicos. A porcentagem muda nas Regras da Casa, em Personagens e Mesas.</span>
             </div>
             <button type="button" class="switch" id="b-artesao" role="switch" aria-checked="false" aria-labelledby="b-artesao-nome"><span class="knob"></span></button>
           </div>
@@ -347,7 +345,6 @@
     </section>
   </section>
 
-  <div class="d-gavetas" id="d-gavetas" data-oficina-panel="doutorado" hidden></div>
 
   <aside class="side" id="side">
     <section class="result" id="b-result" data-oficina-panel="botica">
@@ -409,22 +406,22 @@
 
   </main>
 
-  <details class="magicos" id="dados">
-    <summary class="magicos-summary">Ficha do Curandeiro <span class="magicos-sub">(personagem, Carteira, backup e Ponte)</span></summary>
-    <div class="magicos-body">
+  <dialog class="nov-dialog ficha-dialog" id="dados" aria-labelledby="ficha-title">
+  <div class="nov-card ficha-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="ficha-title">Ficha do Curandeiro</h2>
+        <p class="nov-sub">Carteira, Efeitos no Grupo, Caderno, Diário e Tabela 1–20 (Alt+F)</p>
+      </div>
+      <div class="coz-inline-actions">
+        <button type="button" class="btn-ghost li-open-btn" id="print-btn" title="Imprimir ou salvar em PDF uma folha limpa da aba aberta">Imprimir / PDF</button>
+      <button type="button" class="nov-close" id="ficha-close" aria-label="Fechar ficha" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      </div>
+    </header>
+    <div class="nov-body ficha-body">
       <div class="dados-grid">
-        <section class="magicos-block">
-          <h3 class="vantagens-title">Personagem</h3>
-          <div class="field-group">
-            <label for="f-nome">Nome</label>
-            <input type="text" id="f-nome" maxlength="40" autocomplete="off" placeholder="Sem nome">
-          </div>
-          <div class="result-actions">
-            <button type="button" class="btn-ghost" id="f-novo">Novo personagem</button>
-            <button type="button" class="btn-ghost" id="f-excluir">Excluir este</button>
-            <button type="button" class="btn-ghost" id="print-btn" title="Imprimir ou salvar em PDF uma folha limpa da aba aberta">Imprimir / PDF</button>
-          </div>
-        </section>
         <section class="magicos-block">
           <h3 class="vantagens-title">Carteira</h3>
           <p class="x-saldo" id="x-saldo"></p>
@@ -455,42 +452,6 @@
           </div>
           <p class="mao-obra-note">O troco já se converte sozinho: 10 PC viram 1 PP e 10 PP viram 1 PO a cada lançamento.</p>
           <ul class="lista-items" id="x-hist"></ul>
-        </section>
-        <section class="magicos-block">
-          <h3 class="vantagens-title">Backup</h3>
-          <p class="mao-obra-note">Um arquivo .json com todos os personagens deste navegador. Importar só acrescenta personagens; nada é apagado.</p>
-          <div class="result-actions">
-            <button type="button" class="btn-ghost" id="x-exportar">Baixar backup</button>
-            <label class="btn-ghost">Importar backup<input type="file" id="x-importar" accept=".json,application/json" hidden></label>
-          </div>
-          <h3 class="vantagens-title">Ponte com a Oficina e a Cozinha</h3>
-          <p class="mao-obra-note">Leva a Carteira, os 8 ramos e o multiplicador de economia do personagem ativo para o Forjador ou o Cozinheiro, e traz de lá.</p>
-          <div class="result-actions">
-            <button type="button" class="btn-ghost" id="x-ponte-exportar">Baixar pacote</button>
-            <label class="btn-ghost">Importar pacote<input type="file" id="x-ponte-importar" accept=".json,application/json" hidden></label>
-          </div>
-          <fieldset class="m-troca">
-            <legend>Ao importar</legend>
-            <label class="check"><input type="radio" name="x-modo" value="merge" checked> Somar ao que já tenho</label>
-            <label class="check"><input type="radio" name="x-modo" value="replace"> Substituir pelo do pacote</label>
-          </fieldset>
-        </section>
-        <section class="magicos-block">
-          <h3 class="vantagens-title">Regras da Casa</h3>
-          <p class="mao-obra-note">Valem só para este personagem. O ramo marrom fica na Botica, junto do estoque.</p>
-          <div class="field-group">
-            <label for="rc-economia">Multiplicador de economia (preço dos ramos)</label>
-            <input type="number" id="rc-economia" min="0.5" max="2" step="0.05" inputmode="decimal">
-          </div>
-          <div class="field-group">
-            <label for="rc-artesao-desc">Desconto Artesão (%)</label>
-            <input type="number" id="rc-artesao-desc" min="0" max="50" step="5" inputmode="numeric">
-          </div>
-          <div class="field-group">
-            <label for="rc-horas">Horas de trabalho por dia (para planejar os dias)</label>
-            <select id="rc-horas"><option value="4">4 horas</option><option value="6">6 horas</option><option value="8">8 horas</option><option value="12">12 horas</option></select>
-          </div>
-          <button type="button" class="btn-reset" id="rc-padrao">voltar ao livro</button>
         </section>
         <section class="magicos-block">
           <h3 class="vantagens-title">Efeitos no Grupo <span class="mods-total" id="g-count">0 aliados</span></h3>
@@ -530,6 +491,62 @@
             <button type="button" class="btn-ghost" id="di-add">Registrar</button>
           </div>
           <ul class="cad-ck-list" id="di-lista"></ul>
+        </section>
+        <section class="magicos-block t-niveis-bloco">
+          <h3 class="vantagens-title">Tabela 1–20</h3>
+          <p class="mao-obra-note">Bônus de proficiência, características (classe e Doutorado escolhido), receitas e habilidades novas em cada nível (p. 44).</p>
+          <div class="tabela-rolagem"><table class="tabela" id="t-niveis"></table></div>
+        </section>
+      </div>
+      <p class="aviso" id="x-aviso" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+  </dialog>
+
+  <dialog class="nov-dialog ficha-dialog" id="perfis-dialog" aria-labelledby="perfis-title">
+  <div class="nov-card ficha-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="perfis-title">Personagens e Mesas</h2>
+        <p class="nov-sub">Personagens, Regras da Casa, Mesa e Homebrew (Alt+P)</p>
+      </div>
+      <button type="button" class="nov-close" id="perfis-close" aria-label="Fechar Personagens e Mesas" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body ficha-body">
+      <div class="dados-grid">
+        <section class="magicos-block">
+          <h3 class="vantagens-title">Personagem</h3>
+          <div class="field-group">
+            <label for="f-perfil">Personagem ativo</label>
+            <select id="f-perfil"></select>
+          </div>
+          <div class="field-group">
+            <label for="f-nome">Nome</label>
+            <input type="text" id="f-nome" maxlength="40" autocomplete="off" placeholder="Sem nome">
+          </div>
+          <div class="result-actions">
+            <button type="button" class="btn-ghost" id="f-novo">Novo personagem</button>
+            <button type="button" class="btn-ghost" id="f-excluir">Excluir este</button>
+          </div>
+        </section>
+        <section class="magicos-block">
+          <h3 class="vantagens-title">Regras da Casa</h3>
+          <p class="mao-obra-note">Valem só para este personagem. O ramo marrom fica na Botica, junto do estoque.</p>
+          <div class="field-group">
+            <label for="rc-economia">Multiplicador de economia (preço dos ramos)</label>
+            <input type="number" id="rc-economia" min="0.5" max="2" step="0.05" inputmode="decimal">
+          </div>
+          <div class="field-group">
+            <label for="rc-artesao-desc">Desconto Artesão (%)</label>
+            <input type="number" id="rc-artesao-desc" min="0" max="50" step="5" inputmode="numeric">
+          </div>
+          <div class="field-group">
+            <label for="rc-horas">Horas de trabalho por dia (para planejar os dias)</label>
+            <select id="rc-horas"><option value="4">4 horas</option><option value="6">6 horas</option><option value="8">8 horas</option><option value="12">12 horas</option></select>
+          </div>
+          <button type="button" class="btn-reset" id="rc-padrao">voltar ao livro</button>
         </section>
         <section class="magicos-block">
           <h3 class="vantagens-title">Mesa <span class="mods-total" id="ms-info"></span></h3>
@@ -579,15 +596,11 @@
           <button type="button" class="btn-ghost btn-strong" id="hb-add">Adicionar à mesa</button>
           <ul class="cad-ck-list" id="hb-lista"></ul>
         </section>
-        <section class="magicos-block t-niveis-bloco">
-          <h3 class="vantagens-title">Tabela 1–20</h3>
-          <p class="mao-obra-note">Bônus de proficiência, características (classe e Doutorado escolhido), receitas e habilidades novas em cada nível (p. 44).</p>
-          <div class="tabela-rolagem"><table class="tabela" id="t-niveis"></table></div>
-        </section>
       </div>
-      <p class="aviso" id="x-aviso" role="status" aria-live="polite"></p>
+      <p class="aviso" id="p-aviso" role="status" aria-live="polite"></p>
     </div>
-  </details>
+  </div>
+  </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-txt"></span><button type="button" class="toast-btn" id="toast-desfazer">Desfazer</button></div>
 
@@ -602,6 +615,7 @@
       <button type="button" class="btn-reset" id="export-md-btn">ficha (.md)</button>
       <button type="button" class="btn-reset" id="backup-export-btn">exportar backup (.json)</button>
       <button type="button" class="btn-reset" id="backup-import-btn">importar backup</button>
+      <input type="file" id="x-importar" accept=".json,application/json" hidden>
       <button type="button" class="btn-reset" id="diag-btn">diagnóstico</button>
       <button type="button" class="btn-reset" id="reset-btn">restaurar padrão</button>
     </div>
@@ -626,6 +640,7 @@
         <div class="diag-row"><span>Alternar abas (Botica / Enfermaria / Doutorado)</span><strong>1 · 2 · 3</strong></div>
         <div class="diag-row"><span>Focar a busca da aba ativa</span><strong>/</strong></div>
         <div class="diag-row"><span>Abrir a Ficha do Curandeiro</span><strong>Alt + F</strong></div>
+        <div class="diag-row"><span>Abrir Personagens e Mesas</span><strong>Alt + P</strong></div>
         <div class="diag-row"><span>Lançar na Carteira</span><strong>Alt + C</strong></div>
         <div class="diag-row"><span>Copiar o Resumo p/ Mestre</span><strong>Alt + R</strong></div>
         <div class="diag-row"><span>Buscar receita, tratamento ou ação</span><strong>Ctrl + K</strong></div>
@@ -831,6 +846,20 @@
       <div class="diag-box" id="diag-storage"></div>
       <div class="diag-box" id="diag-snap"></div>
       <div class="diag-box" id="diag-errors"></div>
+      <section class="diag-box">
+          <h3 class="vantagens-title">Ponte com a Oficina e a Cozinha</h3>
+          <p class="mao-obra-note">Leva a Carteira, os 8 ramos e o multiplicador de economia do personagem ativo para o Forjador ou o Cozinheiro, e traz de lá.</p>
+          <div class="result-actions">
+            <button type="button" class="btn-ghost" id="x-ponte-exportar">Baixar pacote</button>
+            <label class="btn-ghost">Importar pacote<input type="file" id="x-ponte-importar" accept=".json,application/json" hidden></label>
+          </div>
+          <fieldset class="m-troca">
+            <legend>Ao importar</legend>
+            <label class="check"><input type="radio" name="x-modo" value="merge" checked> Somar ao que já tenho</label>
+            <label class="check"><input type="radio" name="x-modo" value="replace"> Substituir pelo do pacote</label>
+          </fieldset>
+        <p class="aviso" id="ponte-aviso" role="status" aria-live="polite"></p>
+      </section>
       <div class="result-actions">
         <button type="button" class="btn-ghost" id="diag-repair-btn">Verificar e reparar</button>
         <button type="button" class="btn-ghost" id="diag-clear-sess-btn">Limpar só a sessão</button>

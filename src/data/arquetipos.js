@@ -4,7 +4,7 @@
   var CURANDEIRO_ARQUETIPOS = [
     { id: 'hematologista', nome: 'Hematologista', pagina: 50, caracteristicas: [
       { nivel: 3, nome: 'Controle Sanguíneo', pagina: 50, efeito: 'Truque Moldar Sangue (1 ação, 9 m): move ou coagula até 2 L de sangue, estabiliza uma criatura ou identifica o tipo sanguíneo.' },
-      { nivel: 6, nome: 'Transfusão Sanguínea', pagina: 50, efeito: 'Num descanso curto, troca PV entre até 5 criaturas de sangue compatível (veja a tabela ao lado).' },
+      { nivel: 6, nome: 'Transfusão Sanguínea', pagina: 50, efeito: 'Num descanso curto, troca PV entre até 5 criaturas de sangue compatível (veja a tabela de compatibilidade).' },
       { nivel: 11, nome: 'Hemostasia', pagina: 50, efeito: 'Ação, 9 m: o alvo resiste a cortante, perfurante e concussão e é estabilizado se cair a 0 PV. Mantém gastando a ação.' },
       { nivel: 18, nome: 'Hemorragia', pagina: 51, efeito: 'Ação, 9 m, alvo que sofreu dano cortante ou perfurante: sangra 1d6 por turno, +1d6 por ação gasta, até 5d6.' }
     ] },
