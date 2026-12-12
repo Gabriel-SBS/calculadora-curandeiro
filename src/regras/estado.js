@@ -15,10 +15,8 @@
     caderno: { notas: '', checklist: [] }, // checklist: [{ t, ok }]
     diario: [], // [{ ts, titulo, notas }], o mais novo primeiro
     regrasCasa: null, // preenchido com REGRAS_CASA_PADRAO em estadoPadrao(); a Ponte traz o multiplicador de economia
-    // Regra da Casa, desligada por padrão; ligada, segue o livro (1 PO, troca qualquer cor)
-    ramoMarrom: { ativo: false, preco: 1, troca: ['amarelo', 'verde', 'laranja', 'roxo', 'vermelho', 'azul', 'branco', 'preto'] },
     // Botica
-    estoque: { amarelo: 0, verde: 0, laranja: 0, roxo: 0, vermelho: 0, azul: 0, branco: 0, preto: 0 },
+    estoque: { amarelo: 0, verde: 0, laranja: 0, roxo: 0, vermelho: 0, azul: 0, branco: 0, preto: 0, marrom: 0 }, // marrom: só da Raiz (p. 48)
     lista: [], // [{ id, qtd }]
     escolhas: {}, // { idDaReceita: cor } para ramo "qualquer" ou "X ou Y"
     bases: {}, // { idDaReceita: idDaBase } para Diluído e Melhoradas
@@ -63,7 +61,6 @@
     e.nomePersonagem = typeof raw.nomePersonagem === 'string' ? raw.nomePersonagem.slice(0, 80) : '';
     e.nivelCurandeiro = nivelCurandeiro(raw.nivelCurandeiro);
     e.arquetipoCurandeiro = arquetipoById(raw.arquetipoCurandeiro) ? raw.arquetipoCurandeiro : '';
-    e.ramoMarrom = sanitizarRamoMarrom(raw.ramoMarrom);
     e.modoProgressao = raw.modoProgressao !== false;
     e.orcamento = Math.max(0, Math.min(1e7, num(raw.orcamento, 0)));
     e.sessao = sanitizarSessao(raw.sessao);

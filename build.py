@@ -23,6 +23,7 @@ APP_PARTS = [
     SRC / "data" / "novidades.js",
     SRC / "core" / "util.js",
     SRC / "core" / "icones.js",
+    SRC / "core" / "rolador.js",
     SRC / "regras" / "estado.js",
     SRC / "regras" / "comum.js",
     SRC / "regras" / "curandeiro.js",

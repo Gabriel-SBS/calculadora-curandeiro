@@ -175,23 +175,22 @@ test('Receitas sobre qualquer base: sem base avisam, com base somam', () => {
   assert.equal(c.custoPo, 5 * 150 + 5 * 50 + 50 + 50 + 4 * 5);
 });
 
-test('Ramo marrom: Regra da Casa desligada por padrão, só a partir do nível 10', () => {
-  const livro = { ...app.estadoPadrao().ramoMarrom, ativo: true };
-  assert.equal(app.estadoPadrao().ramoMarrom.ativo, false);
-  assert.equal(app.custoReceita('ultima_pocao', { nivel: 20 }).custoComMarrom, 4500, 'desligado');
-  assert.equal(app.custoReceita('ultima_pocao', { nivel: 9, marrom: livro }).custoComMarrom, 4500, 'sem Raiz');
-  const tudo = app.custoReceita('ultima_pocao', { nivel: 10, marrom: livro });
-  assert.equal(tudo.marromMax, 50);
-  assert.equal(tudo.custoComMarrom, 50);
-  const casa = app.custoReceita('ultima_pocao', { nivel: 10, marrom: { ativo: true, preco: 10, troca: ['vermelho', 'azul'] } });
-  assert.equal(casa.marromMax, 30);
-  assert.equal(casa.custoComMarrom, 3000 + 30 * 10);
-});
-
-test('Ramo marrom: valores estranhos de backup viram algo seguro', () => {
-  const s = app.sanitizarRamoMarrom({ ativo: 'sim', preco: -5, troca: ['azul', 'azul', 'rosa'] });
-  assert.deepEqual({ ...s, troca: [...s.troca] }, { ativo: false, preco: 0, troca: ['azul'] });
-  assert.equal(app.sanitizarRamoMarrom(null).ativo, false);
+test('Ramo marrom (Raiz, p. 48): vem do estoque, cobre as cores mais caras e só vale do nível 10', () => {
+  const folego = [{ id: 'folego', qtd: 1 }]; // 3 azuis de 50 PO
+  assert.equal(app.estadoPadrao().estoque.marrom, 0);
+  assert.equal(app.listaCompras(folego, { marrom: 2 }, { nivel: 9 }).marromUsado, 0, 'sem Raiz');
+  const l = app.listaCompras(folego, { marrom: 2 }, { nivel: 10 });
+  assert.equal(l.marromUsado, 2);
+  assert.equal(l.custoFalta, 50);
+  assert.equal(l.linhas[0].falta, 1);
+  const kit = app.listaCompras([{ id: 'kit_disfarce', qtd: 1 }], { marrom: 1 }, { nivel: 10 });
+  const cara = Math.max(...kit.linhas.map((x) => app.RAMOS_MAP[x.cor].preco));
+  assert.equal(app.RAMOS_MAP[kit.linhas.find((x) => x.marrom).cor].preco, cara, 'gasta na cor mais cara');
+  const c = app.criarDoEstoque({ azul: 1, marrom: 5 }, { id: 'folego', qtd: 1 }, { nivel: 10 });
+  assert.equal(c.ok, true);
+  assert.equal(c.estoque.azul, 0);
+  assert.equal(c.estoque.marrom, 3);
+  assert.equal(app.criarDoEstoque({ azul: 1, marrom: 5 }, { id: 'folego', qtd: 1 }, { nivel: 9 }).ok, false);
 });
 
 test('Regras da Casa: multiplicador de economia muda o preço dos ramos', () => {
@@ -257,7 +256,7 @@ test('Lista de compras soma a cadeia e mostra o que falta', () => {
   const itens = [{ id: 'folego', qtd: 2 }, { id: 'cura_maior', qtd: 1 }];
   const l = app.listaCompras(itens, { azul: 4 });
   const azul = l.linhas.find((x) => x.cor === 'azul');
-  assert.deepEqual({ ...azul }, { cor: 'azul', precisa: 7, tem: 4, falta: 3, trocaMarrom: false });
+  assert.deepEqual({ ...azul }, { cor: 'azul', precisa: 7, tem: 4, falta: 3, marrom: 0 });
   assert.equal(l.custoFalta, 3 * 50 + 50 + 4 * 5);
   assert.equal(app.listaCompras([{ id: 'diluido', qtd: 1 }], {}).baseIndefinida, true);
 });
@@ -504,16 +503,6 @@ test('v1.4: cores diferentes, ramo marrom na lista, dias, orçamento e Tabela 1�
   assert.ok(kit.linhas.every((l) => l.precisa === 2));
   assert.equal(kit.custoFalta, 40);
 
-  // Ramo marrom só entra com a Regra da Casa ligada e no nível 10
-  const itens = [{ id: 'folego', qtd: 1 }];
-  const marrom = { ativo: true, preco: 1, troca: ['azul'] };
-  assert.equal(app.listaCompras(itens, {}, { marrom, nivel: 9 }).usaMarrom, false);
-  const l = app.listaCompras(itens, {}, { marrom, nivel: 10 });
-  assert.equal(l.usaMarrom, true);
-  assert.equal(l.marromNecessario, 3);
-  assert.equal(l.custoFalta, 150);
-  assert.equal(l.custoComMarrom, 3);
-
   const d = app.planejarDias([{ id: 'folego', qtd: 700 }, { id: 'repouso_verde', qtd: 20 }], { horasDia: 8 });
   assert.equal(d.minutos, 720);
   assert.equal(d.dias, 2);
@@ -674,9 +663,10 @@ test('v1.8: mesas, homebrew e Modo Editor', () => {
   assert.equal(app.carregarEstado({ lista: [{ id: 'hbr1', qtd: 2 }] }).lista.length, 0);
 });
 
-// Formato dos dados congelado na v2.0: mudar a lista abaixo exige migração e teste novo
+// Formato dos dados congelado na v2.0: mudar a lista abaixo exige migração e teste novo.
+// v2.3: saiu ramoMarrom (a Regra da Casa); a Raiz segue o livro e o marrom mora em estoque.marrom
 const CAMPOS_ESTADO_V2 = ['aba', 'nomePersonagem', 'nivelCurandeiro', 'arquetipoCurandeiro', 'modoProgressao', 'orcamento', 'sessao', 'carteira',
-  'favoritos', 'grupo', 'caderno', 'diario', 'regrasCasa', 'ramoMarrom', 'estoque', 'lista', 'escolhas', 'bases', 'filtro', 'artesao', 'origemRamos', 'kitUsos',
+  'favoritos', 'grupo', 'caderno', 'diario', 'regrasCasa', 'estoque', 'lista', 'escolhas', 'bases', 'filtro', 'artesao', 'origemRamos', 'kitUsos',
   'pacientes', 'pacienteAtual', 'usos', 'doutorado'];
 
 test('v1.9: formato congelado e migração a partir da v1.0', () => {
@@ -695,8 +685,8 @@ test('v1.9: formato congelado e migração a partir da v1.0', () => {
   assert.equal(e.carteira.hist.length, 1);
   assert.equal(e.regrasCasa.economiaMult, 1.5);
   assert.equal(e.regrasCasa.horasDia, 8);
-  assert.equal(e.ramoMarrom.ativo, true);
-  assert.equal(e.ramoMarrom.troca.join(), 'azul,verde');
+  assert.equal(e.ramoMarrom, undefined, 'a Regra da Casa antiga é descartada');
+  assert.equal(e.estoque.marrom, 0);
   assert.equal(e.estoque.azul, 9);
   assert.equal(e.lista.length, 2);
   assert.equal(e.escolhas.antidoto_petrificacao, 'preto');

@@ -9,6 +9,7 @@
       'Kit de primeiros socorros: ' + (e.nivelCurandeiro >= MAO_FIRME_NIVEL ? 'não gasta (Mão Firme)' : e.kitUsos + ' usos')
     ];
     var ramos = RAMOS_DB.filter(function (r) { return e.estoque[r.id]; }).map(function (r) { return e.estoque[r.id] + ' ' + r.nome; });
+    if (e.estoque.marrom) ramos.push(e.estoque.marrom + ' Marrom');
     linhas.push('Ramos: ' + (ramos.length ? ramos.join(', ') : 'nenhum'));
     var usados = Object.keys(e.usos || {}).map(function (k) {
       var partes = k.split('|');

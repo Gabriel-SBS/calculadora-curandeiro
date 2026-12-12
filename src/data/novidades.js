@@ -1,7 +1,20 @@
   // "O que tem de novo". Nova versão: um objeto no topo da lista e NOVIDADES_VERSAO atualizado.
-  var NOVIDADES_VERSAO = 'v2.2.1';
+  var NOVIDADES_VERSAO = 'v2.3';
 
   var NOVIDADES = [
+    {
+      versao: 'v2.3',
+      titulo: 'Ramos iguais nas três, com Forragear e Herbolário',
+      novo: [
+        'Estoque dos 8 Ramos aberto, igual nas três calculadoras, com a Tabela dos 8 numa gaveta logo abaixo.',
+        'Forragear: digite o d20 que tirou na mesa ou role no app, veja a cor e some 4 ramos no estoque, com Desfazer. O Curandeiro acha 4 ramos por forrageio, não 2 (p. 45).',
+        'Herbolário do dia: role a loja (cada lote é um d20 para a cor e um d4 para a quantidade) ou anote os lotes tirados na mesa. Comprei leva o lote para o estoque; o pagamento você lança na Carteira.'
+      ],
+      alterado: [
+        'O botão +2 de cada cor no estoque virou +4, que é o que o Curandeiro acha num forrageio (p. 45).',
+        'O ramo marrom agora segue o livro (Raiz, p. 48) e deixou de ser Regra da Casa. A partir do 10º nível, cada forrageio que dá certo traz 1 Marrom, que fica no estoque e entra no lugar de qualquer cor que falte numa receita, começando pelas mais caras. Ele não se compra, então a lista não cobra mais 1 PO por ramo trocado.'
+      ]
+    },
     {
       versao: 'v2.2.1',
       titulo: 'Ícone e instalação no celular',

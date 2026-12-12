@@ -1,5 +1,5 @@
   // Aba Botica: uma receita por vez (busca, quantidade, escolhas), custo no painel da direita,
-  // lista de compras, estoque, Hemograma e ramo marrom. O HTML montado aqui só usa textos dos
+  // lista de compras, estoque (com o ramo marrom da Raiz) e Hemograma. O HTML montado aqui só usa textos dos
   // arquivos de dados, nunca o que a pessoa digita.
   (function () {
     var elAtalhos = document.getElementById('b-atalhos');
@@ -25,11 +25,6 @@
     var elEstoqueTotal = document.getElementById('b-estoque-total');
     var elCompras = document.getElementById('b-compras');
     var elTotal = document.getElementById('b-compras-total');
-    var mAtivo = document.getElementById('m-ativo');
-    var mConfig = document.getElementById('m-config');
-    var mPreco = document.getElementById('m-preco');
-    var mTroca = document.getElementById('m-troca');
-    var mRaiz = document.getElementById('m-raiz');
     var TODAS_CORES = RAMOS_DB.map(function (r) { return r.id; });
     var SEL_KEY = 'curandeiro-botica-sel';
     var REC_KEY = 'curandeiro-botica-recentes';
@@ -58,7 +53,6 @@
         escolhas: ESTADO.escolhas,
         bases: ESTADO.bases,
         base: id ? ESTADO.bases[id] : undefined,
-        marrom: ESTADO.ramoMarrom,
         rc: ESTADO.regrasCasa,
         artesao: ESTADO.artesao
       };
@@ -216,7 +210,6 @@
       if (r.nivel) props.push(propChip('Nível', r.nivel + 'º'));
       if (r.tipo) props.push(propChip('Tipo', r.tipo));
       if (r.cd) props.push(propChip('CD', r.cd));
-      if (c.marromMax) props.push(propChip('Com marrom', fmtMoeda(c.custoComMarrom * qtd)));
       elProps.innerHTML = props.join('');
 
       var linhas = Object.keys(c.ramos).map(function (cor) {
@@ -224,7 +217,6 @@
         return bRow(n + '× ' + RAMOS_MAP[cor].nome + ' (' + fmtMoeda(RAMOS_MAP[cor].preco * mult) + ' cada)', fmtMoeda(n * RAMOS_MAP[cor].preco * mult));
       });
       if (c.cadeia.length > 1) linhas.push(bRow('Inclui a base', c.cadeia.slice(1).map(function (id) { return receitaById(id).nome; }).join(' ← ')));
-      if (c.marromMax) linhas.push(bRow('Trocando ' + c.marromMax * qtd + ' ramos pelo marrom', fmtMoeda(c.custoComMarrom * qtd)));
       linhas.push(bRow('Total em ramos', fmtMoeda(c.custoPo * qtd), true));
       elConta.innerHTML = linhas.join('') + (c.baseIndefinida ? '<p class="mao-obra-note">Escolha a base para somar o custo dela.</p>' : '');
 
@@ -243,6 +235,7 @@
 
     // Estoque igual ao da Oficina e da Cozinha: − / + / +2 (forragear) por cor e filtros
     var filtroEstoque = 'todos';
+    function temRaiz() { return ESTADO.nivelCurandeiro >= RAMO_MARROM.nivel; }
     function mudarEstoque(cor, d) {
       ESTADO.estoque[cor] = Math.max(0, Math.min(99999, (ESTADO.estoque[cor] || 0) + d));
       salvarEstado();
@@ -264,16 +257,30 @@
           '<button type="button" class="li-qty-btn" data-est="' + r.id + '" data-d="-1" aria-label="Remover 1 ramo ' + r.nome + '"' + (v <= 0 ? ' disabled' : '') + '>−</button>' +
           '<span class="forj-ramo-stock-val">' + v + '</span>' +
           '<button type="button" class="li-qty-btn" data-est="' + r.id + '" data-d="1" aria-label="Adicionar 1 ramo ' + r.nome + '">+</button>' +
-          '<button type="button" class="li-qty-btn li-qty-btn-wide" data-est="' + r.id + '" data-d="2" title="Forragear: +2 ramos por sucesso (CD 14, p. 148)" aria-label="Forragear +2 ramos ' + r.nome + '">+2</button>' +
+          '<button type="button" class="li-qty-btn li-qty-btn-wide" data-est="' + r.id + '" data-d="' + HERBALISMO_CURANDEIRO.ramosPorForrageio + '" title="Forragear: +' + HERBALISMO_CURANDEIRO.ramosPorForrageio + ' ramos por sucesso (Curandeiro, p. 45)' + (temRaiz() ? ' e +1 Marrom (Raiz, p. 48)' : '') + '" aria-label="Forragear +' + HERBALISMO_CURANDEIRO.ramosPorForrageio + ' ramos ' + r.nome + '">+' + HERBALISMO_CURANDEIRO.ramosPorForrageio + '</button>' +
           '</span></div>';
       });
+      var vm = ESTADO.estoque.marrom || 0;
+      total += vm;
+      if ((temRaiz() || vm) && (filtroEstoque === 'todos' || (filtroEstoque === 'mochila' && vm))) {
+        html += '<div class="forj-ramo-stock"><span class="forj-ramo-stock-name" title="Raiz (p. 48): 1 por forrageio bem-sucedido, substitui qualquer cor numa receita, não se compra"><span class="ramo-dot ramo-marrom"></span>Marrom</span>' +
+          '<span class="forj-ramo-stock-ctrl">' +
+          '<button type="button" class="li-qty-btn" data-est="marrom" data-d="-1" aria-label="Remover 1 ramo Marrom"' + (vm <= 0 ? ' disabled' : '') + '>−</button>' +
+          '<span class="forj-ramo-stock-val">' + vm + '</span>' +
+          '<button type="button" class="li-qty-btn" data-est="marrom" data-d="1" aria-label="Adicionar 1 ramo Marrom">+</button>' +
+          '</span></div>';
+      }
       elEstoque.innerHTML = html || '<p class="mao-obra-note" style="grid-column:1/-1">' +
         (filtroEstoque === 'mochila' ? 'Nenhum ramo na mochila ainda.' : 'Nenhum ramo faltando para a Lista.') + '</p>';
       elEstoqueTotal.textContent = total + (total === 1 ? ' ramo' : ' ramos');
     }
     elEstoque.addEventListener('click', function (ev) {
       var b = ev.target.closest('[data-est]');
-      if (b) mudarEstoque(b.getAttribute('data-est'), Number(b.getAttribute('data-d')));
+      if (!b) return;
+      var d = Number(b.getAttribute('data-d'));
+      // o +4 é um forrageio: com a Raiz ele também traz 1 marrom
+      if (d === HERBALISMO_CURANDEIRO.ramosPorForrageio && temRaiz()) ESTADO.estoque.marrom = Math.min(99999, (ESTADO.estoque.marrom || 0) + 1);
+      mudarEstoque(b.getAttribute('data-est'), d);
     });
     document.getElementById('b-estoque-chips').addEventListener('click', function (ev) {
       var b = ev.target.closest('[data-herbf]');
@@ -286,10 +293,19 @@
       });
       renderEstoque();
     });
+    montarRamosMesa(document.getElementById('b-ramos-mesa'), function (lista, texto, forrageio) {
+      var raiz = forrageio && temRaiz();
+      guardarDesfazer(texto + (raiz ? ' e 1 Marrom' : ''));
+      lista.forEach(function (x) { ESTADO.estoque[x.id] = Math.min(99999, (ESTADO.estoque[x.id] || 0) + x.qtd); });
+      if (raiz) ESTADO.estoque.marrom = Math.min(99999, (ESTADO.estoque.marrom || 0) + 1);
+      salvarEstado();
+      return raiz ? ' A Raiz trouxe também 1 ramo Marrom.' : '';
+    }, { qtd: HERBALISMO_CURANDEIRO.ramosPorForrageio, teste: 'Medicina, Natureza ou Sobrevivência', pagina: HERBALISMO_CURANDEIRO.pagina });
+    desenharTabelaRamos(document.getElementById('b-ramos-tabela'));
     document.getElementById('b-estoque-zerar').addEventListener('click', function () {
-      if (!RAMOS_DB.some(function (r) { return ESTADO.estoque[r.id]; })) return;
+      if (!Object.keys(ESTADO.estoque).some(function (c) { return ESTADO.estoque[c]; })) return;
       guardarDesfazer('Zerou o estoque de ramos');
-      RAMOS_DB.forEach(function (r) { ESTADO.estoque[r.id] = 0; });
+      Object.keys(ESTADO.estoque).forEach(function (c) { ESTADO.estoque[c] = 0; });
       salvarEstado();
     });
 
@@ -355,9 +371,9 @@
       var faltam = l.linhas.filter(function (x) { return x.falta; });
       elTotal.innerHTML = '<span class="lt-label">Para comprar o que falta</span><span class="lt-valor">' + fmtMoeda(l.custoFalta) + '</span>' +
         '<span class="lt-horas">' + (faltam.length ? 'Falta: ' + faltam.map(function (x) { return x.falta + ' ' + RAMOS_MAP[x.cor].nome; }).join(', ') : 'O estoque cobre tudo.') + '</span>' +
-        (l.usaMarrom && l.marromNecessario ? '<span class="lt-horas">Com o ramo marrom no lugar de ' + l.marromNecessario + (l.marromNecessario > 1 ? ' ramos' : ' ramo') + ': ' + fmtMoeda(l.custoComMarrom) + '</span>' : '') +
+        (l.marromUsado ? '<span class="lt-horas">O ramo marrom do estoque cobre ' + l.marromUsado + (l.marromUsado > 1 ? ' ramos' : ' ramo') + ' (Raiz, p. 48).</span>' : '') +
         (l.baseIndefinida ? '<span class="lt-horas">Alguma receita da lista ainda está sem base escolhida.</span>' : '');
-      renderPlano(l.usaMarrom ? l.custoComMarrom : l.custoFalta);
+      renderPlano(l.custoFalta);
     }
 
     // Orçamento (ou o saldo da Carteira, sem orçamento) e quantos dias de preparo a lista pede
@@ -373,23 +389,6 @@
         ', ' + d.dias + (d.dias > 1 ? ' dias' : ' dia') + ' de ' + d.horasDia + ' horas.';
     }
 
-    function renderMarrom() {
-      var rm = ESTADO.ramoMarrom;
-      mAtivo.setAttribute('aria-checked', rm.ativo ? 'true' : 'false');
-      mConfig.hidden = !rm.ativo;
-      if (document.activeElement !== mPreco) mPreco.value = rm.preco;
-      Array.prototype.forEach.call(mTroca.querySelectorAll('input'), function (inp) { inp.checked = rm.troca.indexOf(inp.value) >= 0; });
-      mRaiz.textContent = ESTADO.nivelCurandeiro < RAMO_MARROM.nivel
-        ? 'Seu Curandeiro ainda não tem a Raiz; o desconto aparece a partir do 10º nível.' : '';
-    }
-
-    RAMOS_DB.forEach(function (r) {
-      var lb = document.createElement('label');
-      lb.className = 'check';
-      lb.innerHTML = '<input type="checkbox" value="' + r.id + '"> ' + r.nome;
-      mTroca.appendChild(lb);
-    });
-
     function render() {
       renderFiltro();
       renderAtalhos();
@@ -397,7 +396,6 @@
       renderReceita();
       renderEstoque();
       renderCompras();
-      renderMarrom();
     }
 
     function avisar(txt) { elAviso.textContent = txt; }
@@ -546,17 +544,6 @@
         i = +b.getAttribute('data-criar');
         if (ESTADO.lista[i] && !ESTADO.lista[i].feito) criar(ESTADO.lista[i], function () { ESTADO.lista[i].feito = true; });
       }
-    });
-
-    mAtivo.addEventListener('click', function () { ESTADO.ramoMarrom.ativo = !ESTADO.ramoMarrom.ativo; salvarEstado(); });
-    mPreco.addEventListener('change', function () {
-      ESTADO.ramoMarrom = sanitizarRamoMarrom(Object.assign({}, ESTADO.ramoMarrom, { preco: mPreco.value }));
-      salvarEstado();
-    });
-    mTroca.addEventListener('change', function () {
-      ESTADO.ramoMarrom.troca = Array.prototype.filter.call(mTroca.querySelectorAll('input'), function (i) { return i.checked; })
-        .map(function (i) { return i.value; });
-      salvarEstado();
     });
 
     // Hemograma: tabela fixa

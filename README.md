@@ -18,9 +18,9 @@ A Ficha guarda os personagens, cada um com Carteira em PO/PP/PC, mais Caderno, D
 
 Cada mesa pode ter o próprio Homebrew (receitas e tratamentos novos) e o Modo Editor, que muda a venda, o kit, os ramos e o efeito do livro só naquela mesa. O Pacote da Mesa passa tudo isso para outro jogador. A Enciclopédia (Alt+E) junta tudo o que o livro e a mesa têm, com busca.
 
-O ramo marrom (Raiz, nível 10) é Regra da Casa e vem desligado. Pelo texto do livro ele troca qualquer ramo por 1 PO, inclusive Branco e Preto, o que deixa a Última Poção quase de graça. Cada mesa decide o preço e quais cores ele troca.
+O ramo marrom segue o livro (Raiz, nível 10, p. 48). Cada forrageio que dá certo traz 1 Marrom para o estoque, e ele entra no lugar de qualquer cor que falte numa receita. Como não se compra, só vem do forrageio.
 
-Nenhum botão rola dados. A tela mostra a fórmula e você digita o que tirou na mesa.
+Onde a tela pede dado, você digita o que tirou na mesa. Nos Ramos, o Forragear e o Herbolário do dia também têm um botão para rolar no próprio app.
 
 ## Como montar o arquivo e rodar os testes
 

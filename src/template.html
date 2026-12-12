@@ -41,7 +41,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v2.2.1</span>
+          <span class="nov-btn-ver" id="novidades-ver">v2.3</span>
         </button>
         <button type="button" class="nov-btn tut-btn" id="tutorial-btn" title="Guia com prints mostrando onde fica cada função">
           <span>Guia</span>
@@ -194,36 +194,6 @@
       </div>
     </section>
 
-    <section class="form-section" aria-labelledby="b-sec-casa">
-      <header class="section-head">
-        <div>
-          <h2 id="b-sec-casa">Regras da Casa</h2>
-          <p>O ramo marrom da Raiz (p. 48) fica a critério da mesa</p>
-        </div>
-      </header>
-      <div class="settings-list">
-        <div class="setting">
-          <div class="toggle-row">
-            <div class="toggle-label">
-              <span class="t-name">Usar o ramo marrom</span>
-              <span class="t-sub">A Raiz (nível 10) traz um ramo marrom a cada forrageio. Ligado sem mudar nada, segue o livro: 1 PO e troca qualquer cor.</span>
-            </div>
-            <button type="button" class="switch" id="m-ativo" role="switch" aria-checked="false" aria-label="Usar o ramo marrom"><span class="knob"></span></button>
-          </div>
-          <div class="setting-sub" id="m-config">
-            <div class="field-group">
-              <label for="m-preco">Preço do ramo marrom (PO)</label>
-              <input type="number" id="m-preco" min="0" max="1000" step="1" inputmode="numeric">
-            </div>
-            <fieldset class="m-troca">
-              <legend>Cores que ele pode trocar</legend>
-              <div id="m-troca"></div>
-            </fieldset>
-            <p class="field-hint" id="m-raiz"></p>
-          </div>
-        </div>
-      </div>
-    </section>
   </section>
 
   <section class="vantagens" id="b-detalhe-section" data-oficina-panel="botica">
@@ -258,9 +228,8 @@
     </div>
   </section>
 
-  <details class="magicos" id="b-estoque-details" data-oficina-panel="botica">
-    <summary class="magicos-summary">Ramos <span class="magicos-sub">(estoque, forrageamento e o que falta para a Lista · p. 148)</span> <span class="mods-total" id="b-estoque-total"></span></summary>
-    <div class="magicos-body">
+  <section class="vantagens" id="b-estoque-details" data-oficina-panel="botica" aria-labelledby="b-estoque-titulo">
+    <h2 class="vantagens-title" id="b-estoque-titulo">Estoque dos 8 Ramos <span class="mods-total" id="b-estoque-total"></span></h2>
       <div class="label-row">
         <span class="label">Ramos na mochila</span>
         <button type="button" class="btn-reset" id="b-estoque-zerar">zerar estoque</button>
@@ -271,8 +240,12 @@
         <button type="button" class="btn-chip" data-herbf="faltam" aria-pressed="false">Faltam p/ Lista</button>
       </div>
       <div class="forj-estoque-grid" id="b-estoque"></div>
-    </div>
-  </details>
+      <div id="b-ramos-mesa"></div>
+    <details class="magicos ramos-tabela-gaveta">
+      <summary class="magicos-summary">Tabela dos 8 Ramos <span class="magicos-sub">(p. 148 · venda pela metade do preço)</span></summary>
+      <div class="magicos-body"><div class="ramos-grid" id="b-ramos-tabela"></div></div>
+    </details>
+  </section>
 
   <details class="magicos" data-oficina-panel="botica">
     <summary class="magicos-summary">Hemograma Completo <span class="magicos-sub">(1 minuto, 1 gota de sangue e 1 ramo da cor da análise · p. 47)</span></summary>
@@ -535,7 +508,7 @@
         </section>
         <section class="magicos-block">
           <h3 class="vantagens-title">Regras da Casa</h3>
-          <p class="mao-obra-note">Valem só para este personagem. O ramo marrom fica na Botica, junto do estoque.</p>
+          <p class="mao-obra-note">Valem só para este personagem.</p>
           <div class="field-group">
             <label for="rc-economia">Multiplicador de economia (preço dos ramos)</label>
             <input type="number" id="rc-economia" min="0.5" max="2" step="0.05" inputmode="decimal">

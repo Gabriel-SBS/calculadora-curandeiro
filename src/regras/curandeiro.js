@@ -95,20 +95,6 @@
     return { ramos: ramos, cadeia: cadeia, baseIndefinida: baseIndefinida };
   }
 
-  // Ramo marrom como Regra da Casa: vem de backup ou link, então tudo é conferido
-  function sanitizarRamoMarrom(rm) {
-    var padrao = estadoPadrao().ramoMarrom;
-    if (!rm || typeof rm !== 'object') return padrao;
-    var troca = Array.isArray(rm.troca) ? rm.troca.filter(function (c, i, a) { return RAMOS_MAP[c] && a.indexOf(c) === i; }) : padrao.troca;
-    return {
-      ativo: rm.ativo === true,
-      preco: Math.max(0, Math.min(1000, num(rm.preco, padrao.preco))),
-      troca: troca
-    };
-  }
-
-  // Custo em PO dos ramos comprados e quanto o ramo marrom economiza.
-  // O marrom só entra com a Regra da Casa ligada (opts.marrom) e a Raiz (nível 10).
   // Preço de compra de ramos e itens: economia da mesa e, com o talento Artesão, o desconto dele
   function multCompra(opts) {
     opts = opts || {};
@@ -129,30 +115,20 @@
     opts = opts || {};
     var r = ramosDaReceita(id, opts);
     var mult = multCompra(opts);
-    var marrom = sanitizarRamoMarrom(opts.marrom);
-    var usaMarrom = marrom.ativo && nivelCurandeiro(opts.nivel) >= RAMO_MARROM.nivel;
     var custo = 0;
-    var trocaveis = 0;
-    var custoTrocavel = 0;
     var totalRamos = 0;
     Object.keys(r.ramos).forEach(function (cor) {
       var qtd = r.ramos[cor];
       var preco = RAMOS_MAP[cor].preco * mult;
       totalRamos += qtd;
       custo += preco * qtd;
-      if (usaMarrom && marrom.troca.indexOf(cor) >= 0) {
-        trocaveis += qtd;
-        custoTrocavel += preco * qtd;
-      }
     });
     return {
       ramos: r.ramos,
       cadeia: r.cadeia,
       baseIndefinida: r.baseIndefinida,
       totalRamos: totalRamos,
-      custoPo: custo,
-      marromMax: trocaveis,
-      custoComMarrom: custo - custoTrocavel + trocaveis * marrom.preco
+      custoPo: custo
     };
   }
 
@@ -234,24 +210,21 @@
       });
     });
     var mult = multCompra(opts);
-    var marrom = sanitizarRamoMarrom(opts.marrom);
-    var usaMarrom = marrom.ativo && nivelCurandeiro(opts.nivel) >= RAMO_MARROM.nivel;
-    var custoFalta = 0;
-    var custoComMarrom = 0;
-    var marromNecessario = 0;
+    // Raiz (nível 10, p. 48): o ramo marrom do estoque cobre qualquer cor; gasta primeiro nas mais caras
+    var marrons = nivelCurandeiro(opts.nivel) >= RAMO_MARROM.nivel ? Math.max(0, Math.floor(num((estoque || {}).marrom, 0))) : 0;
     var linhas = RAMOS_DB.filter(function (r) { return totais[r.id]; }).map(function (r) {
       var tem = Math.max(0, Math.floor(num((estoque || {})[r.id], 0)));
-      var falta = Math.max(0, totais[r.id] - tem);
-      var troca = usaMarrom && marrom.troca.indexOf(r.id) >= 0;
-      custoFalta += falta * r.preco * mult;
-      custoComMarrom += falta * (troca ? marrom.preco : r.preco * mult);
-      if (troca) marromNecessario += falta;
-      return { cor: r.id, precisa: totais[r.id], tem: tem, falta: falta, trocaMarrom: troca };
+      return { cor: r.id, precisa: totais[r.id], tem: tem, falta: Math.max(0, totais[r.id] - tem), marrom: 0 };
     });
-    return {
-      linhas: linhas, custoFalta: custoFalta, baseIndefinida: baseIndefinida,
-      usaMarrom: usaMarrom, marromNecessario: marromNecessario, custoComMarrom: custoComMarrom
-    };
+    var marromUsado = 0;
+    linhas.slice().sort(function (a, b) { return RAMOS_MAP[b.cor].preco - RAMOS_MAP[a.cor].preco; }).forEach(function (x) {
+      var n = Math.min(x.falta, marrons - marromUsado);
+      x.marrom = n;
+      x.falta -= n;
+      marromUsado += n;
+    });
+    var custoFalta = linhas.reduce(function (t, x) { return t + x.falta * RAMOS_MAP[x.cor].preco * mult; }, 0);
+    return { linhas: linhas, custoFalta: custoFalta, baseIndefinida: baseIndefinida, marromUsado: marromUsado };
   }
 
   // O Curandeiro cria cada item em 1 minuto (p. 45); o dia de trabalho vem das Regras da Casa
@@ -288,7 +261,8 @@
     var faltando = l.linhas.filter(function (x) { return x.falta > 0; });
     if (faltando.length) return { ok: false, faltando: faltando, estoque: estoque };
     var novo = Object.assign({}, estoque);
-    l.linhas.forEach(function (x) { novo[x.cor] = x.tem - x.precisa; });
+    l.linhas.forEach(function (x) { novo[x.cor] = x.tem - (x.precisa - x.marrom); });
+    if (l.marromUsado) novo.marrom = (novo.marrom || 0) - l.marromUsado;
     return { ok: true, faltando: [], estoque: novo };
   }
 

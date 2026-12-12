@@ -99,7 +99,7 @@
         salvarPonto('Antes de importar um pacote da Ponte');
         var r = aplicarPacoteBancada({ carteira: ESTADO.carteira, estoqueRamos: ESTADO.estoque, regrasCasa: ESTADO.regrasCasa }, v, modo);
         ESTADO.carteira = sanitizarCarteira(r.carteira);
-        ESTADO.estoque = Object.assign(estadoPadrao().estoque, r.estoqueRamos);
+        ESTADO.estoque = Object.assign(estadoPadrao().estoque, r.estoqueRamos, { marrom: ESTADO.estoque.marrom }); // o marrom não viaja na Ponte
         ESTADO.regrasCasa = sanitizarRegrasCasa(r.regrasCasa);
         avisarPonte('Pacote de ' + v.origem + (modo === 'merge' ? ' somado' : ' aplicado') + ': Carteira, ramos e economia atualizados.');
         salvarEstado();

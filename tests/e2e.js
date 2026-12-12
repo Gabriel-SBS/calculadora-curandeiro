@@ -88,8 +88,11 @@ async function abrirFicha(page) { if (!(await page.evaluate(() => document.getEl
   await runStage('botica', async () => {
     await aba(page, 'botica');
     await escolher(page, '#f-nivel', '16');
-    await page.click('#b-estoque-details summary');
-    for (let i = 0; i < 2; i++) await page.click('[data-est="azul"][data-d="2"]'); // forragear duas vezes
+    // um forrageio pelo d20 digitado (Azul): o Curandeiro acha 4 ramos e, com a Raiz (nível 10+), 1 Marrom
+    await page.fill('#rm-forr', '17');
+    await page.click('#rm-forr-ok');
+    assert.match(await texto(page, '#rm-forr-res'), /Raiz trouxe também 1 ramo Marrom/);
+    assert.strictEqual(await page.$eval('[data-est="marrom"][data-d="1"]', (b) => Number(b.previousElementSibling.textContent)), 1);
     await page.click('#b-combo-wrap input');
     await page.fill('#b-combo-wrap input', 'fôlego');
     await page.keyboard.press('Enter');
@@ -106,7 +109,7 @@ async function abrirFicha(page) { if (!(await page.evaluate(() => document.getEl
     await page.click('#b-origem [data-origem="comprar-pronto"]');
     assert.match(await texto(page, '#b-custo'), /^900\s?PO$/, 'comprar pronto = preço de venda');
     await page.click('#b-origem [data-origem="estoque"]');
-    assert.match(await texto(page, '#b-origem-msg'), /Faltam 5 Azul/);
+    assert.match(await texto(page, '#b-origem-msg'), /Faltam 4 Azul/);
     assert.ok(await page.isDisabled('#b-descontar'), 'sem ramos não dá para descontar');
     await page.click('#b-estoque-chips [data-herbf="faltam"]');
     assert.deepStrictEqual(await page.$$eval('#b-estoque .forj-ramo-stock-name', (els) => els.map((e) => e.textContent.trim())), ['Azul']);
@@ -128,7 +131,8 @@ async function abrirFicha(page) { if (!(await page.evaluate(() => document.getEl
     await page.click('#rc-padrao');
     assert.match(await texto(page, '#b-artesao-nome'), /−20%/);
     await page.click('#b-artesao');
-    assert.match(await texto(page, '#b-compras-total'), /Falta: 5 Azul/, 'lista mostra o que falta');
+    assert.match(await texto(page, '#b-compras-total'), /Falta: 4 Azul/, 'lista mostra o que falta');
+    assert.match(await texto(page, '#b-compras-total'), /marrom do estoque cobre 1 ramo/);
 
     // Criar sem ramos suficientes avisa e não mexe no estoque
     await page.click('#b-compras [data-criar="0"]');
@@ -142,20 +146,16 @@ async function abrirFicha(page) { if (!(await page.evaluate(() => document.getEl
     await page.fill('#x-valor', '1000');
     await page.click('#x-lancar [data-sinal="1"]');
     await page.click('#b-comprar');
-    assert.match(await texto(page, '#b-aviso'), /Comprados 5 Azul/);
+    assert.match(await texto(page, '#b-aviso'), /Comprados 4 Azul/);
     await page.click('#b-compras [data-criar="0"]');
     assert.match(await texto(page, '#b-aviso'), /3× Poção do Fôlego criado/);
     assert.strictEqual(await page.$eval('[data-est="azul"][data-d="1"]', (b) => Number(b.previousElementSibling.textContent)), 0);
+    assert.strictEqual(await page.$eval('[data-est="marrom"][data-d="1"]', (b) => Number(b.previousElementSibling.textContent)), 0, 'o Marrom foi gasto');
     assert.strictEqual(await page.locator('#b-compras .lista-item.done').count(), 1, 'item criado fica riscado na lista');
     await page.click('#b-limpar-feitos');
     assert.strictEqual(await page.locator('#b-compras .lista-item').count(), 0, 'limpar concluídos tira o item');
-    assert.match(await texto(page, '#f-carteira'), /750/, 'Carteira descontou 250 PO');
+    assert.match(await texto(page, '#f-carteira'), /800/, 'Carteira descontou 200 PO (4 Azul)');
 
-    // Ramo marrom: Regra da Casa ligada barateia a receita a partir do 10º nível
-    await page.click('#m-ativo');
-    assert.strictEqual(await page.getAttribute('#m-ativo', 'aria-checked'), 'true');
-    assert.match(await texto(page, '#b-props'), /Com marrom/);
-    await page.click('#m-ativo');
   });
 
   await runStage('enfermaria', async () => {
@@ -335,11 +335,11 @@ async function abrirFicha(page) { if (!(await page.evaluate(() => document.getEl
     assert.ok(await page.evaluate(() => document.getElementById('atalhos-dialog').open), '? abre os atalhos');
     await page.keyboard.press('Escape');
     assert.ok(!(await page.evaluate(() => document.getElementById('atalhos-dialog').open)), 'Esc fecha os atalhos');
-    await page.click('#b-estoque-details summary');
-    if (!(await page.evaluate(() => document.getElementById('b-estoque-details').open))) await page.click('#b-estoque-details summary');
-    await page.focus('[data-est="verde"][data-d="1"]');
+    await page.click('.ramos-tabela-gaveta summary');
+    if (!(await page.evaluate(() => document.querySelector('.ramos-tabela-gaveta').open))) await page.click('.ramos-tabela-gaveta summary');
+    await page.focus('.ramos-tabela-gaveta summary');
     await page.keyboard.press('Escape');
-    assert.ok(!(await page.evaluate(() => document.getElementById('b-estoque-details').open)), 'Esc fecha a gaveta');
+    assert.ok(!(await page.evaluate(() => document.querySelector('.ramos-tabela-gaveta').open)), 'Esc fecha a gaveta');
     await page.keyboard.press('Alt+f');
     assert.ok(await page.evaluate(() => document.getElementById('dados').open), 'Alt+F abre a Ficha');
     await page.keyboard.press('Escape');

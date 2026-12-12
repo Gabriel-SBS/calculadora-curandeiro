@@ -35,7 +35,7 @@
     });
 
     // Lista: copiar (formato do Discord), CSV e compartilhar
-    function opcoesLista() { return { escolhas: ESTADO.escolhas, bases: ESTADO.bases, marrom: ESTADO.ramoMarrom, nivel: ESTADO.nivelCurandeiro, rc: ESTADO.regrasCasa, artesao: ESTADO.artesao }; }
+    function opcoesLista() { return { escolhas: ESTADO.escolhas, bases: ESTADO.bases, nivel: ESTADO.nivelCurandeiro, rc: ESTADO.regrasCasa, artesao: ESTADO.artesao }; }
     function listaVazia() { if (ESTADO.lista.length) return false; elAvisoB.textContent = 'A lista de compras está vazia.'; return true; }
     document.getElementById('b-lista-copiar').addEventListener('click', function () {
       if (!listaVazia()) copiarTexto(textoLista(ESTADO, opcoesLista()), elAvisoB, 'Lista copiada. Cole no Discord.');

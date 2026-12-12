@@ -1365,6 +1365,7 @@
   .ramo-vermelho { background: #cf3434; }
   .ramo-azul { background: #2e78cf; }
   .ramo-branco { background: #f5f5f2; box-shadow: inset 0 0 0 1px rgba(0,0,0,.35); }
+  .ramo-marrom { background: #7a5230; }
   .ramo-preto { background: #242228; box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); }
 
   /* Tabela de ramos */
@@ -2189,10 +2190,9 @@
   .estoque-item { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
   .estoque-item input { width: 76px; text-align: right; }
 
-  /* Regra da Casa do ramo marrom e opções de importação */
+  /* Opções de importação */
   .m-troca { border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--sp-2) var(--sp-3) var(--sp-3); margin: 0; }
   .m-troca legend { padding: 0 4px; font-size: var(--fs-xs); font-weight: 600; color: var(--text-dim); }
-  #m-troca { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 4px var(--sp-3); }
   .check { display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-sm); cursor: pointer; }
   .check input { accent-color: var(--accent); width: 16px; height: 16px; }
 
@@ -2666,6 +2666,21 @@
     gap: 8px;
   }
 
+  /* Ramos: Forragear e Herbolário do dia (igual nas três calculadoras) */
+  .ramos-mesa { display: grid; gap: var(--sp-3); margin-top: var(--sp-3); }
+  .ramos-mesa-bloco { border-top: 1px solid var(--border); padding-top: var(--sp-3); display: grid; gap: var(--sp-2); }
+  .ramos-mesa-tit { margin: 0; font-weight: 700; }
+  .ramos-mesa-linha { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+  .ramos-mesa-linha input[type="number"] { width: 5.5em; }
+  .ramos-mesa-res { margin: 0; color: var(--text-dim); font-size: var(--fs-sm); }
+  .btn-dado { display: inline-flex; align-items: center; gap: 6px; }
+  .btn-dado .ico { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+  .ramos-loja { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .ramos-loja li { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+  .ramos-loja .ramo-dot { margin-right: 6px; }
+  .ramos-tabela-gaveta { margin-top: var(--sp-3); }
+  .ramos-mesa .ramo-dot { display: inline-block; vertical-align: -1px; margin-right: 6px; }
+
 </style>
 </head>
 <body>
@@ -2685,7 +2700,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v2.2.1</span>
+          <span class="nov-btn-ver" id="novidades-ver">v2.3</span>
         </button>
         <button type="button" class="nov-btn tut-btn" id="tutorial-btn" title="Guia com prints mostrando onde fica cada função">
           <span>Guia</span>
@@ -2838,36 +2853,6 @@
       </div>
     </section>
 
-    <section class="form-section" aria-labelledby="b-sec-casa">
-      <header class="section-head">
-        <div>
-          <h2 id="b-sec-casa">Regras da Casa</h2>
-          <p>O ramo marrom da Raiz (p. 48) fica a critério da mesa</p>
-        </div>
-      </header>
-      <div class="settings-list">
-        <div class="setting">
-          <div class="toggle-row">
-            <div class="toggle-label">
-              <span class="t-name">Usar o ramo marrom</span>
-              <span class="t-sub">A Raiz (nível 10) traz um ramo marrom a cada forrageio. Ligado sem mudar nada, segue o livro: 1 PO e troca qualquer cor.</span>
-            </div>
-            <button type="button" class="switch" id="m-ativo" role="switch" aria-checked="false" aria-label="Usar o ramo marrom"><span class="knob"></span></button>
-          </div>
-          <div class="setting-sub" id="m-config">
-            <div class="field-group">
-              <label for="m-preco">Preço do ramo marrom (PO)</label>
-              <input type="number" id="m-preco" min="0" max="1000" step="1" inputmode="numeric">
-            </div>
-            <fieldset class="m-troca">
-              <legend>Cores que ele pode trocar</legend>
-              <div id="m-troca"></div>
-            </fieldset>
-            <p class="field-hint" id="m-raiz"></p>
-          </div>
-        </div>
-      </div>
-    </section>
   </section>
 
   <section class="vantagens" id="b-detalhe-section" data-oficina-panel="botica">
@@ -2902,9 +2887,8 @@
     </div>
   </section>
 
-  <details class="magicos" id="b-estoque-details" data-oficina-panel="botica">
-    <summary class="magicos-summary">Ramos <span class="magicos-sub">(estoque, forrageamento e o que falta para a Lista · p. 148)</span> <span class="mods-total" id="b-estoque-total"></span></summary>
-    <div class="magicos-body">
+  <section class="vantagens" id="b-estoque-details" data-oficina-panel="botica" aria-labelledby="b-estoque-titulo">
+    <h2 class="vantagens-title" id="b-estoque-titulo">Estoque dos 8 Ramos <span class="mods-total" id="b-estoque-total"></span></h2>
       <div class="label-row">
         <span class="label">Ramos na mochila</span>
         <button type="button" class="btn-reset" id="b-estoque-zerar">zerar estoque</button>
@@ -2915,8 +2899,12 @@
         <button type="button" class="btn-chip" data-herbf="faltam" aria-pressed="false">Faltam p/ Lista</button>
       </div>
       <div class="forj-estoque-grid" id="b-estoque"></div>
-    </div>
-  </details>
+      <div id="b-ramos-mesa"></div>
+    <details class="magicos ramos-tabela-gaveta">
+      <summary class="magicos-summary">Tabela dos 8 Ramos <span class="magicos-sub">(p. 148 · venda pela metade do preço)</span></summary>
+      <div class="magicos-body"><div class="ramos-grid" id="b-ramos-tabela"></div></div>
+    </details>
+  </section>
 
   <details class="magicos" data-oficina-panel="botica">
     <summary class="magicos-summary">Hemograma Completo <span class="magicos-sub">(1 minuto, 1 gota de sangue e 1 ramo da cor da análise · p. 47)</span></summary>
@@ -3179,7 +3167,7 @@
         </section>
         <section class="magicos-block">
           <h3 class="vantagens-title">Regras da Casa</h3>
-          <p class="mao-obra-note">Valem só para este personagem. O ramo marrom fica na Botica, junto do estoque.</p>
+          <p class="mao-obra-note">Valem só para este personagem.</p>
           <div class="field-group">
             <label for="rc-economia">Multiplicador de economia (preço dos ramos)</label>
             <input type="number" id="rc-economia" min="0.5" max="2" step="0.05" inputmode="decimal">
@@ -3717,9 +3705,8 @@
     pagina: 45
   };
 
-  // Raiz (p. 48): todo forrageio bem-sucedido também traz 1 ramo marrom, que substitui qualquer planta.
-  // Na calculadora é Regra da Casa: a mesa liga, define o preço e quais cores ele troca (estado.ramoMarrom).
-  // O preço e o "troca tudo" daqui são os do livro, usados quando a mesa liga sem mudar nada.
+  // Raiz (p. 48): todo forrageio bem-sucedido também traz 1 ramo marrom, coringa que substitui qualquer planta
+  // de uma receita. Vale 1 PO e não se compra: só entra no estoque (estoque.marrom) pelo forrageio.
   var RAMO_MARROM = { id: 'marrom', nome: 'Marrom', preco: 1, podeComprar: false, nivel: 10, pagina: 48 };
 
   // Trabalho Honesto (p. 47): 8 horas e 25 PO de material, paga conforme o nível
@@ -3983,9 +3970,22 @@
   var MANUAL_HORAS = 48;
   var MANUAL_DIAS = 7;
   // "O que tem de novo". Nova versão: um objeto no topo da lista e NOVIDADES_VERSAO atualizado.
-  var NOVIDADES_VERSAO = 'v2.2.1';
+  var NOVIDADES_VERSAO = 'v2.3';
 
   var NOVIDADES = [
+    {
+      versao: 'v2.3',
+      titulo: 'Ramos iguais nas três, com Forragear e Herbolário',
+      novo: [
+        'Estoque dos 8 Ramos aberto, igual nas três calculadoras, com a Tabela dos 8 numa gaveta logo abaixo.',
+        'Forragear: digite o d20 que tirou na mesa ou role no app, veja a cor e some 4 ramos no estoque, com Desfazer. O Curandeiro acha 4 ramos por forrageio, não 2 (p. 45).',
+        'Herbolário do dia: role a loja (cada lote é um d20 para a cor e um d4 para a quantidade) ou anote os lotes tirados na mesa. Comprei leva o lote para o estoque; o pagamento você lança na Carteira.'
+      ],
+      alterado: [
+        'O botão +2 de cada cor no estoque virou +4, que é o que o Curandeiro acha num forrageio (p. 45).',
+        'O ramo marrom agora segue o livro (Raiz, p. 48) e deixou de ser Regra da Casa. A partir do 10º nível, cada forrageio que dá certo traz 1 Marrom, que fica no estoque e entra no lugar de qualquer cor que falte numa receita, começando pelas mais caras. Ele não se compra, então a lista não cobra mais 1 PO por ramo trocado.'
+      ]
+    },
     {
       versao: 'v2.2.1',
       titulo: 'Ícone e instalação no celular',
@@ -4295,6 +4295,153 @@
   var ICON_WARN = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5 21.5 20h-19zM12 10v4.5M12 17.2v.3"/></svg>';
   var ICON_MINUS = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/></svg>';
   var ICON_CHECK = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  // Dados: rola no app ou você digita o que saiu na mesa. O campo de digitar sempre vale.
+  // Arquivo igual nas três calculadoras (Curandeiro, Forjador e Cozinheiro).
+  function rolarDado(lados) {
+    var a = new Uint32Array(1);
+    crypto.getRandomValues(a);
+    return 1 + (a[0] % lados);
+  }
+
+  // Botão [data-rolar="id id2"] preenche cada campo com 1 até o max dele.
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-rolar]');
+    if (!b) return;
+    b.getAttribute('data-rolar').split(' ').forEach(function (id) {
+      var inp = document.getElementById(id);
+      if (!inp) return;
+      inp.value = rolarDado(Number(inp.max) || 20);
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  });
+
+  function ramoDoD20(n) {
+    for (var i = 0; i < RAMOS_DB.length; i++) {
+      if (n >= RAMOS_DB[i].min && n <= RAMOS_DB[i].max) return RAMOS_DB[i];
+    }
+    return null;
+  }
+
+  var ICO_DADO = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/></svg>';
+
+  function botaoDado(ids, rotulo, aria) {
+    return '<button type="button" class="btn-ghost btn-dado" data-rolar="' + ids + '" aria-label="' + aria + '">' + ICO_DADO + ' ' + rotulo + '</button>';
+  }
+
+  // Tabela dos 8 Ramos (p. 148): faixa do d20, preço e venda.
+  function desenharTabelaRamos(el) {
+    el.innerHTML = RAMOS_DB.map(function (r) {
+      return '<div class="ramo-row"><div class="ramo-row-top"><span class="ramo-row-name"><span class="ramo-dot ramo-' + r.id + '"></span>Ramo ' + r.nome + '</span>' +
+        '<span class="ramo-row-meta">d20: ' + (r.min === r.max ? r.min : r.min + '–' + r.max) + ' · ' + fmtMoeda(r.preco) + ' (venda ' + fmtMoeda(r.preco / 2) + ')</span></div>' +
+        '<p class="ramo-row-desc">' + r.desc + '</p></div>';
+    }).join('');
+  }
+
+  // Forragear e Herbolário do dia (p. 148).
+  // somar([{ id, qtd }], texto, forrageio) guarda no estoque do app e cuida do Desfazer;
+  // se devolver um texto, ele entra no fim do aviso do forrageio (a Raiz do Curandeiro usa isso).
+  // op.qtd: ramos por forrageio (2 no Guia, 4 no Curandeiro, p. 45); op.teste: perícias do teste.
+  function montarRamosMesa(raiz, somar, op) {
+    op = op || {};
+    var qtd = op.qtd || 2;
+    var teste = op.teste || 'Natureza ou Sobrevivência';
+    var loja = {}; // id -> quantidade à venda hoje
+    raiz.innerHTML =
+      '<div class="ramos-mesa">' +
+        '<div class="ramos-mesa-bloco">' +
+          '<p class="ramos-mesa-tit">Forragear <span class="magicos-sub">1 hora fora da cidade, teste de ' + teste + ' contra CD 14 (ou a do Mestre) · deu certo: ' + qtd + ' ramos da cor do d20' + (op.pagina ? ' (p. ' + op.pagina + ')' : ' (p. 148)') + '</span></p>' +
+          (op.qtd ? '' : '<p class="magicos-note">Só forrageia quem tem proficiência em Kit de Herbalismo, Natureza ou Sobrevivência.</p>') +
+          '<div class="ramos-mesa-linha">' +
+            '<label class="sr-only" for="rm-forr">Resultado do d20 do forrageamento</label>' +
+            '<input type="number" id="rm-forr" min="1" max="20" step="1" inputmode="numeric" placeholder="d20">' +
+            botaoDado('rm-forr', 'Rolar', 'Rolar 1d20 no app') +
+            '<button type="button" class="btn-ghost btn-strong" id="rm-forr-ok" disabled>Somar ' + qtd + ' ramos</button>' +
+          '</div>' +
+          '<p class="ramos-mesa-res" id="rm-forr-res" aria-live="polite">Role o d20 na mesa e digite, ou role aqui.</p>' +
+        '</div>' +
+        '<div class="ramos-mesa-bloco">' +
+          '<p class="ramos-mesa-tit">Herbolário do dia</p>' +
+          '<p class="magicos-note">O Guia diz que o Mestre rola 1d20 para as cores disponíveis e 1d4 para a quantidade de cada, e que o estoque se renova todo dia (p. 148). Ele não diz quantas vezes rolar, então aqui cada lote é um d20 na Tabela para a cor e um d4 para a quantidade. Amarelo e Verde saem fácil, Branco e Preto só no 19 e no 20, cor repetida soma e cor que não saiu fica fora da loja. Combine com o Mestre quantos lotes usar. Compra pelo preço da Tabela, venda pela metade.</p>' +
+          '<div class="ramos-mesa-linha">' +
+            '<label for="rm-lotes">Lotes</label>' +
+            '<input type="number" id="rm-lotes" min="1" max="20" step="1" inputmode="numeric" value="4">' +
+            '<button type="button" class="btn-ghost btn-dado" id="rm-loja-rolar">' + ICO_DADO + ' Rolar a loja</button>' +
+          '</div>' +
+          '<div class="ramos-mesa-linha">' +
+            '<label for="rm-herb-cor">Cor (d20)</label>' +
+            '<input type="number" id="rm-herb-cor" min="1" max="20" step="1" inputmode="numeric">' +
+            '<label for="rm-herb-qtd">Qtd. (d4)</label>' +
+            '<input type="number" id="rm-herb-qtd" min="1" max="4" step="1" inputmode="numeric">' +
+            botaoDado('rm-herb-cor rm-herb-qtd', 'Rolar', 'Rolar 1d20 e 1d4 no app') +
+            '<button type="button" class="btn-ghost" id="rm-herb-ok">Anotar lote</button>' +
+          '</div>' +
+          '<ul class="ramos-loja" id="rm-loja" aria-live="polite"></ul>' +
+        '</div>' +
+      '</div>';
+
+    var forr = raiz.querySelector('#rm-forr');
+    var forrOk = raiz.querySelector('#rm-forr-ok');
+    var forrRes = raiz.querySelector('#rm-forr-res');
+    var elLoja = raiz.querySelector('#rm-loja');
+
+    function lerD(inp, lados) {
+      var n = Math.round(Number(inp.value));
+      return n >= 1 && n <= lados ? n : 0;
+    }
+
+    forr.addEventListener('input', function () {
+      var n = lerD(forr, 20);
+      var r = n && ramoDoD20(n);
+      forrOk.disabled = !r;
+      forrRes.innerHTML = r ? 'Saiu ' + n + ': <span class="ramo-dot ramo-' + r.id + '"></span> <strong>Ramo ' + r.nome + '</strong>.' : 'Digite um número de 1 a 20.';
+    });
+    forrOk.addEventListener('click', function () {
+      var r = ramoDoD20(lerD(forr, 20));
+      if (!r) return;
+      var extra = somar([{ id: r.id, qtd: qtd }], 'Forrageou ' + qtd + ' Ramo ' + r.nome, true);
+      forr.value = '';
+      forrOk.disabled = true;
+      forrRes.textContent = qtd + ' Ramo ' + r.nome + ' foram para o estoque.' + (extra || '');
+    });
+
+    function desenharLoja() {
+      var ids = RAMOS_DB.filter(function (r) { return loja[r.id]; });
+      elLoja.innerHTML = ids.length ? ids.map(function (r) {
+        return '<li><span><span class="ramo-dot ramo-' + r.id + '"></span>' + loja[r.id] + '× Ramo ' + r.nome + ' <span class="magicos-sub">' + fmtMoeda(r.preco) + ' cada</span></span>' +
+          '<button type="button" class="btn-ghost li-open-btn" data-loja="' + r.id + '">Comprei</button></li>';
+      }).join('') + '<li><button type="button" class="btn-reset" data-loja-limpar>limpar a loja</button></li>' : '';
+    }
+    function anotar(cor, qtd) {
+      var r = ramoDoD20(cor);
+      if (r) loja[r.id] = (loja[r.id] || 0) + qtd;
+    }
+    raiz.querySelector('#rm-loja-rolar').addEventListener('click', function () {
+      var n = Math.max(1, Math.min(20, Math.round(Number(raiz.querySelector('#rm-lotes').value)) || 4));
+      loja = {};
+      for (var i = 0; i < n; i++) anotar(rolarDado(20), rolarDado(4));
+      desenharLoja();
+    });
+    raiz.querySelector('#rm-herb-ok').addEventListener('click', function () {
+      var c = raiz.querySelector('#rm-herb-cor'), q = raiz.querySelector('#rm-herb-qtd');
+      var cor = lerD(c, 20), qtd = lerD(q, 4);
+      if (!cor || !qtd) { (cor ? q : c).focus(); return; }
+      anotar(cor, qtd);
+      c.value = ''; q.value = '';
+      desenharLoja();
+    });
+    elLoja.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-loja]');
+      if (b) {
+        var id = b.getAttribute('data-loja'), r = RAMOS_DB.filter(function (x) { return x.id === id; })[0];
+        somar([{ id: id, qtd: loja[id] }], 'Comprou ' + loja[id] + ' Ramo ' + r.nome + ' no herbolário');
+        delete loja[id];
+        desenharLoja();
+      } else if (ev.target.closest('[data-loja-limpar]')) {
+        loja = {};
+        desenharLoja();
+      }
+    });
+  }
   var APP_ID = 'curandeiro';
   var APP_LINK_V = 1;
 
@@ -4312,10 +4459,8 @@
     caderno: { notas: '', checklist: [] }, // checklist: [{ t, ok }]
     diario: [], // [{ ts, titulo, notas }], o mais novo primeiro
     regrasCasa: null, // preenchido com REGRAS_CASA_PADRAO em estadoPadrao(); a Ponte traz o multiplicador de economia
-    // Regra da Casa, desligada por padrão; ligada, segue o livro (1 PO, troca qualquer cor)
-    ramoMarrom: { ativo: false, preco: 1, troca: ['amarelo', 'verde', 'laranja', 'roxo', 'vermelho', 'azul', 'branco', 'preto'] },
     // Botica
-    estoque: { amarelo: 0, verde: 0, laranja: 0, roxo: 0, vermelho: 0, azul: 0, branco: 0, preto: 0 },
+    estoque: { amarelo: 0, verde: 0, laranja: 0, roxo: 0, vermelho: 0, azul: 0, branco: 0, preto: 0, marrom: 0 }, // marrom: só da Raiz (p. 48)
     lista: [], // [{ id, qtd }]
     escolhas: {}, // { idDaReceita: cor } para ramo "qualquer" ou "X ou Y"
     bases: {}, // { idDaReceita: idDaBase } para Diluído e Melhoradas
@@ -4360,7 +4505,6 @@
     e.nomePersonagem = typeof raw.nomePersonagem === 'string' ? raw.nomePersonagem.slice(0, 80) : '';
     e.nivelCurandeiro = nivelCurandeiro(raw.nivelCurandeiro);
     e.arquetipoCurandeiro = arquetipoById(raw.arquetipoCurandeiro) ? raw.arquetipoCurandeiro : '';
-    e.ramoMarrom = sanitizarRamoMarrom(raw.ramoMarrom);
     e.modoProgressao = raw.modoProgressao !== false;
     e.orcamento = Math.max(0, Math.min(1e7, num(raw.orcamento, 0)));
     e.sessao = sanitizarSessao(raw.sessao);
@@ -4637,20 +4781,6 @@
     return { ramos: ramos, cadeia: cadeia, baseIndefinida: baseIndefinida };
   }
 
-  // Ramo marrom como Regra da Casa: vem de backup ou link, então tudo é conferido
-  function sanitizarRamoMarrom(rm) {
-    var padrao = estadoPadrao().ramoMarrom;
-    if (!rm || typeof rm !== 'object') return padrao;
-    var troca = Array.isArray(rm.troca) ? rm.troca.filter(function (c, i, a) { return RAMOS_MAP[c] && a.indexOf(c) === i; }) : padrao.troca;
-    return {
-      ativo: rm.ativo === true,
-      preco: Math.max(0, Math.min(1000, num(rm.preco, padrao.preco))),
-      troca: troca
-    };
-  }
-
-  // Custo em PO dos ramos comprados e quanto o ramo marrom economiza.
-  // O marrom só entra com a Regra da Casa ligada (opts.marrom) e a Raiz (nível 10).
   // Preço de compra de ramos e itens: economia da mesa e, com o talento Artesão, o desconto dele
   function multCompra(opts) {
     opts = opts || {};
@@ -4671,30 +4801,20 @@
     opts = opts || {};
     var r = ramosDaReceita(id, opts);
     var mult = multCompra(opts);
-    var marrom = sanitizarRamoMarrom(opts.marrom);
-    var usaMarrom = marrom.ativo && nivelCurandeiro(opts.nivel) >= RAMO_MARROM.nivel;
     var custo = 0;
-    var trocaveis = 0;
-    var custoTrocavel = 0;
     var totalRamos = 0;
     Object.keys(r.ramos).forEach(function (cor) {
       var qtd = r.ramos[cor];
       var preco = RAMOS_MAP[cor].preco * mult;
       totalRamos += qtd;
       custo += preco * qtd;
-      if (usaMarrom && marrom.troca.indexOf(cor) >= 0) {
-        trocaveis += qtd;
-        custoTrocavel += preco * qtd;
-      }
     });
     return {
       ramos: r.ramos,
       cadeia: r.cadeia,
       baseIndefinida: r.baseIndefinida,
       totalRamos: totalRamos,
-      custoPo: custo,
-      marromMax: trocaveis,
-      custoComMarrom: custo - custoTrocavel + trocaveis * marrom.preco
+      custoPo: custo
     };
   }
 
@@ -4776,24 +4896,21 @@
       });
     });
     var mult = multCompra(opts);
-    var marrom = sanitizarRamoMarrom(opts.marrom);
-    var usaMarrom = marrom.ativo && nivelCurandeiro(opts.nivel) >= RAMO_MARROM.nivel;
-    var custoFalta = 0;
-    var custoComMarrom = 0;
-    var marromNecessario = 0;
+    // Raiz (nível 10, p. 48): o ramo marrom do estoque cobre qualquer cor; gasta primeiro nas mais caras
+    var marrons = nivelCurandeiro(opts.nivel) >= RAMO_MARROM.nivel ? Math.max(0, Math.floor(num((estoque || {}).marrom, 0))) : 0;
     var linhas = RAMOS_DB.filter(function (r) { return totais[r.id]; }).map(function (r) {
       var tem = Math.max(0, Math.floor(num((estoque || {})[r.id], 0)));
-      var falta = Math.max(0, totais[r.id] - tem);
-      var troca = usaMarrom && marrom.troca.indexOf(r.id) >= 0;
-      custoFalta += falta * r.preco * mult;
-      custoComMarrom += falta * (troca ? marrom.preco : r.preco * mult);
-      if (troca) marromNecessario += falta;
-      return { cor: r.id, precisa: totais[r.id], tem: tem, falta: falta, trocaMarrom: troca };
+      return { cor: r.id, precisa: totais[r.id], tem: tem, falta: Math.max(0, totais[r.id] - tem), marrom: 0 };
     });
-    return {
-      linhas: linhas, custoFalta: custoFalta, baseIndefinida: baseIndefinida,
-      usaMarrom: usaMarrom, marromNecessario: marromNecessario, custoComMarrom: custoComMarrom
-    };
+    var marromUsado = 0;
+    linhas.slice().sort(function (a, b) { return RAMOS_MAP[b.cor].preco - RAMOS_MAP[a.cor].preco; }).forEach(function (x) {
+      var n = Math.min(x.falta, marrons - marromUsado);
+      x.marrom = n;
+      x.falta -= n;
+      marromUsado += n;
+    });
+    var custoFalta = linhas.reduce(function (t, x) { return t + x.falta * RAMOS_MAP[x.cor].preco * mult; }, 0);
+    return { linhas: linhas, custoFalta: custoFalta, baseIndefinida: baseIndefinida, marromUsado: marromUsado };
   }
 
   // O Curandeiro cria cada item em 1 minuto (p. 45); o dia de trabalho vem das Regras da Casa
@@ -4830,7 +4947,8 @@
     var faltando = l.linhas.filter(function (x) { return x.falta > 0; });
     if (faltando.length) return { ok: false, faltando: faltando, estoque: estoque };
     var novo = Object.assign({}, estoque);
-    l.linhas.forEach(function (x) { novo[x.cor] = x.tem - x.precisa; });
+    l.linhas.forEach(function (x) { novo[x.cor] = x.tem - (x.precisa - x.marrom); });
+    if (l.marromUsado) novo.marrom = (novo.marrom || 0) - l.marromUsado;
     return { ok: true, faltando: [], estoque: novo };
   }
 
@@ -5304,6 +5422,7 @@
       'Kit de primeiros socorros: ' + (e.nivelCurandeiro >= MAO_FIRME_NIVEL ? 'não gasta (Mão Firme)' : e.kitUsos + ' usos')
     ];
     var ramos = RAMOS_DB.filter(function (r) { return e.estoque[r.id]; }).map(function (r) { return e.estoque[r.id] + ' ' + r.nome; });
+    if (e.estoque.marrom) ramos.push(e.estoque.marrom + ' Marrom');
     linhas.push('Ramos: ' + (ramos.length ? ramos.join(', ') : 'nenhum'));
     var usados = Object.keys(e.usos || {}).map(function (k) {
       var partes = k.split('|');
@@ -6635,7 +6754,7 @@
     render();
   })();
   // Aba Botica: uma receita por vez (busca, quantidade, escolhas), custo no painel da direita,
-  // lista de compras, estoque, Hemograma e ramo marrom. O HTML montado aqui só usa textos dos
+  // lista de compras, estoque (com o ramo marrom da Raiz) e Hemograma. O HTML montado aqui só usa textos dos
   // arquivos de dados, nunca o que a pessoa digita.
   (function () {
     var elAtalhos = document.getElementById('b-atalhos');
@@ -6661,11 +6780,6 @@
     var elEstoqueTotal = document.getElementById('b-estoque-total');
     var elCompras = document.getElementById('b-compras');
     var elTotal = document.getElementById('b-compras-total');
-    var mAtivo = document.getElementById('m-ativo');
-    var mConfig = document.getElementById('m-config');
-    var mPreco = document.getElementById('m-preco');
-    var mTroca = document.getElementById('m-troca');
-    var mRaiz = document.getElementById('m-raiz');
     var TODAS_CORES = RAMOS_DB.map(function (r) { return r.id; });
     var SEL_KEY = 'curandeiro-botica-sel';
     var REC_KEY = 'curandeiro-botica-recentes';
@@ -6694,7 +6808,6 @@
         escolhas: ESTADO.escolhas,
         bases: ESTADO.bases,
         base: id ? ESTADO.bases[id] : undefined,
-        marrom: ESTADO.ramoMarrom,
         rc: ESTADO.regrasCasa,
         artesao: ESTADO.artesao
       };
@@ -6852,7 +6965,6 @@
       if (r.nivel) props.push(propChip('Nível', r.nivel + 'º'));
       if (r.tipo) props.push(propChip('Tipo', r.tipo));
       if (r.cd) props.push(propChip('CD', r.cd));
-      if (c.marromMax) props.push(propChip('Com marrom', fmtMoeda(c.custoComMarrom * qtd)));
       elProps.innerHTML = props.join('');
 
       var linhas = Object.keys(c.ramos).map(function (cor) {
@@ -6860,7 +6972,6 @@
         return bRow(n + '× ' + RAMOS_MAP[cor].nome + ' (' + fmtMoeda(RAMOS_MAP[cor].preco * mult) + ' cada)', fmtMoeda(n * RAMOS_MAP[cor].preco * mult));
       });
       if (c.cadeia.length > 1) linhas.push(bRow('Inclui a base', c.cadeia.slice(1).map(function (id) { return receitaById(id).nome; }).join(' ← ')));
-      if (c.marromMax) linhas.push(bRow('Trocando ' + c.marromMax * qtd + ' ramos pelo marrom', fmtMoeda(c.custoComMarrom * qtd)));
       linhas.push(bRow('Total em ramos', fmtMoeda(c.custoPo * qtd), true));
       elConta.innerHTML = linhas.join('') + (c.baseIndefinida ? '<p class="mao-obra-note">Escolha a base para somar o custo dela.</p>' : '');
 
@@ -6879,6 +6990,7 @@
 
     // Estoque igual ao da Oficina e da Cozinha: − / + / +2 (forragear) por cor e filtros
     var filtroEstoque = 'todos';
+    function temRaiz() { return ESTADO.nivelCurandeiro >= RAMO_MARROM.nivel; }
     function mudarEstoque(cor, d) {
       ESTADO.estoque[cor] = Math.max(0, Math.min(99999, (ESTADO.estoque[cor] || 0) + d));
       salvarEstado();
@@ -6900,16 +7012,30 @@
           '<button type="button" class="li-qty-btn" data-est="' + r.id + '" data-d="-1" aria-label="Remover 1 ramo ' + r.nome + '"' + (v <= 0 ? ' disabled' : '') + '>−</button>' +
           '<span class="forj-ramo-stock-val">' + v + '</span>' +
           '<button type="button" class="li-qty-btn" data-est="' + r.id + '" data-d="1" aria-label="Adicionar 1 ramo ' + r.nome + '">+</button>' +
-          '<button type="button" class="li-qty-btn li-qty-btn-wide" data-est="' + r.id + '" data-d="2" title="Forragear: +2 ramos por sucesso (CD 14, p. 148)" aria-label="Forragear +2 ramos ' + r.nome + '">+2</button>' +
+          '<button type="button" class="li-qty-btn li-qty-btn-wide" data-est="' + r.id + '" data-d="' + HERBALISMO_CURANDEIRO.ramosPorForrageio + '" title="Forragear: +' + HERBALISMO_CURANDEIRO.ramosPorForrageio + ' ramos por sucesso (Curandeiro, p. 45)' + (temRaiz() ? ' e +1 Marrom (Raiz, p. 48)' : '') + '" aria-label="Forragear +' + HERBALISMO_CURANDEIRO.ramosPorForrageio + ' ramos ' + r.nome + '">+' + HERBALISMO_CURANDEIRO.ramosPorForrageio + '</button>' +
           '</span></div>';
       });
+      var vm = ESTADO.estoque.marrom || 0;
+      total += vm;
+      if ((temRaiz() || vm) && (filtroEstoque === 'todos' || (filtroEstoque === 'mochila' && vm))) {
+        html += '<div class="forj-ramo-stock"><span class="forj-ramo-stock-name" title="Raiz (p. 48): 1 por forrageio bem-sucedido, substitui qualquer cor numa receita, não se compra"><span class="ramo-dot ramo-marrom"></span>Marrom</span>' +
+          '<span class="forj-ramo-stock-ctrl">' +
+          '<button type="button" class="li-qty-btn" data-est="marrom" data-d="-1" aria-label="Remover 1 ramo Marrom"' + (vm <= 0 ? ' disabled' : '') + '>−</button>' +
+          '<span class="forj-ramo-stock-val">' + vm + '</span>' +
+          '<button type="button" class="li-qty-btn" data-est="marrom" data-d="1" aria-label="Adicionar 1 ramo Marrom">+</button>' +
+          '</span></div>';
+      }
       elEstoque.innerHTML = html || '<p class="mao-obra-note" style="grid-column:1/-1">' +
         (filtroEstoque === 'mochila' ? 'Nenhum ramo na mochila ainda.' : 'Nenhum ramo faltando para a Lista.') + '</p>';
       elEstoqueTotal.textContent = total + (total === 1 ? ' ramo' : ' ramos');
     }
     elEstoque.addEventListener('click', function (ev) {
       var b = ev.target.closest('[data-est]');
-      if (b) mudarEstoque(b.getAttribute('data-est'), Number(b.getAttribute('data-d')));
+      if (!b) return;
+      var d = Number(b.getAttribute('data-d'));
+      // o +4 é um forrageio: com a Raiz ele também traz 1 marrom
+      if (d === HERBALISMO_CURANDEIRO.ramosPorForrageio && temRaiz()) ESTADO.estoque.marrom = Math.min(99999, (ESTADO.estoque.marrom || 0) + 1);
+      mudarEstoque(b.getAttribute('data-est'), d);
     });
     document.getElementById('b-estoque-chips').addEventListener('click', function (ev) {
       var b = ev.target.closest('[data-herbf]');
@@ -6922,10 +7048,19 @@
       });
       renderEstoque();
     });
+    montarRamosMesa(document.getElementById('b-ramos-mesa'), function (lista, texto, forrageio) {
+      var raiz = forrageio && temRaiz();
+      guardarDesfazer(texto + (raiz ? ' e 1 Marrom' : ''));
+      lista.forEach(function (x) { ESTADO.estoque[x.id] = Math.min(99999, (ESTADO.estoque[x.id] || 0) + x.qtd); });
+      if (raiz) ESTADO.estoque.marrom = Math.min(99999, (ESTADO.estoque.marrom || 0) + 1);
+      salvarEstado();
+      return raiz ? ' A Raiz trouxe também 1 ramo Marrom.' : '';
+    }, { qtd: HERBALISMO_CURANDEIRO.ramosPorForrageio, teste: 'Medicina, Natureza ou Sobrevivência', pagina: HERBALISMO_CURANDEIRO.pagina });
+    desenharTabelaRamos(document.getElementById('b-ramos-tabela'));
     document.getElementById('b-estoque-zerar').addEventListener('click', function () {
-      if (!RAMOS_DB.some(function (r) { return ESTADO.estoque[r.id]; })) return;
+      if (!Object.keys(ESTADO.estoque).some(function (c) { return ESTADO.estoque[c]; })) return;
       guardarDesfazer('Zerou o estoque de ramos');
-      RAMOS_DB.forEach(function (r) { ESTADO.estoque[r.id] = 0; });
+      Object.keys(ESTADO.estoque).forEach(function (c) { ESTADO.estoque[c] = 0; });
       salvarEstado();
     });
 
@@ -6991,9 +7126,9 @@
       var faltam = l.linhas.filter(function (x) { return x.falta; });
       elTotal.innerHTML = '<span class="lt-label">Para comprar o que falta</span><span class="lt-valor">' + fmtMoeda(l.custoFalta) + '</span>' +
         '<span class="lt-horas">' + (faltam.length ? 'Falta: ' + faltam.map(function (x) { return x.falta + ' ' + RAMOS_MAP[x.cor].nome; }).join(', ') : 'O estoque cobre tudo.') + '</span>' +
-        (l.usaMarrom && l.marromNecessario ? '<span class="lt-horas">Com o ramo marrom no lugar de ' + l.marromNecessario + (l.marromNecessario > 1 ? ' ramos' : ' ramo') + ': ' + fmtMoeda(l.custoComMarrom) + '</span>' : '') +
+        (l.marromUsado ? '<span class="lt-horas">O ramo marrom do estoque cobre ' + l.marromUsado + (l.marromUsado > 1 ? ' ramos' : ' ramo') + ' (Raiz, p. 48).</span>' : '') +
         (l.baseIndefinida ? '<span class="lt-horas">Alguma receita da lista ainda está sem base escolhida.</span>' : '');
-      renderPlano(l.usaMarrom ? l.custoComMarrom : l.custoFalta);
+      renderPlano(l.custoFalta);
     }
 
     // Orçamento (ou o saldo da Carteira, sem orçamento) e quantos dias de preparo a lista pede
@@ -7009,23 +7144,6 @@
         ', ' + d.dias + (d.dias > 1 ? ' dias' : ' dia') + ' de ' + d.horasDia + ' horas.';
     }
 
-    function renderMarrom() {
-      var rm = ESTADO.ramoMarrom;
-      mAtivo.setAttribute('aria-checked', rm.ativo ? 'true' : 'false');
-      mConfig.hidden = !rm.ativo;
-      if (document.activeElement !== mPreco) mPreco.value = rm.preco;
-      Array.prototype.forEach.call(mTroca.querySelectorAll('input'), function (inp) { inp.checked = rm.troca.indexOf(inp.value) >= 0; });
-      mRaiz.textContent = ESTADO.nivelCurandeiro < RAMO_MARROM.nivel
-        ? 'Seu Curandeiro ainda não tem a Raiz; o desconto aparece a partir do 10º nível.' : '';
-    }
-
-    RAMOS_DB.forEach(function (r) {
-      var lb = document.createElement('label');
-      lb.className = 'check';
-      lb.innerHTML = '<input type="checkbox" value="' + r.id + '"> ' + r.nome;
-      mTroca.appendChild(lb);
-    });
-
     function render() {
       renderFiltro();
       renderAtalhos();
@@ -7033,7 +7151,6 @@
       renderReceita();
       renderEstoque();
       renderCompras();
-      renderMarrom();
     }
 
     function avisar(txt) { elAviso.textContent = txt; }
@@ -7182,17 +7299,6 @@
         i = +b.getAttribute('data-criar');
         if (ESTADO.lista[i] && !ESTADO.lista[i].feito) criar(ESTADO.lista[i], function () { ESTADO.lista[i].feito = true; });
       }
-    });
-
-    mAtivo.addEventListener('click', function () { ESTADO.ramoMarrom.ativo = !ESTADO.ramoMarrom.ativo; salvarEstado(); });
-    mPreco.addEventListener('change', function () {
-      ESTADO.ramoMarrom = sanitizarRamoMarrom(Object.assign({}, ESTADO.ramoMarrom, { preco: mPreco.value }));
-      salvarEstado();
-    });
-    mTroca.addEventListener('change', function () {
-      ESTADO.ramoMarrom.troca = Array.prototype.filter.call(mTroca.querySelectorAll('input'), function (i) { return i.checked; })
-        .map(function (i) { return i.value; });
-      salvarEstado();
     });
 
     // Hemograma: tabela fixa
@@ -8447,7 +8553,7 @@
         salvarPonto('Antes de importar um pacote da Ponte');
         var r = aplicarPacoteBancada({ carteira: ESTADO.carteira, estoqueRamos: ESTADO.estoque, regrasCasa: ESTADO.regrasCasa }, v, modo);
         ESTADO.carteira = sanitizarCarteira(r.carteira);
-        ESTADO.estoque = Object.assign(estadoPadrao().estoque, r.estoqueRamos);
+        ESTADO.estoque = Object.assign(estadoPadrao().estoque, r.estoqueRamos, { marrom: ESTADO.estoque.marrom }); // o marrom não viaja na Ponte
         ESTADO.regrasCasa = sanitizarRegrasCasa(r.regrasCasa);
         avisarPonte('Pacote de ' + v.origem + (modo === 'merge' ? ' somado' : ' aplicado') + ': Carteira, ramos e economia atualizados.');
         salvarEstado();
@@ -8628,7 +8734,7 @@
     });
 
     // Lista: copiar (formato do Discord), CSV e compartilhar
-    function opcoesLista() { return { escolhas: ESTADO.escolhas, bases: ESTADO.bases, marrom: ESTADO.ramoMarrom, nivel: ESTADO.nivelCurandeiro, rc: ESTADO.regrasCasa, artesao: ESTADO.artesao }; }
+    function opcoesLista() { return { escolhas: ESTADO.escolhas, bases: ESTADO.bases, nivel: ESTADO.nivelCurandeiro, rc: ESTADO.regrasCasa, artesao: ESTADO.artesao }; }
     function listaVazia() { if (ESTADO.lista.length) return false; elAvisoB.textContent = 'A lista de compras está vazia.'; return true; }
     document.getElementById('b-lista-copiar').addEventListener('click', function () {
       if (!listaVazia()) copiarTexto(textoLista(ESTADO, opcoesLista()), elAvisoB, 'Lista copiada. Cole no Discord.');
