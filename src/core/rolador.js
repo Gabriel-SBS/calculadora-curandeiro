@@ -53,9 +53,9 @@
     navigator.clipboard.writeText(txt).then(function () {
       if (!b.isConnected && achar) b = achar();
       if (!b) return;
-      b.innerHTML = ICO_DADO + ' Copiado';
+      trocarIcone(b, ICO_DADO + ' Copiado');
       b.setAttribute('aria-label', 'Rolagem copiada para colar no Discord');
-      setTimeout(function () { b.innerHTML = html; if (aria) b.setAttribute('aria-label', aria); else b.removeAttribute('aria-label'); }, 1500);
+      setTimeout(function () { trocarIcone(b, html); if (aria) b.setAttribute('aria-label', aria); else b.removeAttribute('aria-label'); }, 1500);
     }, function () {});
   }
 

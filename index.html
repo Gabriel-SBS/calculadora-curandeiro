@@ -2685,6 +2685,67 @@
   .ramos-tabela-gaveta { margin-top: var(--sp-3); }
   .ramos-mesa .ramo-dot { display: inline-block; vertical-align: -1px; margin-right: 6px; }
 
+  /* ===== Movimento (igual nas três calculadoras) =====
+     O que se usa toda hora é imediato; só anima o que é de vez em quando. */
+  :root { --salvo: #2e7d4f; --salvo-ink: #ffffff; }
+
+  /* Salvou: pulsa e fica verde por um instante, depois volta à cor dele */
+  .mov-salvo { animation: mov-pulso 700ms var(--ease-out); }
+  @keyframes mov-pulso {
+    30% { transform: scale(1.05); background-color: var(--salvo); border-color: var(--salvo); color: var(--salvo-ink); box-shadow: 0 0 0 4px color-mix(in srgb, var(--salvo) 30%, transparent); }
+    70% { transform: scale(1); background-color: var(--salvo); border-color: var(--salvo); color: var(--salvo-ink); box-shadow: 0 0 0 8px transparent; }
+  }
+
+  /* Janela por cima: fundo escuro e borrado, para o foco ficar nela */
+  .nov-dialog::backdrop {
+    background: rgba(15, 12, 10, 0.6);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    animation: mov-fundo 220ms ease-out;
+  }
+  @keyframes mov-fundo { from { opacity: 0; } }
+  /* aberta por um botão: quem anima é o JS, que faz a janela crescer a partir dele */
+  .nov-dialog.mov-expande .nov-card { animation: none; }
+  /* aberta pelo teclado (atalho): aparece na hora */
+  .nov-dialog.mov-teclado .nov-card, .nov-dialog.mov-teclado::backdrop { animation: none; }
+
+  /* Ícone que vira outro: desfoque curto em vez de pulo */
+  .mov-icone > .ico { animation: mov-icone 220ms var(--ease-out); }
+  @keyframes mov-icone { from { filter: blur(4px); opacity: 0; transform: scale(0.85); } }
+  .theme-btn svg { transition: transform 250ms var(--ease-out), opacity 200ms var(--ease-out), filter 200ms var(--ease-out); }
+  .theme-btn .i-sun, .theme-btn[data-current="dark"] .i-moon { filter: blur(4px); }
+  .theme-btn[data-current="dark"] .i-sun { filter: none; }
+
+  /* Uso frequente fica imediato: trocar de aba e redesenhar a lista não animam mais */
+  [data-oficina-panel]:not([hidden]) { animation: none; }
+  .hero-mark > * { animation: none !important; }
+  .lista-item { animation: none; }
+
+  /* Lei de Fitts: no toque, −/+ e o círculo de marcar ganham área invisível até ~44 px */
+  @media (pointer: coarse) {
+    .li-qty-btn, .li-check { position: relative; }
+    .li-qty-btn::after { content: ""; position: absolute; inset: -6px; }
+    .li-check::after { content: ""; position: absolute; inset: -10px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mov-salvo { animation-name: mov-cor; }
+    @keyframes mov-cor { 30%, 70% { background-color: var(--salvo); border-color: var(--salvo); color: var(--salvo-ink); } }
+    .nov-dialog::backdrop, .mov-icone > .ico { animation: none; }
+    .theme-btn svg { filter: none !important; }
+  }
+
+  /* Menu "Mais" no cartão de resultado (lei de Hick): abre na própria linha, sem flutuar */
+  .mais-acoes { display: contents; }
+  .mais-acoes > summary { list-style: none; cursor: pointer; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .mais-acoes > summary::-webkit-details-marker { display: none; }
+  .mais-seta { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; transition: transform 160ms var(--ease-out); }
+  .mais-acoes[open] .mais-seta { transform: rotate(180deg); }
+  .mais-menu { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+  .mais-acoes:not([open]) > .mais-menu { display: none; }
+  .mais-menu .btn-ghost { flex: 1 1 auto; }
+  @media (prefers-reduced-motion: reduce) { .mais-seta { transition: none; } }
+
 </style>
 </head>
 <body>
@@ -2704,7 +2765,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v2.4</span>
+          <span class="nov-btn-ver" id="novidades-ver">v2.5</span>
         </button>
         <button type="button" class="nov-btn tut-btn" id="tutorial-btn" title="Guia com prints mostrando onde fica cada função">
           <span>Guia</span>
@@ -2999,13 +3060,18 @@
       <div class="result-actions">
         <button type="button" class="btn-ghost btn-strong" id="b-add"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg> Adicionar à lista</button>
         <button type="button" class="btn-ghost" id="b-criar">Criar do estoque</button>
-        <button type="button" class="btn-ghost" id="b-link">Copiar link</button>
-        <button type="button" class="btn-ghost" id="b-comparar">Comparar A vs B</button>
         <button type="button" class="btn-ghost" id="b-vender">Vender</button>
-        <button type="button" class="btn-ghost" id="b-cartao">Cartão PNG</button>
-        <button type="button" class="btn-ghost" id="b-copiar">Copiar resultado</button>
-        <button type="button" class="btn-ghost" id="b-favorito" aria-pressed="false">Favoritar</button>
         <button type="button" class="btn-ghost" id="b-editar" hidden>Editar</button>
+        <details class="mais-acoes">
+          <summary class="btn-ghost">Mais <svg class="ico mais-seta" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <div class="mais-menu" role="group" aria-label="Mais ações">
+            <button type="button" class="btn-ghost" id="b-link">Copiar link</button>
+            <button type="button" class="btn-ghost" id="b-comparar">Comparar A vs B</button>
+            <button type="button" class="btn-ghost" id="b-cartao">Cartão PNG</button>
+            <button type="button" class="btn-ghost" id="b-copiar">Copiar resultado</button>
+            <button type="button" class="btn-ghost" id="b-favorito" aria-pressed="false">Favoritar</button>
+          </div>
+        </details>
       </div>
       <p class="aviso" id="b-aviso" role="status" aria-live="polite"></p>
       <div class="receipt">
@@ -3030,11 +3096,16 @@
         <button type="button" class="btn-ghost" id="e-usar-todos" hidden>Usar em todos</button>
         <button type="button" class="btn-ghost" id="e-gastar">Gastar 1 do kit</button>
         <button type="button" class="btn-ghost" id="e-repor">Kit novo</button>
-        <button type="button" class="btn-ghost" id="e-link">Copiar link</button>
-        <button type="button" class="btn-ghost" id="e-cartao">Cartão PNG</button>
-        <button type="button" class="btn-ghost" id="e-copiar">Copiar resultado</button>
-        <button type="button" class="btn-ghost" id="e-favorito" aria-pressed="false">Favoritar</button>
         <button type="button" class="btn-ghost" id="e-editar" hidden>Editar</button>
+        <details class="mais-acoes">
+          <summary class="btn-ghost">Mais <svg class="ico mais-seta" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <div class="mais-menu" role="group" aria-label="Mais ações">
+            <button type="button" class="btn-ghost" id="e-link">Copiar link</button>
+            <button type="button" class="btn-ghost" id="e-cartao">Cartão PNG</button>
+            <button type="button" class="btn-ghost" id="e-copiar">Copiar resultado</button>
+            <button type="button" class="btn-ghost" id="e-favorito" aria-pressed="false">Favoritar</button>
+          </div>
+        </details>
       </div>
       <p class="aviso" id="e-aviso" role="status" aria-live="polite"></p>
     </section>
@@ -3974,9 +4045,24 @@
   var MANUAL_HORAS = 48;
   var MANUAL_DIAS = 7;
   // "O que tem de novo". Nova versão: um objeto no topo da lista e NOVIDADES_VERSAO atualizado.
-  var NOVIDADES_VERSAO = 'v2.4';
+  var NOVIDADES_VERSAO = 'v2.5';
 
   var NOVIDADES = [
+    {
+      versao: 'v2.5',
+      titulo: 'Botões que respondem e menos coisa na tela',
+      novo: [
+        'Ao salvar, anotar ou adicionar algo, o botão dá um pulso e fica verde por um instante, para você saber que gravou.',
+        'A Ficha, as Novidades e as outras janelas crescem a partir do botão que você tocou. Atrás delas o fundo escurece e fica borrado. Abrindo pelo teclado, a janela aparece direto, sem animação.',
+        'No fim da página a rolagem estica um pouco e volta, em vez de parar seca.',
+        'Na Botica e na Enfermaria, Copiar link, Cartão PNG, Copiar resultado e Favoritar foram para o botão Mais. Os botões de uso diário ficam à vista.'
+      ],
+      alterado: [
+        'Troca de aba e itens da lista aparecem na hora, sem animação, porque você usa isso o tempo todo.',
+        'No celular, os botões de + e − e as caixinhas de marcar ficaram com área de toque maior.',
+        'O ícone de Copiado e o do tema claro e escuro trocam com um leve desfoque.'
+      ]
+    },
     {
       versao: 'v2.4',
       titulo: 'Dados no Doutorado e rolagem para o Discord',
@@ -4364,9 +4450,9 @@
     navigator.clipboard.writeText(txt).then(function () {
       if (!b.isConnected && achar) b = achar();
       if (!b) return;
-      b.innerHTML = ICO_DADO + ' Copiado';
+      trocarIcone(b, ICO_DADO + ' Copiado');
       b.setAttribute('aria-label', 'Rolagem copiada para colar no Discord');
-      setTimeout(function () { b.innerHTML = html; if (aria) b.setAttribute('aria-label', aria); else b.removeAttribute('aria-label'); }, 1500);
+      setTimeout(function () { trocarIcone(b, html); if (aria) b.setAttribute('aria-label', aria); else b.removeAttribute('aria-label'); }, 1500);
     }, function () {});
   }
 
@@ -4510,6 +4596,139 @@
       }
     });
   }
+  // Movimento da interface. Arquivo igual nas três calculadoras (Curandeiro, Forjador e Cozinheiro).
+  // Regra: o que se usa toda hora é imediato; só anima o que é de vez em quando e veio do mouse ou do toque.
+  var MOV_REDUZIDO = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var movUltimoToque = { el: null, t: 0 };
+
+  // Lembra onde a pessoa tocou: abrir janela pelo teclado (Alt+F, Ctrl+K) não anima
+  document.addEventListener('pointerdown', function (ev) {
+    movUltimoToque = { el: ev.target, t: Date.now() };
+  }, true);
+  function movVeioDoToque() { return Date.now() - movUltimoToque.t < 800; }
+
+  // 1) Salvou: o botão pulsa e fica verde por um instante. Só quando o clique gravou algo de verdade.
+  var MOV_SALVAR = /^\s*\+?\s*(salvar|adicionar|anotar|registrar|lançar|guardar|somar|comprei|criar)/i;
+  var movBotaoClicado = null;
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('button');
+    if (!b || !(b.hasAttribute('data-salva') || MOV_SALVAR.test(b.textContent || ''))) return;
+    movBotaoClicado = b;
+    setTimeout(function () { movBotaoClicado = null; }, 0);
+  }, true);
+  (function () {
+    var orig = Storage.prototype.setItem;
+    Storage.prototype.setItem = function () {
+      var r = orig.apply(this, arguments);
+      if (movBotaoClicado) {
+        var b = movBotaoClicado;
+        movBotaoClicado = null;
+        b.classList.remove('mov-salvo');
+        void b.offsetWidth; // reinicia a animação se clicar de novo
+        b.classList.add('mov-salvo');
+        setTimeout(function () { b.classList.remove('mov-salvo'); }, 700);
+      }
+      return r;
+    };
+  })();
+
+  // 2) Janela por cima: aberta por um botão ou cartão, ela cresce a partir dele
+  (function () {
+    if (typeof HTMLDialogElement === 'undefined') return;
+    var orig = HTMLDialogElement.prototype.showModal;
+    HTMLDialogElement.prototype.showModal = function () {
+      var r = orig.apply(this, arguments);
+      var dlg = this;
+      var origem = movVeioDoToque() && movUltimoToque.el && movUltimoToque.el.closest && movUltimoToque.el.closest('button, a, summary, [role="button"], .card');
+      dlg.classList.toggle('mov-teclado', !movVeioDoToque());
+      if (MOV_REDUZIDO || !origem || dlg.contains(origem) || !dlg.animate) return r;
+      var card = dlg.querySelector('.nov-card') || dlg;
+      var de = origem.getBoundingClientRect(), para = card.getBoundingClientRect();
+      if (!de.width || !para.width) return r;
+      dlg.classList.add('mov-expande');
+      var dx = de.left - para.left, dy = de.top - para.top;
+      var sx = Math.max(0.05, de.width / para.width), sy = Math.max(0.05, de.height / para.height);
+      var anim = card.animate([
+        { transformOrigin: 'top left', transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + sx + ',' + sy + ')', opacity: 0.6, borderRadius: '24px' },
+        { transformOrigin: 'top left', transform: 'none', opacity: 1, borderRadius: '16px' }
+      ], { duration: 280, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
+      // o conteúdo aparece já no tamanho certo, sem texto esticado
+      Array.prototype.forEach.call(card.children, function (filho) {
+        filho.animate([{ opacity: 0 }, { opacity: 0, offset: 0.35 }, { opacity: 1 }], { duration: 280, easing: 'ease-out' });
+      });
+      anim.onfinish = anim.oncancel = function () { dlg.classList.remove('mov-expande'); };
+      return r;
+    };
+  })();
+
+  // 3) Ícone que vira outro: troca com um desfoque curto em vez de pular
+  function trocarIcone(el, html) {
+    el.innerHTML = html;
+    if (MOV_REDUZIDO) return;
+    el.classList.remove('mov-icone');
+    void el.offsetWidth;
+    el.classList.add('mov-icone');
+  }
+
+  // 4) Rolagem elástica no fim da página e das janelas (mouse e touchpad; no toque o celular já faz)
+  (function () {
+    if (MOV_REDUZIDO) return;
+    var alvo = null, desloc = 0, timer = 0;
+    function rolador(el) {
+      for (; el && el !== document.body; el = el.parentElement) {
+        var oy = getComputedStyle(el).overflowY;
+        if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight + 1) return el;
+      }
+      return null;
+    }
+    function soltar() {
+      if (!alvo) return;
+      var el = alvo;
+      el.style.transition = 'transform 450ms cubic-bezier(0.34, 1.56, 0.64, 1)';
+      el.style.transform = 'translateY(0)';
+      setTimeout(function () { if (el !== alvo || !desloc) { el.style.transition = ''; el.style.transform = ''; } }, 470);
+      desloc = 0;
+      alvo = null;
+    }
+    window.addEventListener('wheel', function (ev) {
+      if (ev.ctrlKey || Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) return;
+      var sc = rolador(ev.target);
+      var dlgAberto = document.querySelector('dialog[open]');
+      if (!sc && dlgAberto) return; // fora da área que rola da janela: nada a esticar
+      var topo, fim, mover;
+      if (sc) {
+        topo = sc.scrollTop <= 0; fim = sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 1; mover = sc;
+      } else {
+        var se = document.scrollingElement || document.documentElement;
+        topo = se.scrollTop <= 0; fim = se.scrollTop + window.innerHeight >= se.scrollHeight - 1;
+        mover = document.querySelector('.page');
+      }
+      if (!mover || !((ev.deltaY < 0 && topo) || (ev.deltaY > 0 && fim))) { soltar(); return; }
+      if (alvo !== mover) { soltar(); alvo = mover; }
+      // quanto mais estica, menos anda (como borracha), até 60 px
+      var max = 60;
+      desloc += -ev.deltaY * 0.25 * (1 - Math.abs(desloc) / max);
+      desloc = Math.max(-max, Math.min(max, desloc));
+      mover.style.transition = 'none';
+      mover.style.transform = 'translateY(' + desloc.toFixed(1) + 'px)';
+      clearTimeout(timer);
+      timer = setTimeout(soltar, 90);
+    }, { passive: true });
+  })();
+
+  // 5) Menu "Mais" (lei de Hick): só as ações principais à vista; fecha ao clicar fora ou com Esc
+  document.addEventListener('click', function (ev) {
+    document.querySelectorAll('details.mais-acoes[open]').forEach(function (d) {
+      if (!d.contains(ev.target)) d.open = false;
+    });
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Escape') return;
+    var d = ev.target.closest && ev.target.closest('details.mais-acoes[open]');
+    if (!d) return;
+    d.open = false;
+    d.querySelector('summary').focus();
+  });
   var APP_ID = 'curandeiro';
   var APP_LINK_V = 1;
 

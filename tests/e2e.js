@@ -73,6 +73,8 @@ async function abrirFicha(page) { if (!(await page.evaluate(() => document.getEl
       }, [sel, Object.keys(JANELAS)]).catch(() => null);
       if (quer && quer.aberta && quer.aberta !== quer.dentro) await page.evaluate((id) => document.getElementById(id).close(), quer.aberta);
       if (quer && quer.dentro && quer.dentro !== quer.aberta) await clicar(JANELAS[quer.dentro]);
+      // botão guardado no menu "Mais": abre o menu antes, como a pessoa faria
+      await page.evaluate((s) => { const d = document.querySelector(s); const m = d && d.closest('details.mais-acoes'); if (m) m.open = true; }, sel).catch(() => {});
       return orig(sel, ...r);
     };
   }
@@ -378,7 +380,8 @@ async function abrirFicha(page) { if (!(await page.evaluate(() => document.getEl
     assert.ok(await page.evaluate(() => document.documentElement.classList.contains('forja-on')), 'Modo ambiente liga');
     await page.reload();
     assert.ok(await page.evaluate(() => document.documentElement.classList.contains('forja-on')), 'Modo ambiente continua ligado');
-    for (const id of ['botica', 'enfermaria', 'doutorado']) await aba(page, id);
+    // com o Modo ambiente a troca de aba também passa de 8 s às vezes no Edge headless (com ou sem o movimento)
+    for (const id of ['botica', 'enfermaria', 'doutorado']) { await fecharFicha(page); await page.click('#tab-' + id, { timeout: 20000 }); }
     await page.click('#forja-switch', { timeout: 20000 });
     assert.ok(!(await page.evaluate(() => document.documentElement.classList.contains('forja-on'))), 'Modo ambiente desliga');
   });
