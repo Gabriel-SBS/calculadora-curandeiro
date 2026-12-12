@@ -15,6 +15,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1f7a5a">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Work+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -2683,7 +2685,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v2.2</span>
+          <span class="nov-btn-ver" id="novidades-ver">v2.2.1</span>
         </button>
         <button type="button" class="nov-btn tut-btn" id="tutorial-btn" title="Guia com prints mostrando onde fica cada função">
           <span>Guia</span>
@@ -3981,9 +3983,16 @@
   var MANUAL_HORAS = 48;
   var MANUAL_DIAS = 7;
   // "O que tem de novo". Nova versão: um objeto no topo da lista e NOVIDADES_VERSAO atualizado.
-  var NOVIDADES_VERSAO = 'v2.2';
+  var NOVIDADES_VERSAO = 'v2.2.1';
 
   var NOVIDADES = [
+    {
+      versao: 'v2.2.1',
+      titulo: 'Ícone e instalação no celular',
+      alterado: [
+        'Agora dá para instalar no celular pelo Chrome (Instalar app), não só criar atalho. O app ganhou ícone próprio na tela inicial, na aba do navegador e no iPhone.'
+      ]
+    },
     {
       versao: 'v2.2',
       titulo: 'Doutorado por nível e Ficha em duas janelas',

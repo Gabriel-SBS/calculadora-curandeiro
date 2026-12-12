@@ -1,7 +1,14 @@
   // "O que tem de novo". Nova versão: um objeto no topo da lista e NOVIDADES_VERSAO atualizado.
-  var NOVIDADES_VERSAO = 'v2.2';
+  var NOVIDADES_VERSAO = 'v2.2.1';
 
   var NOVIDADES = [
+    {
+      versao: 'v2.2.1',
+      titulo: 'Ícone e instalação no celular',
+      alterado: [
+        'Agora dá para instalar no celular pelo Chrome (Instalar app), não só criar atalho. O app ganhou ícone próprio na tela inicial, na aba do navegador e no iPhone.'
+      ]
+    },
     {
       versao: 'v2.2',
       titulo: 'Doutorado por nível e Ficha em duas janelas',
