@@ -8,7 +8,7 @@ const vm = require('node:vm');
 
 const SRC = path.join(__dirname, '..', 'src');
 const ARQUIVOS = [
-  'data/ramos.js',
+  'core/ramos.js',
   'data/herbalismo.js',
   'data/classe.js',
   'data/receitas.js',
@@ -36,7 +36,7 @@ for (const f of ARQUIVOS) {
 // Copiados do Forjador sem alteração: precisam continuar servindo para as três calculadoras
 const COMPARTILHADOS = [
   'core/util.js', 'core/icones.js', 'core/combo.js', 'core/campo-moeda.js', 'core/menu-sel.js', 'core/notas-md.js',
-  'data/ramos.js', 'data/herbalismo.js', 'regras/comum.js', 'ui/controles.js', 'ui/tema.js',
+  'core/ramos.js', 'data/herbalismo.js', 'regras/comum.js', 'core/controles.js', 'core/tema.js',
 ];
 
 test('Esqueleto: carrega dados, utilitários e estado do Curandeiro', () => {
@@ -67,7 +67,7 @@ test('Arquivos compartilhados continuam iguais aos do Forjador', { skip: !fs.exi
 
 test('build.py junta todos os arquivos de src/ que existem', () => {
   const build = fs.readFileSync(path.join(__dirname, '..', 'build.py'), 'utf8');
-  for (const f of ['data/ramos.js', 'data/herbalismo.js', 'data/classe.js', 'data/receitas.js', 'data/arquetipos.js', 'regras/estado.js', 'regras/curandeiro.js', 'regras/carteira.js', 'regras/bancada-ponte.js', 'regras/perfis.js', 'ui/abas.js', 'ui/ficha.js', 'ui/botica.js', 'ui/enfermaria.js', 'ui/doutorado.js', 'ui/dados.js', 'ui/novidades.js', 'ui/embed.js', 'data/novidades.js']) {
+  for (const f of ['core/ramos.js', 'data/herbalismo.js', 'data/classe.js', 'data/receitas.js', 'data/arquetipos.js', 'regras/estado.js', 'regras/curandeiro.js', 'regras/carteira.js', 'regras/bancada-ponte.js', 'regras/perfis.js', 'ui/abas.js', 'ui/ficha.js', 'ui/botica.js', 'ui/enfermaria.js', 'ui/doutorado.js', 'ui/dados.js', 'core/novidades.js', 'ui/embed.js', 'data/novidades.js']) {
     const [pasta, nome] = f.split('/');
     assert.ok(build.includes(`SRC / "${pasta}" / "${nome}"`), `build.py não inclui ${f}`);
   }

@@ -33,7 +33,7 @@ npm test             # monta o index.html, roda os testes de regras e os de tela
 
 Os testes de tela abrem a página no Chrome ou no Edge que já estiver instalado e usam tudo como uma pessoa usaria. Para rodar só um pedaço: `node tests/e2e.js --only=botica,ponte`.
 
-Parte dos arquivos é cópia exata da Oficina do Forjador. Com as duas pastas lado a lado, um dos testes avisa se alguma cópia divergiu.
+O que está em `src/core/` é igual nas três calculadoras e no molde. Para mudar algo ali, edite numa delas e rode `python tools/sincronizar.py --aplicar`, que copia para as outras e refaz o `index.html` de cada uma. O teste `nucleo.test.js` falha se alguma cópia ficar diferente. Os prints do Guia saem de `node tools/prints-guia.js`.
 
 ---
 

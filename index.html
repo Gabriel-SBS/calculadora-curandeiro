@@ -21,8 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Work+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-  /* Tokens do Curandeiro. Daqui para baixo o arquivo é o styles.css da Cozinha do Cozinheiro,
-     copiado sem mudanças fora dos nomes das abas, para as três calculadoras terem a mesma cara. */
+  /* Cores e medidas do Curandeiro: uma paleta por aba e uma por arquétipo do Doutorado. */
   :root {
     accent-color: var(--accent);
     /* Botica: ouro-mel */
@@ -423,6 +422,7 @@
     }
   }
 
+  /* Telas desta calculadora. As cores ficam em tema.css; o que é igual nas três, em core/comum.css. */
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   html { color-scheme: light dark; }
@@ -2666,6 +2666,12 @@
     gap: 8px;
   }
 
+
+  /* Regras deste app que ficavam junto do bloco comum */
+  /* campo do dado e o botão Rolar na mesma linha */
+  .d-dado { display: flex; align-items: center; gap: var(--sp-2); }
+  .d-dado input { flex: 1 1 auto; min-width: 0; }
+  .d-tabela .d-dado input { flex: 0 0 5.5em; }
   /* Ramos: Forragear e Herbolário do dia (igual nas três calculadoras) */
   .ramos-mesa { display: grid; gap: var(--sp-3); margin-top: var(--sp-3); }
   .ramos-mesa-bloco { border-top: 1px solid var(--border); padding-top: var(--sp-3); display: grid; gap: var(--sp-2); }
@@ -2675,10 +2681,6 @@
   .ramos-mesa-res { margin: 0; color: var(--text-dim); font-size: var(--fs-sm); }
   .btn-dado { display: inline-flex; align-items: center; gap: 6px; }
   .btn-dado .ico { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
-  /* campo do dado e o botão Rolar na mesma linha */
-  .d-dado { display: flex; align-items: center; gap: var(--sp-2); }
-  .d-dado input { flex: 1 1 auto; min-width: 0; }
-  .d-tabela .d-dado input { flex: 0 0 5.5em; }
   .ramos-loja { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
   .ramos-loja li { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
   .ramos-loja .ramo-dot { margin-right: 6px; }
@@ -9897,9 +9899,9 @@
     aoMudarEstado(render);
     render();
   })();
-  // Modal "O que tem de novo" — histórico de versões fora das 3 abas
+  // Janela "O que tem de novo": histórico de versões. Cada app guarda o que já viu na chave do seu APP_ID
   (function initNovidades() {
-    var KEY_VISTO = 'curandeiro-novidades-visto';
+    var KEY_VISTO = APP_ID + '-novidades-visto';
     var dialog = document.getElementById('novidades-dialog');
     var body = document.getElementById('novidades-body');
     var btnTop = document.getElementById('novidades-btn');

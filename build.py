@@ -15,7 +15,7 @@ SRC = ROOT / "src"
 #   regras/ contas puras sobre o estado; são estas que os testes chamam
 #   ui/     cada aba lê a tela, chama regras/ e desenha o resultado
 APP_PARTS = [
-    SRC / "data" / "ramos.js",
+    SRC / "core" / "ramos.js",
     SRC / "data" / "herbalismo.js",
     SRC / "data" / "classe.js",
     SRC / "data" / "receitas.js",
@@ -49,13 +49,17 @@ APP_PARTS = [
     SRC / "ui" / "mesa.js",
     SRC / "ui" / "caderno.js",
     SRC / "ui" / "conteudo.js",
-    SRC / "ui" / "novidades.js",
+    SRC / "core" / "novidades.js",
     SRC / "ui" / "embed.js",
     SRC / "ui" / "atalhos.js",
     SRC / "ui" / "particulas.js",
 ]
 
 MARCADORES = ("{{STYLES}}", "{{APP_JS}}", "{{CONTROLES_JS}}", "{{TEMA_JS}}")
+
+
+# CSS: cores da classe, telas do app e o bloco igual nas três (core/comum.css)
+CSS_PARTS = ["tema.css", "styles.css", "core/comum.css"]
 
 
 def read(path: Path) -> str:
@@ -68,10 +72,10 @@ def build() -> Path:
 
     out = (
         template
-        .replace("/* {{STYLES}} */", read(SRC / "styles.css"), 1)
+        .replace("/* {{STYLES}} */", "".join(read(SRC / p) for p in CSS_PARTS), 1)
         .replace("/* {{APP_JS}} */", app_js, 1)
-        .replace("/* {{CONTROLES_JS}} */", read(SRC / "ui" / "controles.js").rstrip("\n"), 1)
-        .replace("/* {{TEMA_JS}} */", read(SRC / "ui" / "tema.js").rstrip("\n"), 1)
+        .replace("/* {{CONTROLES_JS}} */", read(SRC / "core" / "controles.js").rstrip("\n"), 1)
+        .replace("/* {{TEMA_JS}} */", read(SRC / "core" / "tema.js").rstrip("\n"), 1)
     )
 
     for marker in MARCADORES:

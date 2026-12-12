@@ -1,6 +1,6 @@
-  // Modal "O que tem de novo" — histórico de versões fora das 3 abas
+  // Janela "O que tem de novo": histórico de versões. Cada app guarda o que já viu na chave do seu APP_ID
   (function initNovidades() {
-    var KEY_VISTO = 'curandeiro-novidades-visto';
+    var KEY_VISTO = APP_ID + '-novidades-visto';
     var dialog = document.getElementById('novidades-dialog');
     var body = document.getElementById('novidades-body');
     var btnTop = document.getElementById('novidades-btn');
