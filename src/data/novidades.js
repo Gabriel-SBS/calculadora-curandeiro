@@ -8,7 +8,7 @@
       novo: [
         'Ao salvar, anotar ou adicionar algo, o botão dá um pulso e fica verde por um instante, para você saber que gravou.',
         'A Ficha, as Novidades e as outras janelas crescem a partir do botão que você tocou. Atrás delas o fundo escurece e fica borrado. Abrindo pelo teclado, a janela aparece direto, sem animação.',
-        'No fim da página a rolagem estica um pouco e volta, em vez de parar seca.',
+        'No fim da página a rolagem estica um pouco e volta.',
         'Na Botica e na Enfermaria, Copiar link, Cartão PNG, Copiar resultado e Favoritar foram para o botão Mais. Os botões de uso diário ficam à vista.'
       ],
       alterado: [

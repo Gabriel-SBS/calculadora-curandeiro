@@ -20,7 +20,7 @@ Cada mesa pode ter o próprio Homebrew (receitas e tratamentos novos) e o Modo E
 
 O ramo marrom segue o livro (Raiz, nível 10, p. 48). Cada forrageio que dá certo traz 1 Marrom para o estoque, e ele entra no lugar de qualquer cor que falte numa receita. Como não se compra, só vem do forrageio.
 
-Onde a tela pede dado, você digita o que tirou na mesa. Nos Ramos, o Forragear e o Herbolário do dia também têm um botão para rolar no próprio app.
+Todo dado da página tem um botão Rolar e um campo para digitar o que saiu na mesa. Isso vale para o Forragear, o Herbolário do dia, o Trabalho Honesto e os dados do Doutorado. Ao rolar no app, o resultado já vai copiado com cada dado e o total, pronto para colar no Discord e a mesa ver.
 
 ## Como montar o arquivo e rodar os testes
 
