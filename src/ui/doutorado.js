@@ -56,7 +56,7 @@
     function campoDado(chave, rotulo, min, max, nome) {
       var f = min + 'd' + (max / min);
       var html = campoNum(chave, rotulo, tmp[chave], ' min="' + min + '" max="' + max + '" placeholder="' + min + ' a ' + max + '" data-dados="' + f + '"');
-      return html.slice(0, -6) + botaoDado('d-' + chave, 'Rolar', 'Rolar ' + f + ' no app', nome) + '</div>';
+      return html.slice(0, -6).replace('<input', '<span class="d-dado"><input') + botaoDado('d-' + chave, 'Rolar', 'Rolar ' + f + ' no app', nome) + '</span></div>';
     }
 
     var SEM_PACIENTES = '<p class="mao-obra-note">Cadastre os pacientes na aba Enfermaria para usar esta ferramenta.</p>';
@@ -78,14 +78,14 @@
         var out = [];
         var d = D();
         out.push(bloco('Controle Sanguíneo', 50,
-          '<p class="mao-obra-note">Moldar Sangue identifica o tipo. Se a mesa sorteia, role 1d8 e digite o número: ele vira o tipo da tabela.</p>' +
+          '<p class="mao-obra-note">Moldar Sangue identifica o tipo. Se a mesa sorteia, digite o d8 que saiu ou role aqui: o número vira o tipo da tabela.</p>' +
           (ESTADO.pacientes.length ? '<table class="tabela d-tabela"><thead><tr><th>Paciente</th><th>Tipo</th><th>d8</th></tr></thead><tbody>' +
             ESTADO.pacientes.map(function (p) {
               return '<tr><td>' + esc(p.nome) + '</td><td><label class="sr-only" for="d-tipo-' + p.id + '">Tipo sanguíneo de ' + esc(p.nome) + '</label>' +
                 '<select id="d-tipo-' + p.id + '" data-tipo="' + p.id + '">' + opcoesTipos(p.tipo) + '</select></td>' +
                 '<td><label class="sr-only" for="d-d8-' + p.id + '">Resultado do d8 de ' + esc(p.nome) + '</label>' +
-                '<input type="number" class="pv-input" id="d-d8-' + p.id + '" data-d8="' + p.id + '" min="1" max="8" step="1" inputmode="numeric" placeholder="1 a 8"> ' +
-                botaoDado('d-d8-' + p.id, '', 'Rolar 1d8 para ' + esc(p.nome), 'Tipo sanguíneo de ' + esc(p.nome)) + '</td></tr>';
+                '<span class="d-dado"><input type="number" class="pv-input" id="d-d8-' + p.id + '" data-d8="' + p.id + '" min="1" max="8" step="1" inputmode="numeric" placeholder="1 a 8">' +
+                botaoDado('d-d8-' + p.id, '', 'Rolar 1d8 para ' + esc(p.nome), 'Tipo sanguíneo de ' + esc(p.nome)) + '</span></td></tr>';
             }).join('') + '</tbody></table>' : SEM_PACIENTES)));
         if (n >= 6) {
           var doa = pacTmp('doador'), rec = pacPor(tmp.receptor);
@@ -127,7 +127,7 @@
         var d = D();
         out.push(bloco('Patologia Pestilenta', 51,
           '<p class="d-total">' + (d.sintoma ? 'Seu sintoma: <strong>' + SINTOMAS_DR_MORTE[d.sintoma - 1] + '</strong>' : 'Nenhum sintoma escolhido.') + '</p>' +
-          '<div class="d-linha"><div class="field-group"><label for="d-sintoma">Número da tabela (escolha ou role 1d20)</label><input type="number" id="d-sintoma" data-sintoma="1" min="1" max="20" step="1" inputmode="numeric" value="' + (d.sintoma || '') + '" placeholder="1 a 20">' + botaoDado('d-sintoma', 'Rolar', 'Rolar 1d20 no app', 'Sintoma do Dr. Morte') + '</div></div>' +
+          '<div class="d-linha"><div class="field-group"><label for="d-sintoma">Número da tabela (escolha ou role 1d20)</label><span class="d-dado"><input type="number" id="d-sintoma" data-sintoma="1" min="1" max="20" step="1" inputmode="numeric" value="' + (d.sintoma || '') + '" placeholder="1 a 20">' + botaoDado('d-sintoma', 'Rolar', 'Rolar 1d20 no app', 'Sintoma do Dr. Morte') + '</span></div></div>' +
           '<p class="mao-obra-note">Só para interpretação: nenhum sintoma dá desvantagem. Você é imune a doenças e venenos e tem desvantagem em Força (Atletismo).</p>',
           '<table class="tabela d-tabela"><thead><tr><th>Nº</th><th>Sintoma</th></tr></thead><tbody>' +
           SINTOMAS_DR_MORTE.map(function (t, i) {

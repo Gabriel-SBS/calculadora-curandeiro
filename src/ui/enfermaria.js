@@ -265,7 +265,7 @@
       var podeFavor = ESTADO.arquetipoCurandeiro === 'medico_clandestino' && ESTADO.nivelCurandeiro >= 3;
       if (!podeFavor) trabalho.favor = false;
       var html = '<p class="mao-obra-note">' + t.horas + ' horas e ' + t.custo + ' PO de material numa vila ou cidade. Role <strong>' + t.dados + '</strong> na mesa e digite o total, ou role aqui.</p>' +
-        '<div class="field-group"><label for="e-rolagem">Total dos dados</label><input type="number" id="e-rolagem" min="' + t.qtdD100 + '" max="' + t.qtdD100 * 100 + '" step="1" inputmode="numeric" value="' + esc(trabalho.rolagem) + '" data-dados="' + t.qtdD100 + 'd100">' + botaoDado('e-rolagem', 'Rolar', 'Rolar ' + t.dados + ' no app', 'Trabalho Honesto') + '</div>';
+        '<div class="field-group"><label for="e-rolagem">Total dos dados</label><span class="d-dado"><input type="number" id="e-rolagem" min="' + t.qtdD100 + '" max="' + t.qtdD100 * 100 + '" step="1" inputmode="numeric" value="' + esc(trabalho.rolagem) + '" data-dados="' + t.qtdD100 + 'd100">' + botaoDado('e-rolagem', 'Rolar', 'Rolar ' + t.dados + ' no app', 'Trabalho Honesto') + '</span></div>';
       if (podeFavor) html += '<label class="check"><input type="checkbox" id="e-favor"' + (trabalho.favor ? ' checked' : '') + '> Eu Conheço Um Cara: metade do ouro e 1 favor</label>';
       if (trabalho.rolagem !== '') {
         var g = ganhoTrabalho(ESTADO.nivelCurandeiro, trabalho.rolagem, trabalho.favor);

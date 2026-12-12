@@ -2652,6 +2652,10 @@
   .ramos-mesa-res { margin: 0; color: var(--text-dim); font-size: var(--fs-sm); }
   .btn-dado { display: inline-flex; align-items: center; gap: 6px; }
   .btn-dado .ico { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+  /* campo do dado e o botão Rolar na mesma linha */
+  .d-dado { display: flex; align-items: center; gap: var(--sp-2); }
+  .d-dado input { flex: 1 1 auto; min-width: 0; }
+  .d-tabela .d-dado input { flex: 0 0 5.5em; }
   .ramos-loja { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
   .ramos-loja li { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
   .ramos-loja .ramo-dot { margin-right: 6px; }
