@@ -93,6 +93,11 @@ async function abrirFicha(page) { if (!(await page.evaluate(() => document.getEl
     await page.click('#rm-forr-ok');
     assert.match(await texto(page, '#rm-forr-res'), /Raiz trouxe também 1 ramo Marrom/);
     assert.strictEqual(await page.$eval('[data-est="marrom"][data-d="1"]', (b) => Number(b.previousElementSibling.textContent)), 1);
+    // Rolar a loja do Herbolário copia os lotes para o Discord
+    await page.evaluate(() => { window._copiado = ''; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (t) => { window._copiado = t; return Promise.resolve(); } } }); });
+    await page.click('#rm-loja-rolar');
+    await page.waitForFunction(() => window._copiado);
+    assert.match(await page.evaluate(() => window._copiado), /^🎲 \*\*Herbolário do dia\*\* \(4 lotes\): d20 \d+ → \S+ ×\d( · d20 \d+ → \S+ ×\d){3}$/);
     await page.click('#b-combo-wrap input');
     await page.fill('#b-combo-wrap input', 'fôlego');
     await page.keyboard.press('Enter');
@@ -219,6 +224,15 @@ async function abrirFicha(page) { if (!(await page.evaluate(() => document.getEl
     assert.match(await texto(page, '#e-trabalho'), /Lucro/);
     await page.click('[data-lancar]');
     assert.match(await texto(page, '#e-aviso'), /Trabalho Honesto lançado/);
+    // Rolar no app: soma 3d100 no 11º nível e copia o resultado para colar no Discord
+    await page.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (t) => { window._copiado = t; return Promise.resolve(); } } }); });
+    await escolher(page, '#f-nivel', '11');
+    await page.click('#e-trabalho [data-rolar="e-rolagem"]');
+    const th = Number(await page.inputValue('#e-rolagem'));
+    assert.ok(th >= 3 && th <= 300, 'total de 3d100: ' + th);
+    await page.waitForFunction(() => window._copiado);
+    assert.match(await page.evaluate(() => window._copiado), /^🎲 \*\*Trabalho Honesto\*\*: 3d100 \(\d+ \+ \d+ \+ \d+\) = \*\*\d+\*\*$/);
+    assert.match(await texto(page, '#e-trabalho'), /Lucro/);
   });
 
   await runStage('doutorado', async () => {
@@ -246,6 +260,13 @@ async function abrirFicha(page) { if (!(await page.evaluate(() => document.getEl
     await page.dispatchEvent('#d-sintoma', 'change');
     assert.strictEqual(await page.locator('#d-lado tr.d-sel').count(), 1, 'linha do sintoma destacada');
     assert.match(await texto(page, '#d-painel'), /Seu sintoma/);
+    // ...ou rola no app, e o texto copiado já diz qual sintoma saiu
+    await page.evaluate(() => { window._copiado = ''; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (t) => { window._copiado = t; return Promise.resolve(); } } }); });
+    await page.click('#d-painel [data-rolar="d-sintoma"]');
+    const sint = Number(await page.inputValue('#d-sintoma'));
+    assert.ok(sint >= 1 && sint <= 20, 'sintoma de 1 a 20: ' + sint);
+    await page.waitForFunction(() => window._copiado);
+    assert.match(await page.evaluate(() => window._copiado), /^🎲 \*\*Sintoma do Dr\. Morte\*\*: 1d20 = \*\*\d+\*\* → .+/);
     // Anestésico (Farmacêutico): duas doses dão 60 minutos
     await escolher(page, '#f-arquetipo', 'farmaceutico');
     await escolher(page, '#f-nivel', '15');

@@ -1,7 +1,17 @@
   // "O que tem de novo". Nova versão: um objeto no topo da lista e NOVIDADES_VERSAO atualizado.
-  var NOVIDADES_VERSAO = 'v2.3';
+  var NOVIDADES_VERSAO = 'v2.4';
 
   var NOVIDADES = [
+    {
+      versao: 'v2.4',
+      titulo: 'Dados no Doutorado e rolagem para o Discord',
+      novo: [
+        'Botão Rolar ao lado de cada dado do Doutorado: tipo sanguíneo (d8) de cada paciente, sintoma do Dr. Morte (d20), Cura Vital Ultrapoderosa, Medicina Rústica, Sangria Rápida e Acupuntura Agressiva. O campo de digitar continua para quem rola na mesa.',
+        'Trabalho Honesto: role os d100 aqui ou digite o total da mesa.',
+        'Arma Endógena: campo do veneno de cada acerto com Rolar. No 18º nível, o Contágio Viral devolve metade desse veneno aos seus PV num toque.',
+        'Todo botão Rolar copia o resultado pronto para colar no Discord, com cada dado e o total (ex.: 🎲 Trabalho Honesto: 3d100 (45 + 12 + 88) = 145). O botão mostra Copiado por um instante.'
+      ]
+    },
     {
       versao: 'v2.3',
       titulo: 'Ramos iguais nas três, com Forragear e Herbolário',

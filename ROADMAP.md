@@ -126,7 +126,10 @@ Funcionalidade copiada das irmãs usa o mesmo nome, o mesmo lugar na tela e o me
 - [x] **v2.3: Ramos iguais nas três, com Forragear e Herbolário**
   Estoque dos 8 Ramos aberto, Tabela dos 8 numa gaveta, Forragear e Herbolário do dia com dado rolado no app ou digitado. O mesmo `core/rolador.js` vai para a Oficina e a Cozinha. Cache `curandeiro-v2-3`.
 
-- [ ] **v2.4: Depois do lançamento**
+- [x] **v2.4: Dados no Doutorado e rolagem para o Discord**
+  Botão Rolar em cada dado do Doutorado e no Trabalho Honesto, Contágio Viral nos PV e texto copiado para a mesa. Cache `curandeiro-v2-4`.
+
+- [ ] **v2.5: Depois do lançamento**
   O que a v2.0 deixou para conferir com o uso de verdade:
   - [ ] cada item da lista de funcionalidades das irmãs existe aqui, no mesmo lugar e com o mesmo nome;
   - [ ] funciona offline no celular, instalada como app;

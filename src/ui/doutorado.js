@@ -52,9 +52,11 @@
         }).join('') + '</select></div>';
     }
 
-    // O dado é rolado na mesa: o campo só recebe o resultado
-    function campoDado(chave, rotulo, min, max) {
-      return campoNum(chave, rotulo, tmp[chave], ' min="' + min + '" max="' + max + '" placeholder="' + min + ' a ' + max + '"');
+    // min dados de (max/min) lados: 1 a 6 é 1d6, 3 a 24 é 3d8. Digita o da mesa ou rola aqui.
+    function campoDado(chave, rotulo, min, max, nome) {
+      var f = min + 'd' + (max / min);
+      var html = campoNum(chave, rotulo, tmp[chave], ' min="' + min + '" max="' + max + '" placeholder="' + min + ' a ' + max + '" data-dados="' + f + '"');
+      return html.slice(0, -6) + botaoDado('d-' + chave, 'Rolar', 'Rolar ' + f + ' no app', nome) + '</div>';
     }
 
     var SEM_PACIENTES = '<p class="mao-obra-note">Cadastre os pacientes na aba Enfermaria para usar esta ferramenta.</p>';
@@ -82,7 +84,8 @@
               return '<tr><td>' + esc(p.nome) + '</td><td><label class="sr-only" for="d-tipo-' + p.id + '">Tipo sanguíneo de ' + esc(p.nome) + '</label>' +
                 '<select id="d-tipo-' + p.id + '" data-tipo="' + p.id + '">' + opcoesTipos(p.tipo) + '</select></td>' +
                 '<td><label class="sr-only" for="d-d8-' + p.id + '">Resultado do d8 de ' + esc(p.nome) + '</label>' +
-                '<input type="number" class="pv-input" id="d-d8-' + p.id + '" data-d8="' + p.id + '" min="1" max="8" step="1" inputmode="numeric" placeholder="1 a 8"></td></tr>';
+                '<input type="number" class="pv-input" id="d-d8-' + p.id + '" data-d8="' + p.id + '" min="1" max="8" step="1" inputmode="numeric" placeholder="1 a 8"> ' +
+                botaoDado('d-d8-' + p.id, '', 'Rolar 1d8 para ' + esc(p.nome), 'Tipo sanguíneo de ' + esc(p.nome)) + '</td></tr>';
             }).join('') + '</tbody></table>' : SEM_PACIENTES)));
         if (n >= 6) {
           var doa = pacTmp('doador'), rec = pacPor(tmp.receptor);
@@ -124,7 +127,7 @@
         var d = D();
         out.push(bloco('Patologia Pestilenta', 51,
           '<p class="d-total">' + (d.sintoma ? 'Seu sintoma: <strong>' + SINTOMAS_DR_MORTE[d.sintoma - 1] + '</strong>' : 'Nenhum sintoma escolhido.') + '</p>' +
-          '<div class="d-linha"><div class="field-group"><label for="d-sintoma">Número da tabela (escolha ou role 1d20)</label><input type="number" id="d-sintoma" data-sintoma="1" min="1" max="20" step="1" inputmode="numeric" value="' + (d.sintoma || '') + '" placeholder="1 a 20"></div></div>' +
+          '<div class="d-linha"><div class="field-group"><label for="d-sintoma">Número da tabela (escolha ou role 1d20)</label><input type="number" id="d-sintoma" data-sintoma="1" min="1" max="20" step="1" inputmode="numeric" value="' + (d.sintoma || '') + '" placeholder="1 a 20">' + botaoDado('d-sintoma', 'Rolar', 'Rolar 1d20 no app', 'Sintoma do Dr. Morte') + '</div></div>' +
           '<p class="mao-obra-note">Só para interpretação: nenhum sintoma dá desvantagem. Você é imune a doenças e venenos e tem desvantagem em Força (Atletismo).</p>',
           '<table class="tabela d-tabela"><thead><tr><th>Nº</th><th>Sintoma</th></tr></thead><tbody>' +
           SINTOMAS_DR_MORTE.map(function (t, i) {
@@ -150,6 +153,8 @@
         if (n >= 11) {
           out.push(bloco('Arma Endógena', 52,
             '<p class="d-total">' + (d.armaInvocada ? '<strong>Arma invocada.</strong> ' : '') + 'Cada acerto: <strong>+' + danoArmaEndogena(n) + ' de veneno</strong>, que ignora resistência e imunidade.</p>' +
+            (d.armaInvocada ? '<div class="d-linha">' + campoDado('aeDano', 'Veneno do acerto (' + danoArmaEndogena(n) + ')', parseInt(danoArmaEndogena(n), 10), parseInt(danoArmaEndogena(n), 10) * 8, 'Arma Endógena') + '</div>' +
+              (n >= 18 ? '<div class="result-actions"><button type="button" class="btn-ghost" data-acao="arma-contagio"' + (d.pv == null ? ' disabled' : '') + '>Recuperar metade nos seus PV</button></div>' : '') : '') +
             '<div class="result-actions">' + (d.armaInvocada
               ? '<button type="button" class="btn-ghost" data-acao="arma-recolher">Recolher (ação bônus)</button>'
               : '<button type="button" class="btn-ghost btn-strong" data-acao="arma-invocar"' + (d.pv != null && d.pv > 5 ? '' : ' disabled') + '>Invocar (−5 PV)</button>') + '</div>' +
@@ -196,7 +201,7 @@
               '<div class="d-linha">' + campoPac('cvPac', 'Quem bebe') +
               '<div class="field-group"><label for="d-cvDados">Dados</label><select id="d-cvDados" data-tmp="cvDados">' + [3, 5, 7, 9].map(function (q) {
                 return '<option value="' + q + '"' + (q === nd ? ' selected' : '') + '>' + q + 'd8</option>';
-              }).join('') + '</select></div>' + campoDado('cvRes', 'Total dos dados', nd, nd * 8) + '</div>' +
+              }).join('') + '</select></div>' + campoDado('cvRes', 'Total dos dados', nd, nd * 8, 'Cura Vital Ultrapoderosa') + '</div>' +
               '<div class="result-actions"><button type="button" class="btn-ghost btn-strong" data-acao="cura-vital">Aplicar a cura</button></div>' : SEM_PACIENTES) +
             (d.curasVitais.length ? '<ul class="d-mini">' + d.curasVitais.map(function (c, i) {
               return '<li>' + esc(pacPor(c.p).nome) + ': <strong>' + c.v + ' de dano</strong> quando completar 24 horas <button type="button" class="btn-reset" data-cv="' + i + '">passaram 24 h</button></li>';
@@ -232,16 +237,16 @@
         out.push(bloco('Medicina Rústica', 53,
           '<div class="d-contador"><span class="d-num">' + d.kitRustico + '</span> <span class="d-rot">usos no kit improvisado</span></div>' +
           (d.rusticoHoje ? '<p class="mao-obra-note">Você já montou um kit hoje. O descanso longo libera outro.</p>'
-            : '<div class="d-linha">' + campoDado('rustD10', 'Resultado do 1d10', 1, 10) + '</div>' +
+            : '<div class="d-linha">' + campoDado('rustD10', 'Resultado do 1d10', 1, 10, 'Medicina Rústica') + '</div>' +
               '<div class="result-actions"><button type="button" class="btn-ghost btn-strong" data-acao="rustico">Montar o kit (1 minuto)</button></div>') +
           '<p class="mao-obra-note">O botão Usar da Enfermaria gasta primeiro os usos deste kit.</p>'));
         if (n >= 6) {
           out.push(bloco('Curandeiro do Submundo', 54,
             (ESTADO.pacientes.length ?
-              '<h3 class="vant-nome">Sangria Rápida</h3><div class="d-linha">' + campoPac('sgPac', 'Aliado envenenado') + campoNum('sgVeneno', 'Dano de veneno nesta rodada', tmp.sgVeneno) + campoDado('sgD6', 'Resultado do 1d6 cortante', 1, 6) + '</div>' +
+              '<h3 class="vant-nome">Sangria Rápida</h3><div class="d-linha">' + campoPac('sgPac', 'Aliado envenenado') + campoNum('sgVeneno', 'Dano de veneno nesta rodada', tmp.sgVeneno) + campoDado('sgD6', 'Resultado do 1d6 cortante', 1, 6, 'Sangria Rápida') + '</div>' +
               '<div class="result-actions"><button type="button" class="btn-ghost btn-strong" data-acao="sangria">Fazer a sangria</button></div>' +
               '<p class="mao-obra-note">Cura o dano de veneno da rodada e tira o envenenado, mas causa o 1d6 cortante. Sem permissão do aliado, precisa de jogada de ataque.</p>' +
-              '<h3 class="vant-nome">Acupuntura Agressiva</h3><div class="d-linha">' + campoPac('acPac', 'Criatura paralisada') + campoDado('acD6', 'Resultado do 1d6 perfurante', 1, 6) + '</div>' +
+              '<h3 class="vant-nome">Acupuntura Agressiva</h3><div class="d-linha">' + campoPac('acPac', 'Criatura paralisada') + campoDado('acD6', 'Resultado do 1d6 perfurante', 1, 6, 'Acupuntura Agressiva') + '</div>' +
               '<div class="result-actions"><button type="button" class="btn-ghost" data-acao="acupuntura">Aplicar</button></div>' +
               '<p class="mao-obra-note">Usa a ação Ajudar: ela refaz o teste contra a paralisia na hora, com vantagem. Uma vez por rodada.</p>'
               : SEM_PACIENTES) +
@@ -439,6 +444,16 @@
         feito('Arma Endógena invocada: −5 PV');
       },
       'arma-recolher': function () { D().armaInvocada = false; salvarEstado(); },
+      // Contágio Viral (nv. 18, p. 52): recupera PV igual à metade do veneno causado
+      'arma-contagio': function () {
+        var d = D(), k = parseInt(danoArmaEndogena(ESTADO.nivelCurandeiro), 10), v = dadoOk(tmp.aeDano, k, k * 8);
+        if (v == null) { avisar('Digite o veneno do acerto, de ' + k + ' a ' + k * 8 + '.'); return; }
+        if (d.pv == null) { avisar('Anote seus PV na Hematologia Tóxica.'); return; }
+        guardarDesfazer('Contágio Viral');
+        d.pv += Math.floor(v / 2);
+        tmp.aeDano = '';
+        feito('Contágio Viral: +' + Math.floor(v / 2) + ' PV', 'Contágio Viral: ' + v + ' de veneno, você recupera ' + Math.floor(v / 2) + ' PV e fica com ' + d.pv + '.');
+      },
       'placebo-dose': function () {
         var pp = pacTmp('placPac'), item = receitaById(tmp.placItem) || receitasDisponiveis(ESTADO.nivelCurandeiro, ESTADO.arquetipoCurandeiro)[0];
         if (!pp) { avisar('Escolha quem toma.'); return; }
@@ -618,11 +633,13 @@
         if (!p) return;
         if (!tipo) { avisar('O d8 vai de 1 a 8.'); return; }
         p.tipo = tipo;
+        t.setAttribute('data-resultado', 'tipo ' + tipo);
         avisar(p.nome + ': tipo ' + tipo + '.');
         salvarEstado();
       } else if (t.hasAttribute('data-sintoma')) {
         var s = dadoOk(t.value, 1, SINTOMAS_DR_MORTE.length);
         d.sintoma = s || 0;
+        if (s) t.setAttribute('data-resultado', SINTOMAS_DR_MORTE[s - 1]);
         salvarEstado();
       } else if (t.hasAttribute('data-dpv')) {
         var v = inteiro(t.value);
